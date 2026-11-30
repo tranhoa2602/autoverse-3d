@@ -85,7 +85,9 @@ Claude đã thêm 6 xe có model 3D (Range Rover Evoque, Acura NSX, BMW M3, Ford
 
 **Phần của Claude (đã làm trong đợt này):** lọc giấy phép 17 file, nén 6 model, gắn vật liệu sơn, thêm 6 tin đăng (hãng, đời, giá tham khảo, thông số, mô tả, ghi công CC BY).
 
-### Đợt 4 — A17: Nhập toàn bộ mẫu xe đang bán (giao ngày 2026-11-30)
+### Đợt 4 — A17: Nhập toàn bộ mẫu xe đang bán — ✅ Claude đã làm (2026-11-30)
+
+> **Đã xong:** 252 dòng xe / 42 hãng từ bảng giá niêm yết VnExpress V-CAR tháng 11/2026, sinh tự động bởi `scripts/import-prices.mjs` vào `prisma/data/cars-vn.ts` (không sửa tay file này). Antigravity **không cần làm A17**; quy tắc dưới giữ lại để tham khảo khi thêm xe ngoài bảng giá vào `prisma/data/cars.ts`.
 
 Mục tiêu: trang `/cars` có **mọi mẫu xe đang bán chính hãng tại Việt Nam** của 43 hãng trong danh mục, để chủ dự án gắn model 3D sau. Đây là việc **nhập dữ liệu**, không phải giao diện.
 
