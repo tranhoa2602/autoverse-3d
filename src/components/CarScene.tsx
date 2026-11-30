@@ -1,7 +1,7 @@
 "use client";
 
 import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo } from "react";
 import { ExtrudeGeometry, Shape, type Mesh, type MeshStandardMaterial } from "three";
 
@@ -65,9 +65,19 @@ function ProceduralCar({ color }: { color: string }) {
   );
 }
 
+// Portrait canvases (phones) need the camera further back or the car is cropped left/right.
+function FitCamera() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    camera.position.setLength(size.width / size.height < 1 ? 11 : 7.5);
+  }, [camera, size.width, size.height]);
+  return null;
+}
+
 export default function CarScene({ color, modelUrl, autoRotate = true }: SceneProps) {
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [5, 2.5, 5], fov: 40 }} aria-label="Mô hình xe 3D">
+      <FitCamera />
       <hemisphereLight args={["#ffffff", "#30343a", 0.8]} />
       <directionalLight position={[5, 8, 5]} intensity={2} castShadow />
       <directionalLight position={[-6, 4, -4]} intensity={0.6} />
@@ -76,7 +86,7 @@ export default function CarScene({ color, modelUrl, autoRotate = true }: ScenePr
       </Suspense>
       <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} />
       <OrbitControls autoRotate={autoRotate} autoRotateSpeed={0.8} enablePan={false}
-        minDistance={4} maxDistance={10} maxPolarAngle={Math.PI / 2.1} />
+        minDistance={4} maxDistance={13} maxPolarAngle={Math.PI / 2.1} />
     </Canvas>
   );
 }
