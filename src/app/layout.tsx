@@ -25,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav className="nav">
               <Link href="/cars">Xe đang bán</Link>
+              <Link href="/brands">Hãng xe</Link>
               <Link href="/cars?condition=NEW">Xe mới</Link>
               <Link href="/cars" className="btn btn-primary btn-sm">Đặt lái thử</Link>
             </nav>

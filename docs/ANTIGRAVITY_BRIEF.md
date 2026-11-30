@@ -59,12 +59,14 @@ Dữ liệu lấy từ `GET /api/catalog` (task C1 của Claude, xem dưới) �
 
 | # | Task | File | Xong khi |
 |---|---|---|---|
-| A9 | Section "Hãng xe" ở trang chủ: lưới hãng, có ô tìm hãng, số xe đang bán mỗi hãng | `src/app/page.tsx`, `src/components/BrandGrid.tsx` | Bấm hãng → `/cars?make=<name>`; hãng 0 xe hiện "Sắp có", không bấm được |
-| A10 | Section "Kiểu dáng": Sedan, SUV, Hatchback, Bán tải, Coupe, MPV với hình silhouette tự vẽ (SVG) | `src/components/BodyTypeStrip.tsx` | Bấm → `/cars?bodyType=<KEY>` |
-| A11 | Trang `/brands` liệt kê toàn bộ hãng nhóm theo quốc gia | `src/app/brands/page.tsx` | Có trên menu header, mobile 2 cột |
-| A12 | FilterBar: ô "Hãng" thành combobox có tìm kiếm (danh sách hãng dài); chip hiển thị bộ lọc đang bật, bấm × để bỏ | `src/components/Filters.tsx` | Vẫn là GET form, chạy được khi tắt JS |
+| ✅ A9 | Section "Hãng xe" ở trang chủ: lưới hãng, có ô tìm hãng, số xe đang bán mỗi hãng | `src/app/page.tsx`, `src/components/BrandGrid.tsx` | Bấm hãng → `/cars?make=<name>`; hãng 0 xe hiện "Sắp có", không bấm được |
+| ✅ A10 | Section "Kiểu dáng": Sedan, SUV, Hatchback, Bán tải, Coupe, MPV với hình silhouette tự vẽ (SVG) | `src/components/BodyTypeStrip.tsx` | Bấm → `/cars?bodyType=<KEY>` |
+| ✅ A11 | Trang `/brands` liệt kê toàn bộ hãng nhóm theo quốc gia | `src/app/brands/page.tsx` | Có trên menu header, mobile 2 cột |
+| ✅ A12 | FilterBar: ô "Hãng" thành combobox có tìm kiếm (danh sách hãng dài); chip hiển thị bộ lọc đang bật, bấm × để bỏ | `src/components/Filters.tsx` | Vẫn là GET form, chạy được khi tắt JS |
 
 Quy tắc: **không dùng logo hãng** (thương hiệu đã đăng ký) — dùng tên hãng dạng chữ (wordmark) theo font của site. Dòng ghi công ảnh/model (`imageCredit`, `modelCredit`) ở trang chi tiết **phải giữ** khi đổi layout (giấy phép CC BY bắt buộc).
+
+**A9–A12 Claude đã làm luôn (2026-11-30)** — Antigravity chỉ cần review/tinh chỉnh visual theo Figma: `BrandGrid.tsx`, `BodyTypeStrip.tsx`, `app/brands/page.tsx`, `Filters.tsx` (ô hãng dùng `<datalist>` của trình duyệt để giữ chạy được khi tắt JS).
 
 **Phần của Claude:** C1 — ✅ **đã xong** (2026-11-30). `GET /api/catalog` chạy thật, 43 hãng / 10 quốc gia, `country` là tên tiếng Việt (VD "Nhật Bản") để nhóm A11. Bỏ dữ liệu giả, gọi API này.
 

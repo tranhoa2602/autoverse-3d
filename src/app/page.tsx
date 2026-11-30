@@ -3,7 +3,9 @@ import CarCard from "@/components/CarCard";
 import CarViewer from "@/components/CarViewer";
 import HeroTitle from "@/components/motion/HeroTitle";
 import Reveal from "@/components/motion/Reveal";
-import { countPublished, listCars, listMakes } from "@/lib/cars";
+import BodyTypeStrip from "@/components/BodyTypeStrip";
+import BrandGrid from "@/components/BrandGrid";
+import { countPublished, getCatalog, listCars } from "@/lib/cars";
 
 // shortcut: renders per request (DB needed at runtime, not build); at scale enable cacheComponents + "use cache".
 export const dynamic = "force-dynamic";
@@ -15,7 +17,8 @@ const FEATURES = [
 ] as const;
 
 export default async function Home() {
-  const [{ items }, makes, total] = await Promise.all([listCars({ limit: 6 }), listMakes(), countPublished()]);
+  const [{ items }, catalog, total] = await Promise.all([listCars({ limit: 6 }), getCatalog(), countPublished()]);
+  const makes = catalog.brands.filter((b) => b.listingCount).map((b) => b.name);
   const marquee = makes.length ? makes : ["AutoVerse"];
 
   return (
@@ -63,6 +66,21 @@ export default async function Home() {
         ) : (
           <p className="muted">Chưa có xe nào.</p>
         )}
+      </section>
+
+      <section className="container section" id="hang-xe">
+        <div className="section-head">
+          <div><span className="eyebrow">Hãng xe</span><h2>{catalog.brands.length} thương hiệu, <span className="gradient-text">một showroom</span></h2></div>
+          <Link href="/brands" className="link-more">Tất cả hãng <span className="arrow">→</span></Link>
+        </div>
+        <BrandGrid brands={catalog.brands} limit={12} />
+      </section>
+
+      <section className="container section">
+        <div className="section-head">
+          <div><span className="eyebrow">Kiểu dáng</span><h2>Chọn theo <span className="gradient-text">kiểu xe</span></h2></div>
+        </div>
+        <BodyTypeStrip bodyTypes={catalog.bodyTypes} />
       </section>
 
       <section className="container section">

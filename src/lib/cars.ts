@@ -43,10 +43,10 @@ export function getCar(slug: string) {
   });
 }
 
-export async function listMakes(): Promise<string[]> {
-  // groupBy runs GROUP BY in SQL; findMany+distinct fetched every published row and de-duped in memory.
-  const rows = await db.car.groupBy({ by: ["make"], where: { status: "PUBLISHED" }, orderBy: { make: "asc" } });
-  return rows.map((r) => r.make);
+// All catalog brands (not only ones with listings) so the brand filter can search every make.
+export async function listBrandNames(): Promise<string[]> {
+  const rows = await db.brand.findMany({ select: { name: true }, orderBy: { name: "asc" } });
+  return rows.map((r) => r.name);
 }
 
 export async function getCatalog() {

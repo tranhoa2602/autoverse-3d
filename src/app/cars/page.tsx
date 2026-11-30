@@ -3,7 +3,7 @@ import Link from "next/link";
 import CarCard from "@/components/CarCard";
 import Filters from "@/components/Filters";
 import Reveal from "@/components/motion/Reveal";
-import { listCars, listMakes } from "@/lib/cars";
+import { listBrandNames, listCars } from "@/lib/cars";
 import { carQuerySchema } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "Danh sách xe" };
@@ -14,7 +14,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   const raw = await searchParams;
   const parsed = carQuerySchema.safeParse(raw);
   const q = parsed.success ? parsed.data : carQuerySchema.parse({});
-  const [{ items, nextCursor }, makes] = await Promise.all([listCars(q), listMakes()]);
+  const [{ items, nextCursor }, makes] = await Promise.all([listCars(q), listBrandNames()]);
 
   const next = new URLSearchParams();
   for (const [k, v] of Object.entries(raw)) if (typeof v === "string" && v && k !== "cursor") next.set(k, v);
