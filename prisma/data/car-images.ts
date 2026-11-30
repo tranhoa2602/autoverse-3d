@@ -674,4 +674,169 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/2025_RAM_1500%2C_front_7.1.25.jpg/1280px-2025_RAM_1500%2C_front_7.1.25.jpg",
     imageCredit: "Ảnh: Kevauto / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // MG & Additional verified photos
+  "mg-zs-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/2024_MG_ZS_Hybrid%2B_%28France%29_front_view.png/1280px-2024_MG_ZS_Hybrid%2B_%28France%29_front_view.png",
+    imageCredit: "Ảnh: La Revue Automobile / Wikimedia Commons, CC BY 3.0",
+  },
+  "mg-mg4-ev-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/MG4_EV_Automesse_Ludwigsburg_2022_1X7A5920.jpg/1280px-MG4_EV_Automesse_Ludwigsburg_2022_1X7A5920.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mg-mg7-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/MG7_TrophyPlus%2C_GIMS_24%2C_Le_Grand-Saconnex_%28GIMS0102-3%29.jpg/1280px-MG7_TrophyPlus%2C_GIMS_24%2C_Le_Grand-Saconnex_%28GIMS0102-3%29.jpg",
+    imageCredit: "Ảnh: Matti Blume / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mg-cyberster-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/MG_Cyberster%2C_GIMS_2024%2C_Le_Grand-Saconnex_%28GIMS0135%29.jpg/1280px-MG_Cyberster%2C_GIMS_2024%2C_Le_Grand-Saconnex_%28GIMS0135%29.jpg",
+    imageCredit: "Ảnh: Matti Blume / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-q8-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Audi_Q8_55_TFSI_MLB_silver_%282%29.jpg/1280px-Audi_Q8_55_TFSI_MLB_silver_%282%29.jpg",
+    imageCredit: "Ảnh: Damian B Oh / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-i10-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/17/2020_Hyundai_Aura_Front.png",
+    imageCredit: "Ảnh: Auto Zuto / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-venue-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Hyundai_Venue_1.6_GLS_2021.jpg/1280px-Hyundai_Venue_1.6_GLS_2021.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-accent-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Hyundai_Accent_Design_2024_%2853443284447%29.jpg/1280px-Hyundai_Accent_Design_2024_%2853443284447%29.jpg",
+    imageCredit: "Ảnh: RL GNZLZ / Wikimedia Commons, CC BY-SA 2.0",
+  },
+  "hyundai-elantra-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/HYUNDAI_ELANTRA_CN7_China_%282%29.jpg/1280px-HYUNDAI_ELANTRA_CN7_China_%282%29.jpg",
+    imageCredit: "Ảnh: Dinkun Chen / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-k3-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Kia_K3_II_facelift_004.jpg/1280px-Kia_K3_II_facelift_004.jpg",
+    imageCredit: "Ảnh: JustAnotherCarDesigner / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-seltos-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Kia_Seltos_IMG_9477.jpg/1280px-Kia_Seltos_IMG_9477.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-carnival-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/2025_Kia_Carnival_Hybrid_EX%2C_front_right%2C_10-12-2025.jpg/1280px-2025_Kia_Carnival_Hybrid_EX%2C_front_right%2C_10-12-2025.jpg",
+    imageCredit: "Ảnh: MercurySable99 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-quoris-2017": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Kia_K9_KH_facelift_01_China_2016-04-15.jpg/1280px-Kia_K9_KH_facelift_01_China_2016-04-15.jpg",
+    imageCredit: "Ảnh: Navigator84 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "honda-br-v-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Honda_BR-V_DG3_1.5_VX_Meteoroid_Gray_Metallic.jpg/1280px-Honda_BR-V_DG3_1.5_VX_Meteoroid_Gray_Metallic.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "honda-accord-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Honda_Accord_%28CV%29_Washington_DC_Metro_Area%2C_USA_%285%29.jpg/1280px-Honda_Accord_%28CV%29_Washington_DC_Metro_Area%2C_USA_%285%29.jpg",
+    imageCredit: "Ảnh: OWS Photography / Wikimedia Commons, CC BY 4.0",
+  },
+  "ford-ranger-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ford_Ranger_%28T6%2C_P703%29_Wildtrak_IMG_7320.jpg/1280px-Ford_Ranger_%28T6%2C_P703%29_Wildtrak_IMG_7320.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "ford-everest-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Ford_Everest_Limited_2023_Aluminum_Metallic.jpg/1280px-Ford_Everest_Limited_2023_Aluminum_Metallic.jpg",
+    imageCredit: "Ảnh: Josh Zafra / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "ford-explorer-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/2020_Ford_Explorer_XLT_02-15-2020_Front.jpg/1280px-2020_Ford_Explorer_XLT_02-15-2020_Front.jpg",
+    imageCredit: "Ảnh: SsmIntrigue / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mazda-cx-5-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Mazda_CX-5_%28KF%29_Facelift_1X7A0331_%282%29.jpg/1280px-Mazda_CX-5_%28KF%29_Facelift_1X7A0331_%282%29.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mazda-cx-8-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/MAZDA_CX-8_China_%284%29.jpg/1280px-MAZDA_CX-8_China_%284%29.jpg",
+    imageCredit: "Ảnh: Dinkun Chen / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mitsubishi-xpander-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Mitsubishi_Xpander_Cross_2023_%283_-_Cropped%29.jpg/1280px-Mitsubishi_Xpander_Cross_2023_%283_-_Cropped%29.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mitsubishi-triton-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/2024_Mitsubishi_Triton_2.4_GLX_4x2_in_Graphite_Gray_Metallic%2C_06-08-2024.jpg/1280px-2024_Mitsubishi_Triton_2.4_GLX_4x2_in_Graphite_Gray_Metallic%2C_06-08-2024.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mitsubishi-pajero-sport-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Mitsubishi_Pajero_Sport_%283rd_generation%29_1X7A0409.jpg/1280px-Mitsubishi_Pajero_Sport_%283rd_generation%29_1X7A0409.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-polo-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/AW_POLO_TrendLine.jpg/1280px-AW_POLO_TrendLine.jpg",
+    imageCredit: "Ảnh: SciroccoR2.0 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-tiguan-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Volkswagen_Tiguan_Allspace_FL_1X7A0302.jpg/1280px-Volkswagen_Tiguan_Allspace_FL_1X7A0302.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "byd-sealion-6-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/BYD_Seal_U_DM-i_GIMS_2024_1X7A2192.jpg/1280px-BYD_Seal_U_DM-i_GIMS_2024_1X7A2192.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "porsche-cayenne-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/2023_Porsche_Cayenne_S_IMG_0521.jpg/1280px-2023_Porsche_Cayenne_S_IMG_0521.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "porsche-911-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/2025_Porsche_992_Carrera_convertible_DSC_7024_%28cropped%29.jpg/1280px-2025_Porsche_992_Carrera_convertible_DSC_7024_%28cropped%29.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "lexus-rx-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Lexus_RX_450h%2B_%28AALH16%29_1X7A7074.jpg/1280px-Lexus_RX_450h%2B_%28AALH16%29_1X7A7074.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "lexus-gx-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/24_Lexus_GX_550_Luxury.jpg/1280px-24_Lexus_GX_550_Luxury.jpg",
+    imageCredit: "Ảnh: HJUdall / Wikimedia Commons, CC0",
+  },
+  "lexus-lm-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Lexus_LM_350h_%28AAWH10%29_IMG_0031.jpg/1280px-Lexus_LM_350h_%28AAWH10%29_IMG_0031.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volvo-s90-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/VOLVO_S90_China_%2810%29.jpg/1280px-VOLVO_S90_China_%2810%29.jpg",
+    imageCredit: "Ảnh: Dinkun Chen / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "subaru-forester-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/22_Subaru_Forester_Wilderness.jpg/1280px-22_Subaru_Forester_Wilderness.jpg",
+    imageCredit: "Ảnh: HJUdall / Wikimedia Commons, CC0",
+  },
+  "suzuki-swift-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Suzuki_Swift_%282024%29_hybrid_DSC_7922.jpg/1280px-Suzuki_Swift_%282024%29_hybrid_DSC_7922.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "peugeot-408-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Peugeot_408_%28crossover%29_1X7A7194.jpg/1280px-Peugeot_408_%28crossover%29_1X7A7194.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "peugeot-5008-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/2021_Peugeot_5008_B_1X7A0132.jpg/1280px-2021_Peugeot_5008_B_1X7A0132.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bentley-bentayga-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/2021_Bentley_Bentayga_V8_Auto_1.jpg/1280px-2021_Bentley_Bentayga_V8_Auto_1.jpg",
+    imageCredit: "Ảnh: Calreyn88 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "nissan-navara-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/2021_Nissan_Navara_facelift.jpg/1280px-2021_Nissan_Navara_facelift.jpg",
+    imageCredit: "Ảnh: Vogue2Voke / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "haval-h6-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/2021_Haval_H6_PHEV.jpg/1280px-2021_Haval_H6_PHEV.jpg",
+    imageCredit: "Ảnh: Chanokchon / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "isuzu-d-max-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/2024_Isuzu_D-Max_%28third_generation%29_GIMS_2024_1X7A2055.jpg/1280px-2024_Isuzu_D-Max_%28third_generation%29_GIMS_2024_1X7A2055.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "isuzu-mu-x-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/2021_Isuzu_MU-X.jpg/1280px-2021_Isuzu_MU-X.jpg",
+    imageCredit: "Ảnh: Vogue2Voke / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
