@@ -71,4 +71,69 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/2021_Toyota_Land_Cruiser_300_3.4_ZX_%28Colombia%29_front_view_03.png/1280px-2021_Toyota_Land_Cruiser_300_3.4_ZX_%28Colombia%29_front_view_03.png",
     imageCredit: "Ảnh: Autosdeprimera / Wikimedia Commons, CC BY 3.0",
   },
+  // BMW
+  "bmw-x1-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/BMW_X1_xDrive20i_%28U11%29_front.jpg/1280px-BMW_X1_xDrive20i_%28U11%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-series-3-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/2020_BMW_330i_xDrive_in_Mineral_White%2C_Front_Right%2C_07-19-2022.jpg/1280px-2020_BMW_330i_xDrive_in_Mineral_White%2C_Front_Right%2C_07-19-2022.jpg",
+    imageCredit: "Ảnh: Elise240SX / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-x3-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/BMW_G45_X3_M50_DSC_7047.jpg/1280px-BMW_G45_X3_M50_DSC_7047.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-series-5-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/BMW_5-Series_%28G60%29_530i_xDrive_%282024%29_%2853799155730%29.jpg/1280px-BMW_5-Series_%28G60%29_530i_xDrive_%282024%29_%2853799155730%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "bmw-series-4-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/BMW_420i_Cabriolet_M_Sport_%28G23%29_front.jpg/1280px-BMW_420i_Cabriolet_M_Sport_%28G23%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-x4-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/2024_BMW_X4_xDrive30i_M-Sport_front.jpg/1280px-2024_BMW_X4_xDrive30i_M-Sport_front.jpg",
+    imageCredit: "Ảnh: LuvsMG481 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-z4-roadster-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/BMW_Z4_M40i_%28G29%29_front.jpg/1280px-BMW_Z4_M40i_%28G29%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-ix3-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/BMW_iX3_M_Sport_%28G08%29_front.jpg/1280px-BMW_iX3_M_Sport_%28G08%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-i4-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/BMW_i4_eDrive40_M_Sport_%28G26%29_front.jpg/1280px-BMW_i4_eDrive40_M_Sport_%28G26%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-x5-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/2020_BMW_X5_G05_xDrive30d_M_Sport%2C_front_right%2C_06-30-2024.jpg/1280px-2020_BMW_X5_G05_xDrive30d_M_Sport%2C_front_right%2C_06-30-2024.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-x6-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/BMW_X6_xDrive35d_%28G06%29_front.jpg/1280px-BMW_X6_xDrive35d_%28G06%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC0",
+  },
+  "bmw-series-7-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/BMW_G70_740i_sDrive_Design_Pure_Excellence_Oxide_Grey_Tanzanite_Blue_Metallic_Two-tone_%2811%29.jpg/1280px-BMW_G70_740i_sDrive_Design_Pure_Excellence_Oxide_Grey_Tanzanite_Blue_Metallic_Two-tone_%2811%29.jpg",
+    imageCredit: "Ảnh: Damian B Oh / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-series-8-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/BMW_840d_xDrive_Gran_Coup%C3%A9_%28G16%2C_2021%29_%2852011627041%29.jpg/1280px-BMW_840d_xDrive_Gran_Coup%C3%A9_%28G16%2C_2021%29_%2852011627041%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "bmw-i7-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/BMW_i7_G70_M_Sport_2023_%281%29.jpg/1280px-BMW_i7_G70_M_Sport_2023_%281%29.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-x7-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/2025_BMW_X7_xDrive40d_3.0_M-Sport_facelift_front.jpg/1280px-2025_BMW_X7_xDrive40d_3.0_M-Sport_facelift_front.jpg",
+    imageCredit: "Ảnh: LuvsMG481 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "bmw-xm-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/BMW_XM_%28G09%29_IMG_7778.jpg/1280px-BMW_XM_%28G09%29_IMG_7778.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
