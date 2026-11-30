@@ -1,0 +1,51 @@
+# Brief cho Antigravity — Thiết kế Figma (Giai đoạn 1)
+
+Bạn (Antigravity) phụ trách giao diện. **Giai đoạn 1: chỉ thiết kế trên Figma.** Không sửa code cho tới khi chủ dự án duyệt thiết kế. Sau khi duyệt → làm các task ở Giai đoạn 2 bên dưới (Claude phân công).
+
+Đọc trước: `docs/ARCHITECTURE.md` (mục 6 — Kiến trúc giao diện).
+
+## Sản phẩm
+
+**AutoVerse 3D** — sàn mua bán xe hơi, người mua xoay xe 3D 360°, đổi màu sơn, đặt lái thử. Cảm giác: showroom cao cấp, tối, nhiều khoảng trống, xe là nhân vật chính.
+
+## Giai đoạn 1 — Deliverables trên Figma
+
+1. **Design tokens** (Variables trong Figma, đặt tên khớp CSS hiện có trong `src/app/globals.css`):
+   `--bg, --surface, --surface-2, --text, --muted, --accent, --accent-contrast, --border, --danger, --radius, --font-sans, --font-display`. Cho cả spacing scale (4/8/12/16/24/32/48/64) và type scale.
+2. **Components** (có đủ state: default / hover / focus / disabled / loading / error):
+   Header, Footer, Button (primary/secondary/ghost), Input, Select, Textarea, CarCard, FilterBar, ColorSwatch, SpecTable, LeadForm (tab Liên hệ / Lái thử), Badge (Mới / Đã qua sử dụng / Đã bán), EmptyState, Toast.
+3. **Màn hình** — desktop 1440 và mobile 390:
+   - `/` Trang chủ: hero có khung canvas 3D (xe tự xoay), CTA "Xem xe", lưới xe nổi bật.
+   - `/cars` Danh sách: FilterBar (hãng, kiểu dáng, nhiên liệu, khoảng giá, ô tìm kiếm), lưới CarCard, nút "Tải thêm", empty state.
+   - `/cars/[slug]` Chi tiết: viewer 3D chiếm ~60% chiều ngang (mobile: full width, cao 60vh), dải ColorSwatch, giá, thông số, thông tin đại lý, LeadForm, trạng thái gửi thành công/lỗi.
+   - Trạng thái loading của viewer 3D (skeleton + %).
+4. **Prototype** luồng: Trang chủ → Danh sách → Chi tiết → đổi màu → gửi đặt lái thử → thành công.
+
+## Ràng buộc kỹ thuật (bắt buộc)
+
+- Viewer 3D là **một khung `<canvas>` hình chữ nhật**; mọi nút điều khiển (màu, reset góc nhìn) đặt **ngoài** hoặc **overlay HTML** lên canvas — không vẽ UI bên trong cảnh 3D.
+- Chỉ dữ liệu có trong DB (xem mục 4 ARCHITECTURE): hãng, mẫu, năm, giá VND, km, kiểu dáng, nhiên liệu, hộp số, tình trạng, màu (hex), mô tả, 1 ảnh, đại lý. Không thiết kế tính năng ngoài phạm vi (giỏ hàng, thanh toán, đăng nhập người mua, chat).
+- Giá hiển thị dạng `1.250.000.000 ₫`.
+- Tương phản WCAG AA, vùng chạm ≥ 44px, focus ring nhìn rõ.
+- Font: 1 font hiển thị + 1 font nội dung, đều có trên Google Fonts và hỗ trợ tiếng Việt.
+
+**Bàn giao giai đoạn 1**: link Figma (quyền xem) + ảnh export các màn hình vào `docs/design/`. Báo chủ dự án để duyệt.
+
+---
+
+## Giai đoạn 2 — Sau khi được duyệt (task từ Claude)
+
+Làm theo thứ tự; mỗi task 1 commit. **Không đổi** `src/app/api/**`, `src/lib/**`, `prisma/**` (phần của Claude). Cần API mới → ghi vào `docs/REQUESTS.md`.
+
+| # | Task | File | Xong khi |
+|---|---|---|---|
+| A1 | Map tokens Figma → CSS variables | `src/app/globals.css` | Màu/font/spacing khớp Figma |
+| A2 | Header/Footer theo thiết kế | `src/app/layout.tsx` | Khớp desktop + mobile |
+| A3 | CarCard, Badge | `src/components/CarCard.tsx` | Khớp Figma, ảnh có `alt` |
+| A4 | FilterBar | `src/components/Filters.tsx` | Vẫn dùng query URL như hiện tại |
+| A5 | Trang chi tiết: layout, ColorSwatch overlay, SpecTable | `src/app/cars/[slug]/page.tsx`, `src/components/CarViewer.tsx` (chỉ phần HTML/CSS overlay) | Đổi màu vẫn hoạt động |
+| A6 | LeadForm + trạng thái thành công/lỗi | `src/components/LeadForm.tsx` | Giữ nguyên payload gửi `/api/leads` |
+| A7 | Hero trang chủ + loading viewer | `src/app/page.tsx` | Lighthouse mobile Performance ≥ 80 |
+| A8 | Rà a11y (bàn phím, contrast) | toàn bộ UI | Không lỗi axe mức serious |
+
+Kiểm tra trước khi bàn giao mỗi task: `npm run typecheck && npm test && npm run build`.

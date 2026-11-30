@@ -1,0 +1,72 @@
+/* Design tokens — Antigravity maps Figma variables here (task A1). */
+:root {
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --surface-2: #1d2128;
+  --text: #f2f4f7;
+  --muted: #9aa3af;
+  --accent: #e8b04b;
+  --accent-contrast: #111;
+  --border: #2a2f37;
+  --danger: #ff6b6b;
+  --radius: 12px;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.header { border-bottom: 1px solid var(--border); }
+.header .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { font-family: var(--font-display); font-weight: 800; letter-spacing: .02em; }
+.logo span { color: var(--accent); }
+.footer { border-top: 1px solid var(--border); color: var(--muted); padding: 32px 0; margin-top: 64px; font-size: 14px; }
+
+h1, h2 { font-family: var(--font-display); line-height: 1.15; }
+.muted { color: var(--muted); }
+.price { color: var(--accent); font-weight: 700; font-size: 1.25rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font: inherit; font-weight: 600; cursor: pointer; }
+.btn-primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; }
+label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.error { color: var(--danger); font-size: 13px; }
+
+.hero { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: center; padding: 48px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.card img, .card .ph { aspect-ratio: 16/10; width: 100%; object-fit: cover; background: var(--surface-2); }
+.card-body { padding: 16px; display: grid; gap: 6px; }
+.badge { justify-self: start; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+
+.filters { display: grid; grid-template-columns: 2fr repeat(5, 1fr) auto; gap: 12px; margin: 24px 0; align-items: end; }
+
+.viewer { position: relative; width: 100%; aspect-ratio: 16/10; background: radial-gradient(circle at 50% 40%, #232831, var(--bg)); border-radius: var(--radius); overflow: hidden; }
+.viewer-overlay { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; }
+.swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; padding: 0; }
+.swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg) inset; }
+.viewer-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+
+.detail { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; padding: 32px 0; }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 16px 0; }
+.specs dt { color: var(--muted); font-size: 14px; }
+.specs dd { margin: 0; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.form { display: grid; gap: 12px; }
+.tabs { display: flex; gap: 8px; }
+
+@media (max-width: 900px) {
+  .hero, .detail { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .viewer { aspect-ratio: auto; height: 60vh; }
+}

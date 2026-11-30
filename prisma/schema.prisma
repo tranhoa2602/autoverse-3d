@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  // .ts import extensions let plain `node` (type stripping) run the seed without tsx.
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BodyType {
+  SEDAN
+  SUV
+  HATCHBACK
+  PICKUP
+  COUPE
+  MPV
+}
+
+enum Fuel {
+  GASOLINE
+  DIESEL
+  HYBRID
+  ELECTRIC
+}
+
+enum Transmission {
+  AUTOMATIC
+  MANUAL
+}
+
+enum Condition {
+  NEW
+  USED
+}
+
+enum CarStatus {
+  DRAFT
+  PUBLISHED
+  SOLD
+}
+
+enum LeadType {
+  CONTACT
+  TEST_DRIVE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model Dealer {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  phone     String
+  email     String
+  city      String
+  createdAt DateTime @default(now())
+  cars      Car[]
+}
+
+model Car {
+  id           String       @id @default(cuid())
+  slug         String       @unique
+  dealerId     String
+  dealer       Dealer       @relation(fields: [dealerId], references: [id], onDelete: Restrict)
+  make         String
+  model        String
+  year         Int
+  priceVnd     BigInt
+  mileageKm    Int          @default(0)
+  bodyType     BodyType
+  fuel         Fuel
+  transmission Transmission
+  condition    Condition
+  status       CarStatus    @default(DRAFT)
+  colors       String[]
+  modelUrl     String?
+  imageUrl     String?
+  description  String       @default("")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  leads        Lead[]
+
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([status, make])
+  @@index([status, priceVnd])
+  @@index([dealerId])
+}
+
+model Lead {
+  id          String     @id @default(cuid())
+  carId       String
+  car         Car        @relation(fields: [carId], references: [id], onDelete: Cascade)
+  type        LeadType
+  name        String
+  phone       String
+  email       String?
+  message     String?
+  preferredAt DateTime?
+  status      LeadStatus @default(NEW)
+  createdAt   DateTime   @default(now())
+
+  @@index([carId, createdAt])
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+}
