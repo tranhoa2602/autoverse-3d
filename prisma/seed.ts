@@ -3,6 +3,28 @@ import { PrismaClient } from "../src/generated/prisma/client.ts";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
+// Brands with an official distributor or a meaningful import market in Vietnam (late 2026).
+// Name must match Car.make exactly. Edit here, not in the DB, so reseeding keeps them in sync.
+const BRANDS: [name: string, country: string][] = [
+  ["VinFast", "Việt Nam"],
+  ["Toyota", "Nhật Bản"], ["Lexus", "Nhật Bản"], ["Honda", "Nhật Bản"], ["Acura", "Nhật Bản"], ["Mazda", "Nhật Bản"],
+  ["Mitsubishi", "Nhật Bản"], ["Nissan", "Nhật Bản"], ["Suzuki", "Nhật Bản"], ["Isuzu", "Nhật Bản"], ["Subaru", "Nhật Bản"],
+  ["Hyundai", "Hàn Quốc"], ["Kia", "Hàn Quốc"],
+  ["Ford", "Mỹ"], ["Chevrolet", "Mỹ"], ["Jeep", "Mỹ"], ["Tesla", "Mỹ"],
+  ["Mercedes-Benz", "Đức"], ["BMW", "Đức"], ["Audi", "Đức"], ["Volkswagen", "Đức"], ["Porsche", "Đức"],
+  ["Land Rover", "Anh"], ["Jaguar", "Anh"], ["MINI", "Anh"], ["Bentley", "Anh"], ["Rolls-Royce", "Anh"],
+  ["Aston Martin", "Anh"], ["McLaren", "Anh"],
+  ["Lamborghini", "Ý"], ["Ferrari", "Ý"], ["Maserati", "Ý"],
+  ["Peugeot", "Pháp"],
+  ["Volvo", "Thuỵ Điển"],
+  ["BYD", "Trung Quốc"], ["MG", "Trung Quốc"], ["Wuling", "Trung Quốc"], ["Haval", "Trung Quốc"], ["Omoda", "Trung Quốc"],
+  ["Jaecoo", "Trung Quốc"], ["Lynk & Co", "Trung Quốc"], ["Geely", "Trung Quốc"], ["GAC", "Trung Quốc"],
+];
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+for (const [name, country] of BRANDS) {
+  await db.brand.upsert({ where: { name }, update: { country }, create: { slug: slugify(name), name, country } });
+}
+
 const dealer = await db.dealer.upsert({
   where: { slug: "autoverse-hcm" },
   update: {},

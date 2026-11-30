@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { listCars } from "@/lib/cars";
+import { brandExists, listCars } from "@/lib/cars";
 import { handleDbError } from "@/lib/errors";
 import { fail, invalid, isAdmin, json, PUBLIC_CACHE, readJson } from "@/lib/http";
 import { carCreateSchema, carQuerySchema } from "@/lib/validation";
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   const parsed = carCreateSchema.safeParse(await readJson(req));
   if (!parsed.success) return invalid(parsed.error);
   try {
+    if (!(await brandExists(parsed.data.make))) return fail(400, "UNKNOWN_BRAND", "Hãng xe không có trong danh mục");
     const car = await db.car.create({ data: { ...parsed.data, priceVnd: BigInt(parsed.data.priceVnd) } });
     return json(car, { status: 201 });
   } catch (err) {

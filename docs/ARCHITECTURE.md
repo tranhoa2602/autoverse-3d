@@ -59,9 +59,11 @@ Sàn giao dịch xe hơi có trình xem 3D. Người mua xem xe 360°, đổi m�
 Xem `prisma/schema.prisma`. Tóm tắt:
 
 ```
+Brand (name) ···· Car.make (khớp theo tên, API chặn hãng lạ)
 Dealer 1───* Car 1───* Lead
 ```
 
+- **Brand**: `id, slug(unique), name(unique), country` — danh mục 43 hãng bán ở Việt Nam, sửa trong `prisma/seed.ts`
 - **Dealer**: `id, slug(unique), name, phone, email, city`
 - **Car**: `id, dealerId(FK), slug(unique), make, model, year, priceVnd(BigInt), mileageKm, bodyType, fuel, transmission, condition, status(DRAFT|PUBLISHED|SOLD), colors(text[] hex), modelUrl(.glb), imageUrl, description, createdAt, updatedAt`
   - Index: `(status, createdAt, id)` cho phân trang keyset, `(status, make)`, `(status, priceVnd)`, `(dealerId)`.
@@ -79,6 +81,7 @@ Mọi response JSON. Lỗi: `{ "error": { "code", "message", "details?" } }`.
 | GET | `/api/health` | public | kiểm tra app + DB |
 | GET | `/api/cars?q&make&bodyType&fuel&minPrice&maxPrice&cursor&limit` | public | danh sách xe PUBLISHED, `{ items, nextCursor }` |
 | GET | `/api/cars/:slug` | public | chi tiết xe + dealer |
+| GET | `/api/catalog` | public, cache 5 phút | `{ brands: [{slug,name,country,listingCount}], bodyTypes: [{key,label,listingCount}] }` — gồm cả hãng chưa có xe |
 | POST | `/api/cars` | admin | tạo xe |
 | PATCH | `/api/cars/:slug` | admin | sửa xe / đổi status |
 | POST | `/api/leads` | public, rate limit 5/phút/IP | gửi liên hệ / đặt lái thử |

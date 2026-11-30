@@ -66,7 +66,7 @@ Dữ liệu lấy từ `GET /api/catalog` (task C1 của Claude, xem dưới) �
 
 Quy tắc: **không dùng logo hãng** (thương hiệu đã đăng ký) — dùng tên hãng dạng chữ (wordmark) theo font của site. Dòng ghi công ảnh/model (`imageCredit`, `modelCredit`) ở trang chi tiết **phải giữ** khi đổi layout (giấy phép CC BY bắt buộc).
 
-**Phần của Claude:** C1 — bảng `Brand` + seed toàn bộ hãng đang bán ở Việt Nam + `GET /api/catalog` (cache CDN 5 phút).
+**Phần của Claude:** C1 — ✅ **đã xong** (2026-11-30). `GET /api/catalog` chạy thật, 43 hãng / 10 quốc gia, `country` là tên tiếng Việt (VD "Nhật Bản") để nhóm A11. Bỏ dữ liệu giả, gọi API này.
 
 ### Đợt 3 — 6 mẫu xe mới (giao ngày 2026-11-30)
 

@@ -52,6 +52,15 @@ enum LeadStatus {
   CLOSED
 }
 
+// Catalog of brands buyers can browse, including ones with no listings yet.
+// Car.make stores Brand.name; the API rejects a make that is not in this table.
+model Brand {
+  id      String @id @default(cuid())
+  slug    String @unique
+  name    String @unique
+  country String
+}
+
 model Dealer {
   id        String   @id @default(cuid())
   slug      String   @unique
