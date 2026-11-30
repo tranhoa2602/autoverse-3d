@@ -31,3 +31,15 @@ Giấy phép đọc từ `asset.extras` trong chính file GLB (Sketchfab ghi s�
 **Không dùng — nhãn CC BY nhưng nghi trích từ game:** 2022 Acura NSX Type S (tên node kiểu Forza `_lodA_…RewardRecycled`), BMW M4 Widebody Modified của VTDAT23 (trùng tên vật liệu `…TNR…` với bản NC của VTX).
 
 Lưu ý: Nieve5677 cũng là người up model Ranger bị loại; 3 model của họ ở trên không có dấu hiệu lậu trong file, nhưng nên kiểm tra lại trước khi chạy thật.
+
+## Cách thêm model 3D cho một xe (từ 2026-11-30)
+
+1. Tìm `slug` của xe trong `prisma/data/cars.ts` (VD `hyundai-santa-fe-2026`).
+2. Tải file GLB từ Sketchfab, lưu thành `models-raw/<slug>.glb`.
+3. Chạy:
+   ```
+   node scripts/optimize-models.mjs <slug>
+   npm run db:seed
+   ```
+   Script tự làm: đọc giấy phép trong file (**từ chối** NC/ND hoặc không rõ giấy phép), quét dấu hiệu model lậu/trích từ game, tự đoán vật liệu sơn, nén Draco + WebP, ghi ghi công vào `prisma/data/model-credits.json`. Seed tự gắn `modelUrl` + ghi công cho xe đúng slug.
+4. Nếu script in `sơn: KHÔNG TÌM THẤY` hoặc đoán sai (đổi màu không ăn), thêm tên vật liệu đúng vào bảng `PAINT` trong `scripts/optimize-models.mjs` rồi chạy lại bước 3.

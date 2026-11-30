@@ -35,6 +35,7 @@ Sàn giao dịch xe hơi có trình xem 3D. Người mua xem xe 360°, đổi m�
 3Dweb/
 ├─ docs/                     # kiến trúc + brief cho Antigravity
 ├─ prisma/
+│  ├─ data/                  # brands.ts, cars.ts (dữ liệu sửa tay), model-credits.json (script ghi)
 │  ├─ schema.prisma          # lược đồ DB
 │  └─ seed.ts                # dữ liệu mẫu
 ├─ src/

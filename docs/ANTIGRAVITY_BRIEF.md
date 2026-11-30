@@ -83,6 +83,31 @@ Claude đã thêm 6 xe có model 3D (Range Rover Evoque, Acura NSX, BMW M3, Ford
 
 **Phần của Claude (đã làm trong đợt này):** lọc giấy phép 17 file, nén 6 model, gắn vật liệu sơn, thêm 6 tin đăng (hãng, đời, giá tham khảo, thông số, mô tả, ghi công CC BY).
 
+### Đợt 4 — A17: Nhập toàn bộ mẫu xe đang bán (giao ngày 2026-11-30)
+
+Mục tiêu: trang `/cars` có **mọi mẫu xe đang bán chính hãng tại Việt Nam** của 43 hãng trong danh mục, để chủ dự án gắn model 3D sau. Đây là việc **nhập dữ liệu**, không phải giao diện.
+
+**Chỉ sửa file `prisma/data/cars.ts`** (ngoại lệ với quy tắc "không đụng `prisma/**`"). Hãng thiếu thì thêm vào `prisma/data/brands.ts`. Không sửa `seed.ts`, schema hay API.
+
+Quy tắc cho mỗi xe (một dòng trong mảng `CARS`):
+
+| Trường | Quy tắc |
+|---|---|
+| `slug` | `<hãng>-<mẫu>-<năm>`, chữ thường, gạch nối. VD `hyundai-santa-fe-2026`. **Bạn chủ chốt slug này** — chủ dự án sẽ đặt file model là `models-raw/<slug>.glb` |
+| `model` | Tên mẫu + 1 phiên bản (bản cao nhất), VD `"Santa Fe 2.5T Calligraphy"`. Một mẫu = một dòng |
+| `priceVnd` | **Giá niêm yết** trên website chính hãng tại VN. Không tìm được giá chính thức → **không thêm xe đó**. Không ước lượng |
+| `source` | URL trang chính hãng chứa giá/thông số. Bắt buộc. Không lưu vào DB, chỉ để review |
+| `condition` / `mileageKm` / `year` | `"NEW"` / `0` / năm model đang bán |
+| `bodyType`, `fuel`, `transmission` | Theo trang chính hãng. Hybrid sạc ngoài (PHEV) và hybrid thường đều là `HYBRID` |
+| `colors` | Màu chính hãng, tối đa 6, mã hex gần đúng |
+| `description` | 1–2 câu: động cơ, hộp số, dẫn động — **chỉ thông tin có trong `source`**. Kết thúc bằng "Giá niêm yết tham khảo tại thời điểm cập nhật." |
+| `imageUrl` | Bỏ trống, trừ ảnh Unsplash đã kiểm tra đúng mẫu (kèm `imageCredit`) |
+| Model 3D | **Không điền** — chủ dự án tự thêm |
+
+Thứ tự: làm các hãng đang "Sắp có" trước, mỗi hãng một commit (`data: add <Hãng> lineup`).
+
+Xong khi: `npm test` đạt (test tự kiểm tra từng xe: hãng có trong danh mục, slug không trùng, đúng kiểu dữ liệu) → `npm run db:seed` in ra số xe → `/brands` không còn hãng "Sắp có" nào có xe bán chính hãng. Hãng không có trang giá chính thức (VD siêu xe chỉ báo giá riêng) thì ghi tên vào `docs/REQUESTS.md`, không bịa giá.
+
 Thư viện animation đã cài sẵn: `gsap` + `@gsap/react` (`useGSAP`), `lenis` (smooth scroll, nhớ import `lenis/dist/lenis.css`). Component từ React Bits / 21st.dev: chỉ thêm đúng component cần dùng, tôn trọng `prefers-reduced-motion`.
 
 Kiểm tra trước khi bàn giao mỗi task: `npm run typecheck && npm test && npm run build`.
