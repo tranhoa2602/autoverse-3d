@@ -279,4 +279,33 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Audi_RS_e-tron_GT_quattro_%28front_view%29.jpg/1280px-Audi_RS_e-tron_GT_quattro_%28front_view%29.jpg",
     imageCredit: "Ảnh: Nimda01 / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // Hyundai
+  "hyundai-stargazer-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/2022_Hyundai_Stargazer_Prime_%28Indonesia%29_front_view_01.jpg/1280px-2022_Hyundai_Stargazer_Prime_%28Indonesia%29_front_view_01.jpg",
+    imageCredit: "Ảnh: Andra Febrian / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-kona-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/2020_Hyundai_Kona_SEL%2C_Front_Left%2C_07-20-2021.jpg/1280px-2020_Hyundai_Kona_SEL%2C_Front_Left%2C_07-20-2021.jpg",
+    imageCredit: "Ảnh: Elise240SX / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-custin-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Hyundai_Custin_1.5_T-GDI_Premium_Aurora_Blue_Pearl_-_front.jpg/1280px-Hyundai_Custin_1.5_T-GDI_Premium_Aurora_Blue_Pearl_-_front.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-tucson-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Hyundai_Tucson_%28NX4%29_1X7A0424.jpg/1280px-Hyundai_Tucson_%28NX4%29_1X7A0424.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-santa-fe-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Hyundai_Santa_Fe_MX5_1.6T_Calligraphy_HEV_Creamy_White_Pearl_-_front.jpg/1280px-Hyundai_Santa_Fe_MX5_1.6T_Calligraphy_HEV_Creamy_White_Pearl_-_front.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-ioniq-5-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Hyundai_Ioniq_5_IAA_2021_1X7A0189.jpg/1280px-Hyundai_Ioniq_5_IAA_2021_1X7A0189.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-palisade-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2023_Hyundai_Palisade_Ultimate_Calligraphy_in_Typhoon_Silver%2C_front_right%2C_2024-03-31.jpg/1280px-2023_Hyundai_Palisade_Ultimate_Calligraphy_in_Typhoon_Silver%2C_front_right%2C_2024-03-31.jpg",
+    imageCredit: "Ảnh: Elise240SX / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
