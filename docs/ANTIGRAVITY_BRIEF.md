@@ -52,6 +52,22 @@ Làm theo thứ tự; mỗi task 1 commit. **Không đổi** `src/app/api/**`, `
 | A7b | Thêm các component React Bits / 21st.dev đã duyệt | `src/components/fx/` | Chỉ đúng danh sách đã duyệt, mỗi cái có fallback `prefers-reduced-motion` |
 | A8 | Rà a11y (bàn phím, contrast) | toàn bộ UI | Không lỗi axe mức serious |
 
+### Đợt 2 — Hãng xe & loại xe (giao ngày 2026-11-30)
+
+Mục tiêu: người mua duyệt được theo **mọi hãng** và **mọi kiểu dáng**, kể cả hãng chưa có xe đăng bán (hiện "Sắp có").
+Dữ liệu lấy từ `GET /api/catalog` (task C1 của Claude, xem dưới) — trả về `{ brands: [{ slug, name, country, listingCount }], bodyTypes: [{ key, label, listingCount }] }`. Trong lúc chờ C1, dựng UI với dữ liệu giả cùng shape.
+
+| # | Task | File | Xong khi |
+|---|---|---|---|
+| A9 | Section "Hãng xe" ở trang chủ: lưới hãng, có ô tìm hãng, số xe đang bán mỗi hãng | `src/app/page.tsx`, `src/components/BrandGrid.tsx` | Bấm hãng → `/cars?make=<name>`; hãng 0 xe hiện "Sắp có", không bấm được |
+| A10 | Section "Kiểu dáng": Sedan, SUV, Hatchback, Bán tải, Coupe, MPV với hình silhouette tự vẽ (SVG) | `src/components/BodyTypeStrip.tsx` | Bấm → `/cars?bodyType=<KEY>` |
+| A11 | Trang `/brands` liệt kê toàn bộ hãng nhóm theo quốc gia | `src/app/brands/page.tsx` | Có trên menu header, mobile 2 cột |
+| A12 | FilterBar: ô "Hãng" thành combobox có tìm kiếm (danh sách hãng dài); chip hiển thị bộ lọc đang bật, bấm × để bỏ | `src/components/Filters.tsx` | Vẫn là GET form, chạy được khi tắt JS |
+
+Quy tắc: **không dùng logo hãng** (thương hiệu đã đăng ký) — dùng tên hãng dạng chữ (wordmark) theo font của site. Dòng ghi công ảnh/model (`imageCredit`, `modelCredit`) ở trang chi tiết **phải giữ** khi đổi layout (giấy phép CC BY bắt buộc).
+
+**Phần của Claude:** C1 — bảng `Brand` + seed toàn bộ hãng đang bán ở Việt Nam + `GET /api/catalog` (cache CDN 5 phút).
+
 Thư viện animation đã cài sẵn: `gsap` + `@gsap/react` (`useGSAP`), `lenis` (smooth scroll, nhớ import `lenis/dist/lenis.css`). Component từ React Bits / 21st.dev: chỉ thêm đúng component cần dùng, tôn trọng `prefers-reduced-motion`.
 
 Kiểm tra trước khi bàn giao mỗi task: `npm run typecheck && npm test && npm run build`.

@@ -1,15 +1,35 @@
 "use client";
 
-import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo } from "react";
-import { ExtrudeGeometry, Shape, type Mesh, type MeshStandardMaterial } from "three";
+import { Box3, ExtrudeGeometry, Shape, Vector3, type Mesh, type MeshStandardMaterial } from "three";
 
 export type SceneProps = { color: string; modelUrl?: string | null; autoRotate?: boolean };
 
 // GLB convention: paintable materials have "paint" in their name.
 function GltfCar({ url, color }: { url: string; color: string }) {
   const { scene } = useGLTF(url);
+  // Sketchfab models come in any unit/origin: scale to ~4.4 m long, center on x/z, sit on the floor.
+  useMemo(() => {
+    scene.position.set(0, 0, 0);
+    scene.rotation.set(0, 0, 0);
+    scene.scale.setScalar(1);
+    scene.updateMatrixWorld(true); // child transforms must be current before measuring
+    let box = new Box3().setFromObject(scene);
+    let size = box.getSize(new Vector3());
+    // Z-up exports: height is never a car's longest side, so lay it back down.
+    if (size.y > Math.min(size.x, size.z)) {
+      scene.rotation.x = -Math.PI / 2;
+      scene.updateMatrixWorld(true);
+      box = new Box3().setFromObject(scene);
+      size = box.getSize(new Vector3());
+    }
+    const s = 4.4 / Math.max(size.x, size.z);
+    const c = box.getCenter(new Vector3());
+    scene.scale.setScalar(s);
+    scene.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+  }, [scene]);
   useEffect(() => {
     scene.traverse((o) => {
       const m = (o as Mesh).material as MeshStandardMaterial | undefined;
@@ -78,6 +98,13 @@ export default function CarScene({ color, modelUrl, autoRotate = true }: ScenePr
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [5, 2.5, 5], fov: 40 }} aria-label="Mô hình xe 3D">
       <FitCamera />
+      {/* Studio reflections built in-scene (no HDR download) so metallic paint is not black. */}
+      <Environment resolution={256}>
+        <Lightformer intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation-x={Math.PI / 2} />
+        <Lightformer intensity={1.5} position={[-6, 2, 0]} scale={[10, 2, 1]} rotation-y={Math.PI / 2} />
+        <Lightformer intensity={1.5} position={[6, 2, 0]} scale={[10, 2, 1]} rotation-y={-Math.PI / 2} />
+        <Lightformer intensity={1} position={[0, 2, -6]} scale={[10, 2, 1]} />
+      </Environment>
       <hemisphereLight args={["#ffffff", "#30343a", 0.8]} />
       <directionalLight position={[5, 8, 5]} intensity={2} castShadow />
       <directionalLight position={[-6, 4, -4]} intensity={0.6} />

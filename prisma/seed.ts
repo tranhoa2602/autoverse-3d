@@ -26,8 +26,19 @@ const photos: Record<string, { imageUrl: string; imageCredit: string }> = {
   "honda-civic-2024": { imageUrl: unsplash("photo-1605816988069-b11383b50717"), imageCredit: "Ảnh: R Nolan / Unsplash (minh hoạ, đời 10)" },
 };
 
+// Sketchfab CC BY 4.0 models, compressed by scripts/optimize-models.mjs (license requires noting changes).
+const sf = (title: string, author: string, uid: string) =>
+  `“${title}” — ${author}, sketchfab.com/3d-models/${uid}, CC BY 4.0 (đã nén tối ưu)`;
+const models: Record<string, { modelUrl: string; modelCredit: string }> = {
+  "mazda-cx5-2022": { modelUrl: "/models/mazda-cx5-2022.glb", modelCredit: sf("Mazda CX-5", "tnnv", "0ca0354c7b2a41bbb84c835ff046e8e5") },
+  "toyota-camry-2024": { modelUrl: "/models/toyota-camry-2024.glb", modelCredit: sf("Toyota Camry 2020", "ItsDiyor", "236a5a6e2fa6420fbdf641f4800cd544") },
+  "honda-civic-2024": { modelUrl: "/models/honda-civic-2024.glb", modelCredit: sf("Honda civic", "Aldios", "ff844e296f214e709c0d0691d031c68b") },
+  "kia-carnival-2023": { modelUrl: "/models/kia-carnival-2023.glb", modelCredit: sf("2022 Kia Carnival", "tonielpro520", "d7c438d0d2d64ce092e396fa802d7830") },
+  // ford-ranger-2023: Sketchfab upload contains "desirefx.me" asset names (likely re-uploaded paid model) — not used.
+};
+
 for (const c of cars) {
-  const data = { ...c, ...photos[c.slug], colors: [...c.colors], dealerId: dealer.id, status: "PUBLISHED" as const, description: `${c.make} ${c.model} đời ${c.year}, giấy tờ đầy đủ.` };
+  const data = { ...c, imageUrl: null, imageCredit: null, modelUrl: null, modelCredit: null, ...photos[c.slug], ...models[c.slug], colors: [...c.colors], dealerId: dealer.id, status: "PUBLISHED" as const, description: `${c.make} ${c.model} đời ${c.year}, giấy tờ đầy đủ.` };
   await db.car.upsert({ where: { slug: c.slug }, update: data, create: data });
 }
 

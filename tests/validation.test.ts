@@ -27,6 +27,8 @@ test("car create/update: rejects bad colors, javascript: urls, and identity edit
   assert.equal(carCreateSchema.safeParse(car).success, true);
   assert.equal(carCreateSchema.safeParse({ ...car, colors: ["red"] }).success, false);
   assert.equal(carCreateSchema.safeParse({ ...car, modelUrl: "javascript:alert(1)" }).success, false);
+  assert.equal(carUpdateSchema.safeParse({ modelUrl: "/models/kia-carnival-2023.glb" }).success, true);
+  assert.equal(carUpdateSchema.safeParse({ modelUrl: "/models/../.env" }).success, false);
   assert.equal(carUpdateSchema.safeParse({ dealerId: "other" }).success, false);
   assert.deepEqual(carUpdateSchema.parse({ status: "SOLD" }), { status: "SOLD" }); // no defaults leak into PATCH
   assert.equal(carCreateSchema.parse(car).status, "DRAFT");
