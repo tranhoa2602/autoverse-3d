@@ -42,9 +42,9 @@ export default function LeadForm({ carId }: { carId: string }) {
   return (
     <form className="panel form" onSubmit={onSubmit} noValidate>
       <div className="tabs" role="group" aria-label="Loại yêu cầu">
-        <button type="button" className={`btn ${type === "TEST_DRIVE" ? "btn-primary" : ""}`}
+        <button type="button" className="btn"
           aria-pressed={type === "TEST_DRIVE"} onClick={() => setType("TEST_DRIVE")}>Đặt lái thử</button>
-        <button type="button" className={`btn ${type === "CONTACT" ? "btn-primary" : ""}`}
+        <button type="button" className="btn"
           aria-pressed={type === "CONTACT"} onClick={() => setType("CONTACT")}>Liên hệ</button>
       </div>
       <label>Họ tên<input className="input" name="name" required autoComplete="name" />{err("name")}</label>

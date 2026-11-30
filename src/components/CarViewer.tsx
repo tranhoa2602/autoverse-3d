@@ -16,6 +16,7 @@ export default function CarViewer({ colors, modelUrl, autoRotate }: {
   return (
     <div className="viewer">
       <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} />
+      <span className="viewer-hint" aria-hidden>⟲ Kéo để xoay</span>
       {colors.length > 1 && (
         <div className="viewer-overlay" role="group" aria-label="Chọn màu sơn">
           {colors.map((c) => (

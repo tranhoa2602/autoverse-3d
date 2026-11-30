@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CarCard from "@/components/CarCard";
 import Filters from "@/components/Filters";
+import Reveal from "@/components/motion/Reveal";
 import { listCars, listMakes } from "@/lib/cars";
 import { carQuerySchema } from "@/lib/validation";
 
@@ -20,19 +21,28 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   if (nextCursor) next.set("cursor", nextCursor);
 
   return (
-    <>
-      <h1>Danh sách xe</h1>
+    <div className="container">
+      <header className="page-head">
+        <span className="eyebrow">Showroom</span>
+        <h1>Tìm chiếc xe <span className="gradient-text">dành cho bạn</span></h1>
+        <p className="muted">Mỗi mẫu xe đều xem được 3D 360° và đổi màu sơn.</p>
+      </header>
       <Filters q={q} makes={makes} />
       {items.length ? (
-        <div className="grid">{items.map((c) => <CarCard key={c.id} car={c} />)}</div>
+        // key resets the reveal animation when filters change
+        <Reveal key={JSON.stringify(q)} className="grid">{items.map((c) => <CarCard key={c.id} car={c} />)}</Reveal>
       ) : (
-        <p className="muted">Không tìm thấy xe phù hợp. <Link href="/cars">Xoá bộ lọc</Link></p>
+        <div className="empty">
+          <h2>Không tìm thấy xe phù hợp</h2>
+          <p className="muted">Thử nới khoảng giá hoặc bỏ bớt bộ lọc.</p>
+          <Link href="/cars" className="btn">Xoá bộ lọc</Link>
+        </div>
       )}
       {nextCursor && (
-        <p style={{ textAlign: "center", marginTop: 24 }}>
-          <Link className="btn" href={`/cars?${next}`}>Trang tiếp</Link>
+        <p style={{ textAlign: "center", marginTop: 40 }}>
+          <Link className="btn" href={`/cars?${next}`}>Trang tiếp <span className="arrow">→</span></Link>
         </p>
       )}
-    </>
+    </div>
   );
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import CarViewer from "@/components/CarViewer";
 import LeadForm from "@/components/LeadForm";
+import Reveal from "@/components/motion/Reveal";
 import { getCar } from "@/lib/cars";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 
@@ -32,22 +34,30 @@ export default async function CarPage({ params }: { params: Params }) {
   ];
 
   return (
-    <div className="detail">
-      <div>
-        <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />
-        <h2>Mô tả</h2>
-        <p className="muted" style={{ whiteSpace: "pre-line" }}>{car.description || "Chưa có mô tả."}</p>
-      </div>
-      <aside>
-        <h1>{car.make} {car.model}</h1>
-        <p className="price">{formatVnd(car.priceVnd)}</p>
-        <dl className="specs">{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <div className="panel" style={{ marginBottom: 16 }}>
-          <strong>{car.dealer.name}</strong>
-          <p className="muted">{car.dealer.city} · <a href={`tel:${car.dealer.phone}`}>{car.dealer.phone}</a></p>
+    <div className="container">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/cars">Xe đang bán</Link><span aria-hidden>/</span><span>{car.make}</span>
+      </nav>
+      <div className="detail">
+        <div>
+          <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />
+          <Reveal as="section" className="section" y={24}>
+            <span className="eyebrow">Mô tả</span>
+            <p className="muted desc">{car.description || "Chưa có mô tả."}</p>
+          </Reveal>
         </div>
-        {car.status === "SOLD" ? <p className="badge">Xe đã bán</p> : <LeadForm carId={car.id} />}
-      </aside>
+        <Reveal as="aside" className="detail-aside" y={24}>
+          <span className="eyebrow">{car.make} · {car.year}</span>
+          <h1>{car.model}</h1>
+          <p className="price" style={{ fontSize: "2rem", margin: 0 }}>{formatVnd(car.priceVnd)}</p>
+          <dl className="specs">{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div className="panel dealer">
+            <div><strong>{car.dealer.name}</strong><div className="muted">{car.dealer.city}</div></div>
+            <a className="btn btn-sm" href={`tel:${car.dealer.phone}`}>Gọi {car.dealer.phone}</a>
+          </div>
+          {car.status === "SOLD" ? <p className="panel">Xe này đã bán.</p> : <LeadForm carId={car.id} />}
+        </Reveal>
+      </div>
     </div>
   );
 }

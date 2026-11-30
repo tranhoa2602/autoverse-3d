@@ -1,5 +1,5 @@
 import { LABELS } from "@/lib/format";
-import { BODY_TYPES, FUELS, type CarQuery } from "@/lib/validation";
+import { BODY_TYPES, CONDITIONS, FUELS, type CarQuery } from "@/lib/validation";
 
 // Plain GET form: filters live in the URL, work without JS, and are cacheable.
 export default function Filters({ q, makes }: { q: CarQuery; makes: string[] }) {
@@ -22,6 +22,12 @@ export default function Filters({ q, makes }: { q: CarQuery; makes: string[] }) 
         <select className="input" name="fuel" defaultValue={q.fuel ?? ""}>
           <option value="">Tất cả</option>
           {FUELS.map((f) => <option key={f} value={f}>{LABELS[f]}</option>)}
+        </select>
+      </label>
+      <label>Tình trạng
+        <select className="input" name="condition" defaultValue={q.condition ?? ""}>
+          <option value="">Tất cả</option>
+          {CONDITIONS.map((c) => <option key={c} value={c}>{LABELS[c]}</option>)}
         </select>
       </label>
       <label>Giá từ (₫)<input className="input" name="minPrice" type="number" min={0} step={10000000} defaultValue={q.minPrice} /></label>

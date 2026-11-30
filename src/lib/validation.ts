@@ -17,6 +17,7 @@ export const carQuerySchema = z.object({
   make: optional(z.string().trim().max(40)),
   bodyType: optional(z.enum(BODY_TYPES)),
   fuel: optional(z.enum(FUELS)),
+  condition: optional(z.enum(CONDITIONS)),
   minPrice: optional(z.coerce.number().int().nonnegative()),
   maxPrice: optional(z.coerce.number().int().nonnegative()),
   cursor: optional(z.string().max(40)),

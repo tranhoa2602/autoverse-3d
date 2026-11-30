@@ -10,6 +10,7 @@ export async function listCars(q: CarQuery) {
     make: q.make ? { equals: q.make, mode: "insensitive" } : undefined,
     bodyType: q.bodyType,
     fuel: q.fuel,
+    condition: q.condition,
     priceVnd: q.minPrice != null || q.maxPrice != null ? { gte: q.minPrice, lte: q.maxPrice } : undefined,
     // shortcut: ILIKE scans; switch to Postgres FTS / search engine past ~100k listings.
     OR: q.q
@@ -51,3 +52,5 @@ export async function listMakes(): Promise<string[]> {
 }
 
 export type CarWithDealer = NonNullable<Awaited<ReturnType<typeof getCar>>>;
+
+export const countPublished = () => db.car.count({ where: { status: "PUBLISHED" } });

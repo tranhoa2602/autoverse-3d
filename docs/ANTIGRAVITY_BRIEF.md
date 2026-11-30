@@ -1,5 +1,7 @@
 # Brief cho Antigravity — Thiết kế Figma (Giai đoạn 1)
 
+> **Cập nhật:** Claude đã làm bản redesign đầu tiên trong code (dark showroom, cam–đỏ gradient, font Unbounded + Be Vietnam Pro, GSAP + Lenis). Antigravity **dựng lại bản này trên Figma làm điểm xuất phát**, rồi đề xuất cải tiến (bố cục, ảnh, chuyển động, component React Bits / 21st.dev). Chuyển động hiện có nằm ở `src/components/motion/` (`SmoothScroll`, `Reveal`, `HeroTitle`) — tái sử dụng thay vì viết mới.
+
 Bạn (Antigravity) phụ trách giao diện. **Giai đoạn 1: chỉ thiết kế trên Figma.** Không sửa code cho tới khi chủ dự án duyệt thiết kế. Sau khi duyệt → làm các task ở Giai đoạn 2 bên dưới (Claude phân công).
 
 Đọc trước: `docs/ARCHITECTURE.md` (mục 6 — Kiến trúc giao diện).
