@@ -2,14 +2,21 @@
 
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo } from "react";
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import { Box3, ExtrudeGeometry, Shape, Vector3, type Mesh, type MeshStandardMaterial } from "three";
 
 export type SceneProps = { color: string; modelUrl?: string | null; autoRotate?: boolean };
 
+// A missing or broken model file falls back to the procedural car instead of crashing the page.
+class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
 // GLB convention: paintable materials have "paint" in their name.
 function GltfCar({ url, color }: { url: string; color: string }) {
-  const { scene } = useGLTF(url);
+  const { scene } = useGLTF(url, "/draco/"); // self-hosted decoder (public/draco), no CDN dependency
   // Sketchfab models come in any unit/origin: scale to ~4.4 m long, center on x/z, sit on the floor.
   useMemo(() => {
     scene.position.set(0, 0, 0);
@@ -109,7 +116,11 @@ export default function CarScene({ color, modelUrl, autoRotate = true }: ScenePr
       <directionalLight position={[5, 8, 5]} intensity={2} castShadow />
       <directionalLight position={[-6, 4, -4]} intensity={0.6} />
       <Suspense fallback={null}>
-        {modelUrl ? <GltfCar url={modelUrl} color={color} /> : <ProceduralCar color={color} />}
+        {modelUrl ? (
+          <ModelBoundary key={modelUrl} fallback={<ProceduralCar color={color} />}>
+            <GltfCar url={modelUrl} color={color} />
+          </ModelBoundary>
+        ) : <ProceduralCar color={color} />}
       </Suspense>
       <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} />
       <OrbitControls autoRotate={autoRotate} autoRotateSpeed={0.8} enablePan={false}

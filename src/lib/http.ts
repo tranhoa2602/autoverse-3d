@@ -37,17 +37,25 @@ export function isAdmin(req: Request): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+// The first X-Forwarded-For entry is whatever the client typed; the last one is appended by our
+// own proxy (CDN / load balancer). Assumes exactly one proxy in front of the app.
 export function clientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  return req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || req.headers.get("x-real-ip") || "unknown";
 }
 
 // shortcut: per-instance memory, so limit is N×5 with N instances; move to Redis when scaling out.
+const MAX_KEYS = 10_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
 export function rateLimit(key: string, max = 5, windowMs = 60_000): boolean {
   const now = Date.now();
   const h = hits.get(key);
   if (!h || h.resetAt < now) {
-    if (hits.size > 10_000) hits.clear(); // bound memory
+    if (hits.size >= MAX_KEYS) {
+      // Bound memory without wiping live counters: drop expired, then oldest (Map keeps insertion order).
+      for (const [k, v] of hits) if (v.resetAt < now) hits.delete(k);
+      for (const k of hits.keys()) { if (hits.size < MAX_KEYS) break; hits.delete(k); }
+    }
+    hits.delete(key);
     hits.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }

@@ -42,12 +42,8 @@ export function getCar(slug: string) {
 }
 
 export async function listMakes(): Promise<string[]> {
-  const rows = await db.car.findMany({
-    where: { status: "PUBLISHED" },
-    distinct: ["make"],
-    select: { make: true },
-    orderBy: { make: "asc" },
-  });
+  // groupBy runs GROUP BY in SQL; findMany+distinct fetched every published row and de-duped in memory.
+  const rows = await db.car.groupBy({ by: ["make"], where: { status: "PUBLISHED" }, orderBy: { make: "asc" } });
   return rows.map((r) => r.make);
 }
 
