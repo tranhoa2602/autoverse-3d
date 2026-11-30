@@ -134,7 +134,8 @@ export default function CarScene({ color, modelUrl, autoRotate = true, onCapture
         {onCapture && <Capture onCapture={onCapture} />}
       </Suspense>
       <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} />
-      <OrbitControls autoRotate={autoRotate} autoRotateSpeed={0.8} enablePan={false}
+      {/* No wheel zoom: scrolling the page over a big viewer must scroll, not zoom the car. */}
+      <OrbitControls autoRotate={autoRotate} autoRotateSpeed={0.8} enablePan={false} enableZoom={false}
         minDistance={4} maxDistance={13} maxPolarAngle={Math.PI / 2.1} />
     </Canvas>
   );

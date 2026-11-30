@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import BackButton from "@/components/BackButton";
 import CarViewer from "@/components/CarViewer";
 import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/motion/Reveal";
@@ -32,9 +33,14 @@ export default async function CarPage({ params }: { params: Params }) {
 
   return (
     <div className="container">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/cars">Xe đang bán</Link><span aria-hidden>/</span><span>{car.make}</span>
-      </nav>
+      <div className="detail-top">
+        <BackButton />
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <Link href="/cars">Xe đang bán</Link><span aria-hidden>/</span>
+          <Link href={`/cars?make=${encodeURIComponent(car.make)}`}>{car.make}</Link><span aria-hidden>/</span>
+          <span aria-current="page">{car.model}</span>
+        </nav>
+      </div>
       <div className="detail">
         <div>
           <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />

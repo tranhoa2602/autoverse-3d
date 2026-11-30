@@ -23,17 +23,31 @@ export async function listCars(q: CarQuery) {
       : undefined,
   };
 
-  const rows = await db.car.findMany({
-    where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: q.limit + 1,
-    ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
-    include: { dealer: dealerPublic },
-  });
+  // Keyset pagination both ways: `cursor` = page after that id, `before` = page before it.
+  // A negative take walks backwards from the cursor but Prisma still returns rows in orderBy order.
+  const back = !!q.before && !q.cursor;
+  const at = back ? q.before : q.cursor;
+  const [rows, total] = await Promise.all([
+    db.car.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: back ? -(q.limit + 1) : q.limit + 1,
+      ...(at ? { cursor: { id: at }, skip: 1 } : {}),
+      include: { dealer: dealerPublic },
+    }),
+    db.car.count({ where }),
+  ]);
 
-  const hasMore = rows.length > q.limit;
-  const items = hasMore ? rows.slice(0, q.limit) : rows;
-  return { items, nextCursor: hasMore ? items[items.length - 1].id : null };
+  const extra = rows.length > q.limit; // one row beyond the page exists in the walking direction
+  const items = !extra ? rows : back ? rows.slice(1) : rows.slice(0, q.limit);
+  const first = items[0]?.id ?? null;
+  const last = items[items.length - 1]?.id ?? null;
+  return {
+    items,
+    total,
+    nextCursor: back ? last : extra ? last : null,
+    prevCursor: back ? (extra ? first : null) : at ? first : null,
+  };
 }
 
 export function getCar(slug: string) {

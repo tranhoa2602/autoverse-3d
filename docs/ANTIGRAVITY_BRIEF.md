@@ -112,6 +112,27 @@ Thứ tự: làm các hãng đang "Sắp có" trước, mỗi hãng một commit
 
 Xong khi: `npm test` đạt (test tự kiểm tra từng xe: hãng có trong danh mục, slug không trùng, đúng kiểu dữ liệu) → `npm run db:seed` in ra số xe → `/brands` không còn hãng "Sắp có" nào có xe bán chính hãng. Hãng không có trang giá chính thức (VD siêu xe chỉ báo giá riêng) thì ghi tên vào `docs/REQUESTS.md`, không bịa giá.
 
+### Đợt 5 — A18: Ảnh cho các dòng xe (giao ngày 2026-11-30)
+
+Hiện 261 xe, chỉ 3 xe có ảnh thật; 8 xe có ảnh render từ model 3D; còn lại hiện hình dáng xe (silhouette) tô màu. Mục tiêu: **mỗi dòng xe một ảnh thật, đúng mẫu, đúng đời, có giấy phép**.
+
+**Chỉ sửa `prisma/data/car-images.ts`** — map `slug → { imageUrl, imageCredit }`. Slug lấy từ URL trang xe (`/cars/<slug>`) hoặc `prisma/data/cars-vn.ts`. Không sửa `cars-vn.ts` (file sinh tự động, sẽ bị ghi đè).
+
+| Quy tắc | Chi tiết |
+|---|---|
+| Nguồn được phép | **Wikimedia Commons** (CC0 / CC BY / CC BY-SA — mở trang file, xem mục "Licensing"), **Unsplash**, **Pexels** |
+| Cấm | Ảnh báo chí của hãng, website đại lý, báo điện tử, Google Images, ảnh có watermark |
+| Đúng xe | Ảnh phải là **đúng mẫu và đúng thế hệ** (VD Santa Fe 2026 ≠ Santa Fe 2021). Không chắc → bỏ qua, để silhouette |
+| `imageUrl` | Link ảnh trực tiếp `https://…` (Commons: dùng `upload.wikimedia.org/...`, bản rộng ~1200px; Unsplash: thêm `?w=1200&q=75&auto=format&fit=crop`) |
+| `imageCredit` | Bắt buộc. Commons: `"Ảnh: <tác giả> / Wikimedia Commons, CC BY-SA 4.0"`; Unsplash: `"Ảnh: <tác giả> / Unsplash"` |
+| Góc chụp | Ưu tiên 3/4 trước, xe chiếm phần lớn khung, nền gọn |
+
+Thứ tự: các hãng có nhiều xe nhất trước (Toyota, BMW, VinFast, Mercedes-Benz, Audi, Hyundai…), mỗi hãng một commit `data: images for <Hãng>`.
+
+Xong khi: `npm test` đạt (test bắt slug sai và ảnh thiếu ghi công) → `npm run db:seed` → mở `/cars` thấy ảnh. Xe nào không tìm được ảnh hợp lệ thì liệt kê trong `docs/REQUESTS.md` (chủ dự án sẽ thay bằng ảnh render từ model 3D khi có model).
+
+> Phần giao diện đi kèm Claude đã làm: thẻ xe cao bằng nhau, silhouette theo kiểu dáng thay vì vệt trắng, phân trang có **"← Trang trước"**, trang chi tiết có nút **"← Quay lại"** (giữ nguyên bộ lọc/trang khi quay về).
+
 Thư viện animation đã cài sẵn: `gsap` + `@gsap/react` (`useGSAP`), `lenis` (smooth scroll, nhớ import `lenis/dist/lenis.css`). Component từ React Bits / 21st.dev: chỉ thêm đúng component cần dùng, tôn trọng `prefers-reduced-motion`.
 
 Kiểm tra trước khi bàn giao mỗi task: `npm run typecheck && npm test && npm run build`.

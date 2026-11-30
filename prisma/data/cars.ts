@@ -19,6 +19,7 @@ export type CarSeed = {
   colors: string[]; description?: string; imageUrl?: string; imageCredit?: string; source?: string;
 };
 
+import { CAR_IMAGES } from "./car-images.ts";
 import { CARS_VN } from "./cars-vn.ts";
 
 const unsplash = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=75&auto=format&fit=crop`;
@@ -53,10 +54,12 @@ const DEMO: CarSeed[] = [
 // listing, the price list wins for model/price/specs; the demo keeps its colors and photo.
 const demoBySlug = new Map(DEMO.map((c) => [c.slug, c]));
 const vnSlugs = new Set(CARS_VN.map((c) => c.slug));
-export const CARS: CarSeed[] = [
+const merged: CarSeed[] = [
   ...DEMO.filter((c) => !vnSlugs.has(c.slug)),
   ...CARS_VN.map((c) => {
     const d = demoBySlug.get(c.slug);
     return d ? { ...c, colors: d.colors, imageUrl: d.imageUrl, imageCredit: d.imageCredit } : c;
   }),
 ];
+// Photos from car-images.ts win over everything else.
+export const CARS: CarSeed[] = merged.map((c) => (CAR_IMAGES[c.slug] ? { ...c, ...CAR_IMAGES[c.slug] } : c));

@@ -14,18 +14,22 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   const raw = await searchParams;
   const parsed = carQuerySchema.safeParse(raw);
   const q = parsed.success ? parsed.data : carQuerySchema.parse({});
-  const [{ items, nextCursor }, makes] = await Promise.all([listCars(q), listBrandNames()]);
+  const [{ items, total, nextCursor, prevCursor }, makes] = await Promise.all([listCars(q), listBrandNames()]);
 
-  const next = new URLSearchParams();
-  for (const [k, v] of Object.entries(raw)) if (typeof v === "string" && v && k !== "cursor") next.set(k, v);
-  if (nextCursor) next.set("cursor", nextCursor);
+  // Keep the active filters, swap only the paging param.
+  const pageHref = (key: "cursor" | "before", id: string) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(raw)) if (typeof v === "string" && v && k !== "cursor" && k !== "before") p.set(k, v);
+    p.set(key, id);
+    return `/cars?${p}`;
+  };
 
   return (
     <div className="container">
       <header className="page-head">
         <span className="eyebrow">Showroom</span>
         <h1>Tìm chiếc xe <span className="gradient-text">dành cho bạn</span></h1>
-        <p className="muted">Mỗi mẫu xe đều xem được 3D 360° và đổi màu sơn.</p>
+        <p className="muted"><strong className="count">{total.toLocaleString("vi-VN")}</strong> xe phù hợp · xe có nhãn “Xem 3D” xoay được 360° với mô hình thật.</p>
       </header>
       <Filters q={q} makes={makes} />
       {items.length ? (
@@ -38,10 +42,15 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
           <Link href="/cars" className="btn">Xoá bộ lọc</Link>
         </div>
       )}
-      {nextCursor && (
-        <p style={{ textAlign: "center", marginTop: 40 }}>
-          <Link className="btn" href={`/cars?${next}`}>Trang tiếp <span className="arrow">→</span></Link>
-        </p>
+      {(prevCursor || nextCursor) && (
+        <nav className="pager" aria-label="Phân trang">
+          {prevCursor
+            ? <Link className="btn" href={pageHref("before", prevCursor)} rel="prev"><span className="arrow back">←</span> Trang trước</Link>
+            : <span className="btn" aria-disabled="true">← Trang trước</span>}
+          {nextCursor
+            ? <Link className="btn btn-primary" href={pageHref("cursor", nextCursor)} rel="next">Trang tiếp <span className="arrow">→</span></Link>
+            : <span className="btn" aria-disabled="true">Trang tiếp →</span>}
+        </nav>
       )}
     </div>
   );

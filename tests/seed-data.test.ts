@@ -19,3 +19,14 @@ test("validateCarSeeds reports unknown brand, duplicate slug and schema errors t
   assert.match(errors.join("\n"), /Saab/);
   assert.match(errors.join("\n"), /colors/);
 });
+
+test("car-images.ts: every slug exists (catches typos that would silently drop a photo)", async () => {
+  const { CAR_IMAGES } = await import("../prisma/data/car-images.ts");
+  const slugs = new Set(CARS.map((c) => c.slug));
+  assert.deepEqual(Object.keys(CAR_IMAGES).filter((s) => !slugs.has(s)), []);
+});
+
+test("validateCarSeeds: a photo without credit is rejected", () => {
+  const car = { ...CARS[0], imageUrl: "https://images.unsplash.com/photo-1", imageCredit: "" };
+  assert.match(validateCarSeeds([car], brandNames).join("\n"), /thiếu imageCredit/);
+});

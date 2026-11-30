@@ -13,7 +13,7 @@ import { formatVnd } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
-  ["01", "Xoay 360°", "Kéo để xoay, cuộn để phóng to. Nhìn từng đường gân thân xe như đang đứng trước mặt nó."],
+  ["01", "Xoay 360°", "Kéo để xoay quanh xe. Nhìn từng đường gân thân xe như đang đứng trước mặt nó."],
   ["02", "Đổi màu tức thì", "Thử mọi màu sơn đại lý đang có trước khi quyết định — không cần đến showroom."],
   ["03", "Đặt lái thử 30 giây", "Chọn giờ, để lại số điện thoại. Đại lý gọi lại xác nhận lịch cho bạn."],
 ] as const;

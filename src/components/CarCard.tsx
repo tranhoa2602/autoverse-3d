@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { formatKm, formatVnd, LABELS, segment } from "@/lib/format";
 import { thumbFor } from "@/lib/thumbs";
+import Silhouette from "./Silhouette";
 
 type Props = {
   car: { slug: string; make: string; model: string; year: number; priceVnd: bigint; mileageKm: number; colors: string[];
-    condition: string; status: string; imageUrl: string | null; modelUrl: string | null; dealer: { city: string } };
+    condition: string; status: string; bodyType: string; imageUrl: string | null; modelUrl: string | null; dealer: { city: string } };
 };
 
 export default function CarCard({ car }: Props) {
@@ -18,8 +19,10 @@ export default function CarCard({ car }: Props) {
         {image ? (
           <img src={image} alt={`${title} ${car.year}`} loading="lazy" className={car.imageUrl ? "" : "is-render"} />
         ) : (
+          // No photo/render yet: body-style silhouette lit in the car’s first paint colour.
           <div className="card-ph" style={{ "--tone": car.colors[0] } as React.CSSProperties} aria-hidden>
-            <span>{car.make}</span>
+            <span className="card-ph-brand">{car.make}</span>
+            <Silhouette type={car.bodyType} className="card-ph-car" />
           </div>
         )}
         <span className="badges">

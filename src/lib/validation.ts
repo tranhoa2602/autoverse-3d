@@ -21,6 +21,7 @@ export const carQuerySchema = z.object({
   minPrice: optional(z.coerce.number().int().nonnegative()),
   maxPrice: optional(z.coerce.number().int().nonnegative()),
   cursor: optional(z.string().max(40)),
+  before: optional(z.string().max(40)),
   limit: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(48).default(12)),
 });
 export type CarQuery = z.infer<typeof carQuerySchema>;
