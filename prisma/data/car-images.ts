@@ -308,4 +308,33 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2023_Hyundai_Palisade_Ultimate_Calligraphy_in_Typhoon_Silver%2C_front_right%2C_2024-03-31.jpg/1280px-2023_Hyundai_Palisade_Ultimate_Calligraphy_in_Typhoon_Silver%2C_front_right%2C_2024-03-31.jpg",
     imageCredit: "Ảnh: Elise240SX / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // Kia
+  "kia-carnival-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Kia_Carnival_KA4_1.6_SX%2B_Turbo_Hybrid_Ivory_Silver_-_front.jpg/1280px-Kia_Carnival_KA4_1.6_SX%2B_Turbo_Hybrid_Ivory_Silver_-_front.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-morning-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2018_Kia_Picanto_X-Line_Front.jpg/1280px-2018_Kia_Picanto_X-Line_Front.jpg",
+    imageCredit: "Ảnh: Vauxford / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-carens-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/2022_Kia_Carens_1.4_Premiere_%28Indonesia%29_front_view.jpg/1280px-2022_Kia_Carens_1.4_Premiere_%28Indonesia%29_front_view.jpg",
+    imageCredit: "Ảnh: Andra Febrian / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-sonet-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/2024_Kia_Sonet_Zenith_%28Colombia%29_front_view.png/1280px-2024_Kia_Sonet_Zenith_%28Colombia%29_front_view.png",
+    imageCredit: "Ảnh: Autosdeprimera / Wikimedia Commons, CC BY 3.0",
+  },
+  "kia-k5-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/2021_Kia_K5_GT-Line%2C_front_left%2C_09-09-2023.jpg/1280px-2021_Kia_K5_GT-Line%2C_front_left%2C_09-09-2023.jpg",
+    imageCredit: "Ảnh: MercurySable99 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-sportage-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Kia_Sportage_Plug-in-Hybrid_%28NQ5%29_IAA_2021_1X7A0113.jpg/1280px-Kia_Sportage_Plug-in-Hybrid_%28NQ5%29_IAA_2021_1X7A0113.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "kia-sorento-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/2024_Kia_Sorento_X-Line_SX_Prestige_%28facelift%29%2C_front_12.20.24.jpg/1280px-2024_Kia_Sorento_X-Line_SX_Prestige_%28facelift%29%2C_front_12.20.24.jpg",
+    imageCredit: "Ảnh: Kevauto / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
