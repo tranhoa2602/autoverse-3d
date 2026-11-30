@@ -48,4 +48,6 @@ Làm theo thứ tự; mỗi task 1 commit. **Không đổi** `src/app/api/**`, `
 | A7 | Hero trang chủ + loading viewer | `src/app/page.tsx` | Lighthouse mobile Performance ≥ 80 |
 | A8 | Rà a11y (bàn phím, contrast) | toàn bộ UI | Không lỗi axe mức serious |
 
+Thư viện animation đã cài sẵn: `gsap` + `@gsap/react` (`useGSAP`), `lenis` (smooth scroll, nhớ import `lenis/dist/lenis.css`). Component từ React Bits / 21st.dev: chỉ thêm đúng component cần dùng, tôn trọng `prefers-reduced-motion`.
+
 Kiểm tra trước khi bàn giao mỗi task: `npm run typecheck && npm test && npm run build`.
