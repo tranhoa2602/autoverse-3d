@@ -41,6 +41,13 @@ export default async function CarPage({ params }: { params: Params }) {
       <div className="detail">
         <div>
           <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />
+          {car.modelCredit && <p className="credit">Mô hình 3D: {car.modelCredit}</p>}
+          {car.imageUrl && (
+            <figure className="photo">
+              <img src={car.imageUrl} alt={`${car.make} ${car.model}`} loading="lazy" />
+              {car.imageCredit && <figcaption className="credit">{car.imageCredit}</figcaption>}
+            </figure>
+          )}
           <Reveal as="section" className="section" y={24}>
             <span className="eyebrow">Mô tả</span>
             <p className="muted desc">{car.description || "Chưa có mô tả."}</p>

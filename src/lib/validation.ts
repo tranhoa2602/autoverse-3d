@@ -43,6 +43,8 @@ const carEditable = z.object({
   colors: z.array(hex).min(1).max(12),
   modelUrl: httpsUrl.optional(),
   imageUrl: httpsUrl.optional(),
+  imageCredit: z.string().max(200).optional(),
+  modelCredit: z.string().max(300).optional(),
   description: z.string().max(5000),
 });
 

@@ -18,8 +18,16 @@ const cars = [
   { slug: "kia-carnival-2023", make: "Kia", model: "Carnival 2.2D Signature", year: 2023, priceVnd: 1_389_000_000n, mileageKm: 21_000, bodyType: "MPV", fuel: "DIESEL", transmission: "AUTOMATIC", condition: "USED", colors: ["#3b3b3b", "#e8e8e8"] },
 ] as const;
 
+// Unsplash License photos (free, commercial use). Only cars with a photo actually showing that model.
+const unsplash = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=75&auto=format&fit=crop`;
+const photos: Record<string, { imageUrl: string; imageCredit: string }> = {
+  "mazda-cx5-2022": { imageUrl: unsplash("photo-1743114713466-f12a85992a75"), imageCredit: "Ảnh: Ryan Collins / Unsplash" },
+  "ford-ranger-2023": { imageUrl: unsplash("photo-1574667283463-546e27f71483"), imageCredit: "Ảnh: Obi / Unsplash" },
+  "honda-civic-2024": { imageUrl: unsplash("photo-1605816988069-b11383b50717"), imageCredit: "Ảnh: R Nolan / Unsplash (minh hoạ, đời 10)" },
+};
+
 for (const c of cars) {
-  const data = { ...c, colors: [...c.colors], dealerId: dealer.id, status: "PUBLISHED" as const, description: `${c.make} ${c.model} đời ${c.year}, giấy tờ đầy đủ.` };
+  const data = { ...c, ...photos[c.slug], colors: [...c.colors], dealerId: dealer.id, status: "PUBLISHED" as const, description: `${c.make} ${c.model} đời ${c.year}, giấy tờ đầy đủ.` };
   await db.car.upsert({ where: { slug: c.slug }, update: data, create: data });
 }
 

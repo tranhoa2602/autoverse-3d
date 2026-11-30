@@ -81,6 +81,8 @@ model Car {
   colors       String[]
   modelUrl     String?
   imageUrl     String?
+  imageCredit  String? // e.g. "Photo: Jane Doe / Unsplash"
+  modelCredit  String? // CC-BY attribution for modelUrl, required by license
   description  String       @default("")
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
