@@ -169,4 +169,61 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Newone_-_Black_VinFast_President_05.jpg/1280px-Newone_-_Black_VinFast_President_05.jpg",
     imageCredit: "Ảnh: Newone / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // Mercedes-Benz
+  "mercedes-benz-cla-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Mercedes-Benz_CLA-Klasse_Coup%C3%A9_%28C118%29_CLA_200_%282021%29_%2853326863713%29.jpg/1280px-Mercedes-Benz_CLA-Klasse_Coup%C3%A9_%28C118%29_CLA_200_%282021%29_%2853326863713%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "mercedes-benz-eqb-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Mercedes-Benz_EQB_250%2B_%28X243%29_front.jpg/1280px-Mercedes-Benz_EQB_250%2B_%28X243%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-glc-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Mercedes-Benz_GLC_220d_4MATIC_%28X254%29_front.jpg/1280px-Mercedes-Benz_GLC_220d_4MATIC_%28X254%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-e-class-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Mercedes-Benz_E_200_Edition_Exclusive_%28W214%29_front.jpg/1280px-Mercedes-Benz_E_200_Edition_Exclusive_%28W214%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC0",
+  },
+  "mercedes-benz-gla-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Mercedes-AMG_GLA_45_S_4MATIC%2B_%28H247%29_front.jpg/1280px-Mercedes-AMG_GLA_45_S_4MATIC%2B_%28H247%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-eqe-suv-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Mercedes-Benz_EQE_350_4MATIC_SUV_Launch_Edition_%28X294%29_front.jpg/1280px-Mercedes-Benz_EQE_350_4MATIC_SUV_Launch_Edition_%28X294%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-gle-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Mercedes-Benz_GLE-Klasse_%28V167%29_GLE_300_d_4MATIC_%282021%29_%2853325763767%29.jpg/1280px-Mercedes-Benz_GLE-Klasse_%28V167%29_GLE_300_d_4MATIC_%282021%29_%2853325763767%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "mercedes-benz-eqs-suv-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Mercedes-Benz_EQS_450_4MATIC_SUV_%28X296%29_front.jpg/1280px-Mercedes-Benz_EQS_450_4MATIC_SUV_%28X296%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-eqs-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/2022_Mercedes-Benz_EQS580_4Matic_in_Obsidian_Black_Metallic%2C_Front_Right%2C_09-06-2022.jpg/1280px-2022_Mercedes-Benz_EQS580_4Matic_in_Obsidian_Black_Metallic%2C_Front_Right%2C_09-06-2022.jpg",
+    imageCredit: "Ảnh: Elise240SX / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-maybach-eqs-suv-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Mercedes-Maybach_EQS_680_SUV_%28X296%29_front.jpg/1280px-Mercedes-Maybach_EQS_680_SUV_%28X296%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-g-580-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Mercedes-Benz_G_580_with_EQ_Technology_Edition_1_%28W465%29_front.jpg/1280px-Mercedes-Benz_G_580_with_EQ_Technology_Edition_1_%28W465%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-s-class-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Mercedes-Maybach_S-Klasse_%28Z223%29_S_580_e_%282022%29_%2853331179872%29.jpg/1280px-Mercedes-Maybach_S-Klasse_%28Z223%29_S_580_e_%282022%29_%2853331179872%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "mercedes-benz-gls-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Mercedes-Maybach_GLS_600_4MATIC_%28X167%29_front.jpg/1280px-Mercedes-Maybach_GLS_600_4MATIC_%28X167%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-amg-sl-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Mercedes-AMG_SL_63_4MATIC%2B_%28R232%29_front.jpg/1280px-Mercedes-AMG_SL_63_4MATIC%2B_%28R232%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
