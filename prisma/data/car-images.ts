@@ -226,4 +226,57 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Mercedes-AMG_SL_63_4MATIC%2B_%28R232%29_front.jpg/1280px-Mercedes-AMG_SL_63_4MATIC%2B_%28R232%29_front.jpg",
     imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // Audi
+  "audi-q2-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/2022_Audi_Q2_S_Line_35TFSI_-_1498cc_1.5_%28150PS%29_Petrol_-_Grey_-_07-2024%2C_Front.jpg/1280px-2022_Audi_Q2_S_Line_35TFSI_-_1498cc_1.5_%28150PS%29_Petrol_-_Grey_-_07-2024%2C_Front.jpg",
+    imageCredit: "Ảnh: Harvey Bold / Wikimedia Commons, CC BY 4.0",
+  },
+  "audi-a4-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/2020_Audi_A4_S_Line_35_TDi_S-A_facelift_2.0_Front.jpg/1280px-2020_Audi_A4_S_Line_35_TDi_S-A_facelift_2.0_Front.jpg",
+    imageCredit: "Ảnh: Vauxford / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-a5-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Audi_A5_TFSI_quattro_150kW_S_line_%28B10%29_front.jpg/1280px-Audi_A5_TFSI_quattro_150kW_S_line_%28B10%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC0",
+  },
+  "audi-q3-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/2020_Audi_Q3_S_Line_35_TFSi_MHEV_S-A_1.5_Front.jpg/1280px-2020_Audi_Q3_S_Line_35_TFSi_MHEV_S-A_1.5_Front.jpg",
+    imageCredit: "Ảnh: Vauxford / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-a6-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/2019_Audi_A6_55_TFSI_Quattro_Progressiv_Quattro_S-Line_in_Daytona_Grey_Pearlescent%2C_Front_Left%2C_11-25-2022.jpg/1280px-2019_Audi_A6_55_TFSI_Quattro_Progressiv_Quattro_S-Line_in_Daytona_Grey_Pearlescent%2C_Front_Left%2C_11-25-2022.jpg",
+    imageCredit: "Ảnh: Elise240SX / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-q5-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Audi_Q5_Sportback_S_line_dynamic_edition_%283CA-FYDTPS%29_front.jpg/1280px-Audi_Q5_Sportback_S_line_dynamic_edition_%283CA-FYDTPS%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-a7-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Audi_A7_Sportback_55_TFSI_quattro_debut_package_%28AAA-F2DLZS%29_front.jpg/1280px-Audi_A7_Sportback_55_TFSI_quattro_debut_package_%28AAA-F2DLZS%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-q6-e-tron-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Audi_Q6_e-tron_%282%29.jpg/1280px-Audi_Q6_e-tron_%282%29.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-q8-e-tron-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Audi_Q8_e-tron_IAA_2023_1X7A0616.jpg/1280px-Audi_Q8_e-tron_IAA_2023_1X7A0616.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-q7-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/2019_Audi_Q7_facelift_Front.jpg/1280px-2019_Audi_Q7_facelift_Front.jpg",
+    imageCredit: "Ảnh: Vauxford / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-s6-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Audi_A6_e-tron_IMG_3090_%28cropped%29.jpg/1280px-Audi_A6_e-tron_IMG_3090_%28cropped%29.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-a8l-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Audi_A8_L_55_TFSI_Quattro_S_Line_Premium_D5_FL_Mythos_Black_Metallic_%2842%29.jpg/1280px-Audi_A8_L_55_TFSI_Quattro_S_Line_Premium_D5_FL_Mythos_Black_Metallic_%2842%29.jpg",
+    imageCredit: "Ảnh: Damian B Oh / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "audi-e-tron-gt-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Audi_RS_e-tron_GT_quattro_%28front_view%29.jpg/1280px-Audi_RS_e-tron_GT_quattro_%28front_view%29.jpg",
+    imageCredit: "Ảnh: Nimda01 / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
