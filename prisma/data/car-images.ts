@@ -136,4 +136,37 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/BMW_XM_%28G09%29_IMG_7778.jpg/1280px-BMW_XM_%28G09%29_IMG_7778.jpg",
     imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // VinFast
+  "vinfast-vf8-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Newone_-_deep_ocean_VinFast_VF_8_005.jpg/1280px-Newone_-_deep_ocean_VinFast_VF_8_005.jpg",
+    imageCredit: "Ảnh: Newone / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-vf-3-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/2025_VinFast_VF_3%2C_front_left.jpg/1280px-2025_VinFast_VF_3%2C_front_left.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-vf-5-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/2024_VinFast_VF_5_%28Indonesia%29_front_view.jpg/1280px-2024_VinFast_VF_5_%28Indonesia%29_front_view.jpg",
+    imageCredit: "Ảnh: Andra Febrian / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-vf-6-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/VinFast_VF_6_DSC_8468.jpg/1280px-VinFast_VF_6_DSC_8468.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-vf-e34-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/2024_VinFast_VFe34%2C_06-14-2024.jpg/1280px-2024_VinFast_VFe34%2C_06-14-2024.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-vf-7-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/NewOne_-_Black_VinFast_VF_7_Plus_front.jpg/1280px-NewOne_-_Black_VinFast_VF_7_Plus_front.jpg",
+    imageCredit: "Ảnh: Newone / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-vf-9-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/VinFast_VF_9%2C_front_view.jpg/1280px-VinFast_VF_9%2C_front_view.jpg",
+    imageCredit: "Ảnh: Baoothersks / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "vinfast-president-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Newone_-_Black_VinFast_President_05.jpg/1280px-Newone_-_Black_VinFast_President_05.jpg",
+    imageCredit: "Ảnh: Newone / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
