@@ -20,6 +20,7 @@ Bạn (Antigravity) phụ trách giao diện. **Giai đoạn 1: chỉ thiết k�
    - `/cars/[slug]` Chi tiết: viewer 3D chiếm ~60% chiều ngang (mobile: full width, cao 60vh), dải ColorSwatch, giá, thông số, thông tin đại lý, LeadForm, trạng thái gửi thành công/lỗi.
    - Trạng thái loading của viewer 3D (skeleton + %).
 4. **Prototype** luồng: Trang chủ → Danh sách → Chi tiết → đổi màu → gửi đặt lái thử → thành công.
+5. **Danh sách component hiệu ứng** chọn từ [React Bits](https://reactbits.dev) và [21st.dev](https://21st.dev), ghi vào `docs/design/components.md`: tên, link, dùng ở màn hình nào, lý do. Tối đa ~6 cái, ưu tiên bản **TS + CSS** (dự án không dùng Tailwind; component bắt buộc cần Tailwind thì ghi chú để Claude quyết). Chủ dự án duyệt danh sách này cùng thiết kế.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
 
@@ -46,6 +47,7 @@ Làm theo thứ tự; mỗi task 1 commit. **Không đổi** `src/app/api/**`, `
 | A5 | Trang chi tiết: layout, ColorSwatch overlay, SpecTable | `src/app/cars/[slug]/page.tsx`, `src/components/CarViewer.tsx` (chỉ phần HTML/CSS overlay) | Đổi màu vẫn hoạt động |
 | A6 | LeadForm + trạng thái thành công/lỗi | `src/components/LeadForm.tsx` | Giữ nguyên payload gửi `/api/leads` |
 | A7 | Hero trang chủ + loading viewer | `src/app/page.tsx` | Lighthouse mobile Performance ≥ 80 |
+| A7b | Thêm các component React Bits / 21st.dev đã duyệt | `src/components/fx/` | Chỉ đúng danh sách đã duyệt, mỗi cái có fallback `prefers-reduced-motion` |
 | A8 | Rà a11y (bàn phím, contrast) | toàn bộ UI | Không lỗi axe mức serious |
 
 Thư viện animation đã cài sẵn: `gsap` + `@gsap/react` (`useGSAP`), `lenis` (smooth scroll, nhớ import `lenis/dist/lenis.css`). Component từ React Bits / 21st.dev: chỉ thêm đúng component cần dùng, tôn trọng `prefers-reduced-motion`.
