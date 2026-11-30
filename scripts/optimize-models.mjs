@@ -14,7 +14,15 @@ const PAINT = {
   "honda-civic-2024": ["main_material"],
   "kia-carnival-2023": ["Carro_Pintura", "Carro_Pintura_1"],
   // ford-ranger-2023: dropped, see prisma/seed.ts
+  "land-rover-evoque-2023": ["Car_Paint", "Car_Paint02"],
+  "acura-nsx-2019": ["body"],
+  "bmw-m3-2022": ["body"],
+  "ford-f150-raptor-2021": ["body"],
+  "lamborghini-revuelto-2024": ["Body"],
+  "toyota-hilux-2026": ["Black_gloss_body"],
 };
+// Only render the slugs passed on the command line, if any (skip re-encoding unchanged models).
+const only = new Set(process.argv.slice(2));
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
   "draco3d.decoder": await draco3d.createDecoderModule(),
@@ -23,6 +31,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 mkdirSync("public/models", { recursive: true });
 
 for (const [slug, paint] of Object.entries(PAINT)) {
+  if (only.size && !only.has(slug)) continue;
   const src = `models-raw/${slug}.glb`;
   if (!existsSync(src)) { console.warn(`skip ${slug}: ${src} missing`); continue; }
   const doc = await io.read(src);

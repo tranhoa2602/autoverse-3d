@@ -19,3 +19,15 @@ Trước khi chạy thật: mở từng link kiểm tra lại giấy phép (tác
 ## Trạng thái (2026-11-30)
 
 Đã tải, nén (`node scripts/optimize-models.mjs`) và gắn: Mazda CX-5 (0.7 MB), Toyota Camry (4.1 MB), Honda Civic (0.8 MB, đời 10), Kia Carnival (2.2 MB). Ranger và VF 8 dùng xe dựng sẵn.
+
+## Đợt 2 (2026-11-30) — 17 file người dùng thêm vào `models-raw/`
+
+Giấy phép đọc từ `asset.extras` trong chính file GLB (Sketchfab ghi sẵn).
+
+**Đã dùng (CC BY 4.0):** Lamborghini Revuelto (ALIEEEN, 0.8 MB, xe đại diện trang chủ), Range Rover Evoque 2023 (twr422, 5.1 MB), Acura NSX (Nieve5677, 4.1 MB), BMW M3 G80 (Nieve5677, 3.3 MB), Ford F-150 Raptor (Nieve5677, 5.6 MB), Toyota Hilux 2026 (GARAGISTA, 1.4 MB).
+
+**Không dùng — CC BY-NC-SA (cấm thương mại):** 2010 BMW X6 M, 2022 Apollo Project Evo, 2022 BMW G82 M4 ADRO, BMW M4 Modified Widebody (VTX), 2023 Lexus LS 500h, 2025 Lexus ES 300h, 2025 Lexus NX 350h, 2025 Toyota Camry XV80, 2025 Toyota Fortuner, 2024 Ford F-150 Raptor R.
+
+**Không dùng — nhãn CC BY nhưng nghi trích từ game:** 2022 Acura NSX Type S (tên node kiểu Forza `_lodA_…RewardRecycled`), BMW M4 Widebody Modified của VTDAT23 (trùng tên vật liệu `…TNR…` với bản NC của VTX).
+
+Lưu ý: Nieve5677 cũng là người up model Ranger bị loại; 3 model của họ ở trên không có dấu hiệu lậu trong file, nhưng nên kiểm tra lại trước khi chạy thật.

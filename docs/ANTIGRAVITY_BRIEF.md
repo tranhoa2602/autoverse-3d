@@ -68,6 +68,19 @@ Quy tắc: **không dùng logo hãng** (thương hiệu đã đăng ký) — dù
 
 **Phần của Claude:** C1 — bảng `Brand` + seed toàn bộ hãng đang bán ở Việt Nam + `GET /api/catalog` (cache CDN 5 phút).
 
+### Đợt 3 — 6 mẫu xe mới (giao ngày 2026-11-30)
+
+Claude đã thêm 6 xe có model 3D (Range Rover Evoque, Acura NSX, BMW M3, Ford F-150 Raptor, Lamborghini Revuelto, Toyota Hilux 2026) → sàn có 12 xe, 10 hãng, giá từ ~0,7 tỷ tới ~44 tỷ. Danh sách và giấy phép: `docs/MODELS.md`.
+
+| # | Task | File | Xong khi |
+|---|---|---|---|
+| A13 | Section "Bộ sưu tập 3D" ở trang chủ: carousel các xe có `modelUrl`, mỗi slide là `CarViewer` thu nhỏ (chỉ mount viewer của slide đang hiện — không mount 12 canvas cùng lúc) | `src/components/ModelCarousel.tsx` | Mobile vuốt được; Lighthouse mobile Performance không tụt quá 5 điểm |
+| A14 | Badge "Xem 3D" trên `CarCard` cho xe có `modelUrl`; badge phân khúc theo giá (Phổ thông < 1 tỷ, Cao cấp 1–5 tỷ, Siêu xe > 5 tỷ) | `src/components/CarCard.tsx` | Badge đọc được bằng screen reader |
+| A15 | Trang chi tiết: khối thông số dạng nhóm (Động cơ & vận hành / Kích thước / Tiện nghi) — hiện chỉ có 6 trường DB; nhóm nào chưa có dữ liệu thì ẩn | `src/app/cars/[slug]/page.tsx` | Không bịa số liệu; nếu cần trường mới → ghi `docs/REQUESTS.md` |
+| A16 | Ảnh card cho xe chưa có ảnh: dùng ảnh chụp từ chính viewer 3D (render một lần, lưu WebP vào `public/thumbs/<slug>.webp`) | script + `CarCard` | 12/12 card có ảnh, không dùng ảnh ngoài chưa rõ giấy phép |
+
+**Phần của Claude (đã làm trong đợt này):** lọc giấy phép 17 file, nén 6 model, gắn vật liệu sơn, thêm 6 tin đăng (hãng, đời, giá tham khảo, thông số, mô tả, ghi công CC BY).
+
 Thư viện animation đã cài sẵn: `gsap` + `@gsap/react` (`useGSAP`), `lenis` (smooth scroll, nhớ import `lenis/dist/lenis.css`). Component từ React Bits / 21st.dev: chỉ thêm đúng component cần dùng, tôn trọng `prefers-reduced-motion`.
 
 Kiểm tra trước khi bàn giao mỗi task: `npm run typecheck && npm test && npm run build`.

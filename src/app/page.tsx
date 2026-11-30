@@ -40,7 +40,8 @@ export default async function Home() {
             </div>
           </div>
           <div className="hero-stage">
-            <CarViewer colors={["#ffb547", "#e9e9ea", "#1f3a93", "#b3121b"]} />
+            <Link href="/cars/lamborghini-revuelto-2024" className="hero-car-link">Lamborghini Revuelto <span className="arrow">→</span></Link>
+            <CarViewer colors={["#ff8a00", "#e6e6e6", "#151515", "#2f7d32"]} modelUrl="/models/lamborghini-revuelto-2024.glb" />
           </div>
         </div>
         <span className="scroll-hint" aria-hidden>Cuộn</span>
