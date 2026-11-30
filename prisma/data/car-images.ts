@@ -389,4 +389,93 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/2024_Mitsubishi_Xforce_Ultimate_%28front%29.jpg/1280px-2024_Mitsubishi_Xforce_Ultimate_%28front%29.jpg",
     imageCredit: "Ảnh: Alex Neman / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // Volkswagen
+  "volkswagen-virtus-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/2023_Volkswagen_Virtus_Topline_front_20230520.jpg/1280px-2023_Volkswagen_Virtus_Topline_front_20230520.jpg",
+    imageCredit: "Ảnh: Dairokkan9 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-t-cross-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Volkswagen_T-Cross_%282023%29_1X7A2499.jpg/1280px-Volkswagen_T-Cross_%282023%29_1X7A2499.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-golf-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Volkswagen_Golf_VIII_GTI_Clubsport_45_IMG_4884.jpg/1280px-Volkswagen_Golf_VIII_GTI_Clubsport_45_IMG_4884.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-golf-r-performance-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Volkswagen_Golf_VIII_R_333_Limited_Edition_IMG_9486.jpg/1280px-Volkswagen_Golf_VIII_R_333_Limited_Edition_IMG_9486.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-teramont-x-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/88/Volkswagen_Teramont_X_2023MY%2C_front.jpg.webp",
+    imageCredit: "Ảnh: Nortoncc1 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-touareg-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Volkswagen_Touareg_2.0_TSI_4MOTION_%282021%29_%2853507420338%29.jpg/1280px-Volkswagen_Touareg_2.0_TSI_4MOTION_%282021%29_%2853507420338%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "volkswagen-viloran-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/2020_SAIC-Volkswagen_Viloran_330TSI_%28front%29.jpg/1280px-2020_SAIC-Volkswagen_Viloran_330TSI_%28front%29.jpg",
+    imageCredit: "Ảnh: User3204 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volkswagen-teramont-president-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/VW_Teramont_R-Line%2C_Almaty_%28P1180145%29.jpg/1280px-VW_Teramont_R-Line%2C_Almaty_%28P1180145%29.jpg",
+    imageCredit: "Ảnh: Matti Blume / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  // BYD
+  "byd-dolphin-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BYD_Dolphin_IAA_2023_1X7A0634.jpg/1280px-BYD_Dolphin_IAA_2023_1X7A0634.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "byd-m6-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/2024_BYD_M6_%28front%29.jpg/1280px-2024_BYD_M6_%28front%29.jpg",
+    imageCredit: "Ảnh: User3204 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "byd-han-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/BYD_Han_EV_front_quarter.jpg/1280px-BYD_Han_EV_front_quarter.jpg",
+    imageCredit: "Ảnh: bfishadow / Wikimedia Commons, CC BY 2.0",
+  },
+  // Porsche
+  "porsche-macan-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Porsche_Macan_GTS_%282022%29_%2853323149275%29.jpg/1280px-Porsche_Macan_GTS_%282022%29_%2853323149275%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "porsche-macan-ev-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/2025_Porsche_Macan_Turbo_%28United_States%29_front_view.jpg/1280px-2025_Porsche_Macan_Turbo_%28United_States%29_front_view.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "porsche-taycan-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Porsche_Taycan_Turbo_GT_%2853877763941%29.jpg/1280px-Porsche_Taycan_Turbo_GT_%2853877763941%29.jpg",
+    imageCredit: "Ảnh: David Merrett / Wikimedia Commons, CC BY 2.0",
+  },
+  // Lexus
+  "lexus-es-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/LEXUS_ES_300h%28XZ10%29_China_%2821%29.jpg/1280px-LEXUS_ES_300h%28XZ10%29_China_%2821%29.jpg",
+    imageCredit: "Ảnh: Dinkun Chen / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "lexus-nx-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Lexus_NX_350h_F_SPORT_2WD_%286AA-AAZH20-AWXLB%28F%29%29_front.jpg/1280px-Lexus_NX_350h_F_SPORT_2WD_%286AA-AAZH20-AWXLB%28F%29%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "lexus-lx-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Lexus_LX_600_%282024%29_%2853626699069%29.jpg/1280px-Lexus_LX_600_%282024%29_%2853626699069%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  // Volvo
+  "volvo-v60-cross-country-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/2023_Volvo_V60_Cross_Country_B5_Plus%2C_front_left%2C_02-06-2023.jpg/1280px-2023_Volvo_V60_Cross_Country_B5_Plus%2C_front_left%2C_02-06-2023.jpg",
+    imageCredit: "Ảnh: MercurySable99 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volvo-xc60-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Volvo_XC60_RECHARGE_Plug-in_Hybrid_T6_AWD_Inscription_Expression_%285LA-UB420XCP2%29_front.jpg/1280px-Volvo_XC60_RECHARGE_Plug-in_Hybrid_T6_AWD_Inscription_Expression_%285LA-UB420XCP2%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "volvo-xc90-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Volvo_XC90_B5_AWD_%282022%29_%2853332917927%29.jpg/1280px-Volvo_XC90_B5_AWD_%282022%29_%2853332917927%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "volvo-ex90-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/2023_Volvo_EX90_%28China%29_front_view.png/1280px-2023_Volvo_EX90_%28China%29_front_view.png",
+    imageCredit: "Ảnh: Autosdeprimera / Wikimedia Commons, CC BY 3.0",
+  },
 };
