@@ -1,26 +1,32 @@
 import Link from "next/link";
-import { formatKm, formatVnd, LABELS } from "@/lib/format";
+import { formatKm, formatVnd, LABELS, segment } from "@/lib/format";
+import { thumbFor } from "@/lib/thumbs";
 
 type Props = {
   car: { slug: string; make: string; model: string; year: number; priceVnd: bigint; mileageKm: number; colors: string[];
-    condition: string; status: string; imageUrl: string | null; dealer: { city: string } };
+    condition: string; status: string; imageUrl: string | null; modelUrl: string | null; dealer: { city: string } };
 };
 
 export default function CarCard({ car }: Props) {
   const title = `${car.make} ${car.model}`;
   const sold = car.status === "SOLD";
+  // Real photo first, then a render of the car's own 3D model, then a paint-tinted placeholder.
+  const image = car.imageUrl ?? thumbFor(car.slug);
   return (
     <Link href={`/cars/${car.slug}`} className="card">
       <div className="card-media">
-        {car.imageUrl ? (
-          <img src={car.imageUrl} alt={`${title} ${car.year}`} loading="lazy" />
+        {image ? (
+          <img src={image} alt={`${title} ${car.year}`} loading="lazy" className={car.imageUrl ? "" : "is-render"} />
         ) : (
-          // No photo yet: tint with the car's first paint color.
           <div className="card-ph" style={{ "--tone": car.colors[0] } as React.CSSProperties} aria-hidden>
             <span>{car.make}</span>
           </div>
         )}
-        <span className={`badge ${sold ? "badge-sold" : ""}`}>{LABELS[sold ? "SOLD" : car.condition]}</span>
+        <span className="badges">
+          <span className={`badge ${sold ? "badge-sold" : ""}`}>{LABELS[sold ? "SOLD" : car.condition]}</span>
+          {car.modelUrl && <span className="badge badge-3d">Xem 3D</span>}
+        </span>
+        <span className="badge badge-seg">{segment(car.priceVnd)}</span>
         <span className="dots" aria-label={`${car.colors.length} màu`}>
           {car.colors.slice(0, 4).map((c) => <i key={c} style={{ background: c }} />)}
         </span>
@@ -30,7 +36,7 @@ export default function CarCard({ car }: Props) {
         <span className="card-title">{title}</span>
         <div className="card-meta">
           <span className="price">{formatVnd(car.priceVnd)}</span>
-          <span className="card-cta">Xem 3D <span className="arrow">→</span></span>
+          <span className="card-cta">{car.modelUrl ? "Xem 3D" : "Chi tiết"} <span className="arrow">→</span></span>
         </div>
       </div>
     </Link>

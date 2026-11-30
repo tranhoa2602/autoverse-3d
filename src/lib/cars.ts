@@ -66,6 +66,16 @@ export async function getCatalog() {
 
 export const brandExists = async (name: string) => !!(await db.brand.findUnique({ where: { name }, select: { id: true } }));
 
+// Cars with a 3D model for the home carousel, priciest first (supercars lead the showcase).
+export function listModelCars(take = 12) {
+  return db.car.findMany({
+    where: { status: "PUBLISHED", modelUrl: { not: null } },
+    orderBy: [{ priceVnd: "desc" }, { id: "asc" }],
+    take,
+    select: { slug: true, make: true, model: true, priceVnd: true, colors: true, modelUrl: true },
+  });
+}
+
 export type CarWithDealer = NonNullable<Awaited<ReturnType<typeof getCar>>>;
 
 export const countPublished = () => db.car.count({ where: { status: "PUBLISHED" } });

@@ -9,3 +9,9 @@ export const LABELS: Record<string, string> = {
   AUTOMATIC: "Tự động", MANUAL: "Số sàn",
   NEW: "Mới", USED: "Đã qua sử dụng", SOLD: "Đã bán",
 };
+
+// Price segment badge on cards (A14). Boundaries are inclusive on the lower end.
+export function segment(priceVnd: bigint | number): "Phổ thông" | "Cao cấp" | "Siêu xe" {
+  const p = Number(priceVnd);
+  return p < 1e9 ? "Phổ thông" : p <= 5e9 ? "Cao cấp" : "Siêu xe";
+}

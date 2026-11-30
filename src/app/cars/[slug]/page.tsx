@@ -24,13 +24,10 @@ export default async function CarPage({ params }: { params: Params }) {
   const car = await load((await params).slug);
   if (!car) notFound();
 
-  const specs: [string, string][] = [
-    ["Năm", String(car.year)],
-    ["Số km", formatKm(car.mileageKm)],
-    ["Kiểu dáng", LABELS[car.bodyType]],
-    ["Nhiên liệu", LABELS[car.fuel]],
-    ["Hộp số", LABELS[car.transmission]],
-    ["Tình trạng", LABELS[car.condition]],
+  // Groups only show fields the DB actually has; add Kích thước / Tiện nghi here once those columns exist.
+  const groups: [title: string, rows: [string, string][]][] = [
+    ["Động cơ & vận hành", [["Nhiên liệu", LABELS[car.fuel]], ["Hộp số", LABELS[car.transmission]]]],
+    ["Thông tin xe", [["Năm", String(car.year)], ["Kiểu dáng", LABELS[car.bodyType]], ["Tình trạng", LABELS[car.condition]], ["Số km", formatKm(car.mileageKm)]]],
   ];
 
   return (
@@ -57,7 +54,12 @@ export default async function CarPage({ params }: { params: Params }) {
           <span className="eyebrow">{car.make} · {car.year}</span>
           <h1>{car.model}</h1>
           <p className="price" style={{ fontSize: "2rem", margin: 0 }}>{formatVnd(car.priceVnd)}</p>
-          <dl className="specs">{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {groups.map(([title, rows]) => (
+            <section key={title} className="spec-group" aria-label={title}>
+              <h2>{title}</h2>
+              <dl className="specs">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            </section>
+          ))}
           <div className="panel dealer">
             <div><strong>{car.dealer.name}</strong><div className="muted">{car.dealer.city}</div></div>
             <a className="btn btn-sm" href={`tel:${car.dealer.phone}`}>Gọi {car.dealer.phone}</a>

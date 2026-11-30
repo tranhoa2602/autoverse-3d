@@ -5,7 +5,9 @@ import HeroTitle from "@/components/motion/HeroTitle";
 import Reveal from "@/components/motion/Reveal";
 import BodyTypeStrip from "@/components/BodyTypeStrip";
 import BrandGrid from "@/components/BrandGrid";
-import { countPublished, getCatalog, listCars } from "@/lib/cars";
+import ModelCarousel from "@/components/ModelCarousel";
+import { countPublished, getCatalog, listCars, listModelCars } from "@/lib/cars";
+import { formatVnd } from "@/lib/format";
 
 // shortcut: renders per request (DB needed at runtime, not build); at scale enable cacheComponents + "use cache".
 export const dynamic = "force-dynamic";
@@ -17,7 +19,8 @@ const FEATURES = [
 ] as const;
 
 export default async function Home() {
-  const [{ items }, catalog, total] = await Promise.all([listCars({ limit: 6 }), getCatalog(), countPublished()]);
+  const [{ items }, catalog, total, modelCars] = await Promise.all([listCars({ limit: 6 }), getCatalog(), countPublished(), listModelCars()]);
+  const carousel = modelCars.map((c) => ({ slug: c.slug, title: `${c.make} ${c.model}`, price: formatVnd(c.priceVnd), colors: c.colors, modelUrl: c.modelUrl! }));
   const makes = catalog.brands.filter((b) => b.listingCount).map((b) => b.name);
   const marquee = makes.length ? makes : ["AutoVerse"];
 
@@ -66,6 +69,13 @@ export default async function Home() {
         ) : (
           <p className="muted">Chưa có xe nào.</p>
         )}
+      </section>
+
+      <section className="container section">
+        <div className="section-head">
+          <div><span className="eyebrow">Bộ sưu tập 3D</span><h2>{carousel.length} mẫu xe <span className="gradient-text">xoay được 360°</span></h2></div>
+        </div>
+        <ModelCarousel cars={carousel} />
       </section>
 
       <section className="container section" id="hang-xe">

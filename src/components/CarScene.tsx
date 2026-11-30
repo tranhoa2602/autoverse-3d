@@ -1,11 +1,11 @@
 "use client";
 
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
-import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Box3, ExtrudeGeometry, Shape, Vector3, type Mesh, type MeshStandardMaterial } from "three";
 
-export type SceneProps = { color: string; modelUrl?: string | null; autoRotate?: boolean };
+export type SceneProps = { color: string; modelUrl?: string | null; autoRotate?: boolean; onCapture?: (canvas: HTMLCanvasElement) => void };
 
 // A missing or broken model file falls back to the procedural car instead of crashing the page.
 class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -101,9 +101,19 @@ function FitCamera() {
   return null;
 }
 
-export default function CarScene({ color, modelUrl, autoRotate = true }: SceneProps) {
+// Mounted inside the same Suspense as the car, so it only runs once the model has loaded;
+// waits a few frames for shadows/environment, then hands the canvas over (used by /dev/thumbs).
+function Capture({ onCapture }: { onCapture: (c: HTMLCanvasElement) => void }) {
+  const { gl } = useThree();
+  const frames = useRef(0);
+  useFrame(() => { if (++frames.current === 10) onCapture(gl.domElement); });
+  return null;
+}
+
+export default function CarScene({ color, modelUrl, autoRotate = true, onCapture }: SceneProps) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [5, 2.5, 5], fov: 40 }} aria-label="Mô hình xe 3D">
+    <Canvas shadows dpr={[1, 2]} camera={{ position: [5, 2.5, 5], fov: 40 }} aria-label="Mô hình xe 3D"
+      gl={{ preserveDrawingBuffer: !!onCapture }}>
       <FitCamera />
       {/* Studio reflections built in-scene (no HDR download) so metallic paint is not black. */}
       <Environment resolution={256}>
@@ -121,6 +131,7 @@ export default function CarScene({ color, modelUrl, autoRotate = true }: ScenePr
             <GltfCar url={modelUrl} color={color} />
           </ModelBoundary>
         ) : <ProceduralCar color={color} />}
+        {onCapture && <Capture onCapture={onCapture} />}
       </Suspense>
       <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} />
       <OrbitControls autoRotate={autoRotate} autoRotateSpeed={0.8} enablePan={false}

@@ -228,3 +228,33 @@ a.brand-tile .brand-meta { color: var(--accent); }
 .chip-clear { background: transparent; border-color: var(--border); color: var(--muted); }
 @media (max-width: 1000px) { .body-strip { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 640px) { .brand-grid { grid-template-columns: 1fr 1fr; } .body-strip { grid-template-columns: 1fr 1fr; } .brand-search { max-width: none; } }
+
+/* A14 badges, A16 render thumbs */
+.badges { position: absolute; top: 14px; left: 14px; display: flex; gap: 6px; }
+.badges .badge { position: static; }
+.badge-3d { color: var(--accent); border-color: rgba(255, 181, 71, .45); }
+.badge-seg { top: auto; bottom: 14px; left: 14px; }
+.card-media img.is-render { object-fit: contain; padding: 8% 6% 4%; background: radial-gradient(70% 90% at 50% 100%, #2a2d34, var(--surface-2)); }
+/* A15 grouped specs */
+.spec-group h2 { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-family: var(--font-sans), sans-serif; font-weight: 600; }
+.spec-group .specs { grid-template-columns: repeat(2, 1fr); }
+/* A13 3D carousel */
+.carousel { display: grid; gap: 16px; }
+.carousel-stage { position: relative; }
+.carousel-stage .viewer { aspect-ratio: 21/9; }
+.carousel-nav { position: absolute; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border);
+  background: rgba(7, 8, 10, .6); backdrop-filter: blur(8px); color: var(--text); font-size: 20px; cursor: pointer; z-index: 1; }
+.carousel-nav:hover { border-color: var(--accent); color: var(--accent); }
+.carousel-nav.prev { left: 16px; } .carousel-nav.next { right: 16px; }
+.carousel-info { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.carousel-info h3 { font-size: 1.6rem; margin: 4px 0; }
+.carousel-strip { list-style: none; margin: 0; padding: 0 0 6px; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.carousel-strip li { scroll-snap-align: start; flex: none; }
+.carousel-strip .chip { cursor: pointer; font: inherit; font-size: 14px; background: transparent; border-color: var(--border); }
+.carousel-strip .chip[aria-pressed="true"] { background: rgba(255, 181, 71, .15); border-color: rgba(255, 181, 71, .5); }
+@media (max-width: 640px) {
+  .carousel-stage .viewer { aspect-ratio: 4/3; height: auto; }
+  .carousel-info { flex-direction: column; align-items: start; }
+  .carousel-nav { width: 40px; height: 40px; }
+}
+.nav a { white-space: nowrap; }

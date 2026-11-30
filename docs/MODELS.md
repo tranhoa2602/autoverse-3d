@@ -43,3 +43,4 @@ Lưu ý: Nieve5677 cũng là người up model Ranger bị loại; 3 model của
    ```
    Script tự làm: đọc giấy phép trong file (**từ chối** NC/ND hoặc không rõ giấy phép), quét dấu hiệu model lậu/trích từ game, tự đoán vật liệu sơn, nén Draco + WebP, ghi ghi công vào `prisma/data/model-credits.json`. Seed tự gắn `modelUrl` + ghi công cho xe đúng slug.
 4. Nếu script in `sơn: KHÔNG TÌM THẤY` hoặc đoán sai (đổi màu không ăn), thêm tên vật liệu đúng vào bảng `PAINT` trong `scripts/optimize-models.mjs` rồi chạy lại bước 3.
+5. Ảnh thẻ xe: `npm run dev` → mở `http://localhost:3000/dev/thumbs` → chờ chữ `DONE`. Trang render ảnh từ chính model 3D vào `public/thumbs/<slug>.webp` (thẻ xe tự dùng nếu xe chưa có ảnh thật).
