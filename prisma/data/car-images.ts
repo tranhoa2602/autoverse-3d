@@ -839,4 +839,100 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/2021_Isuzu_MU-X.jpg/1280px-2021_Isuzu_MU-X.jpg",
     imageCredit: "Ảnh: Vogue2Voke / Wikimedia Commons, CC BY-SA 4.0",
   },
+  "geely-ex5-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Geely_Galaxy_E5_001.jpg/1280px-Geely_Galaxy_E5_001.jpg",
+    imageCredit: "Ảnh: JustAnotherCarDesigner / Wikimedia Commons, CC0",
+  },
+  "geely-monjaro-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Geely_Xingyue_L_IMG006.jpg/1280px-Geely_Xingyue_L_IMG006.jpg",
+    imageCredit: "Ảnh: Anonymousfox36 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "geely-okavango-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/2022_Geely_Haoyue.jpg/1280px-2022_Geely_Haoyue.jpg",
+    imageCredit: "Ảnh: User3204 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "byd-seal-5-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/2022_BYD_Destroyer_05.jpg/1280px-2022_BYD_Destroyer_05.jpg",
+    imageCredit: "Ảnh: User3204 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "byd-seal-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/BYD_Seal_001.jpg/1280px-BYD_Seal_001.jpg",
+    imageCredit: "Ảnh: Zoerides / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mg-mg5-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/MG_5_Scorpio_004.jpg/1280px-MG_5_Scorpio_004.jpg",
+    imageCredit: "Ảnh: Quzhouliulian / Wikimedia Commons, CC0",
+  },
+  "mg-g50-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Maxus_G50_006.jpg/1280px-Maxus_G50_006.jpg",
+    imageCredit: "Ảnh: Jengtingchen / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "dongfeng-box-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Nammi_01_002.jpg/1280px-Nammi_01_002.jpg",
+    imageCredit: "Ảnh: JustAnotherCarDesigner / Wikimedia Commons, CC0",
+  },
+  "dongfeng-mage-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Aeolus_Haohan_001.jpg/1280px-Aeolus_Haohan_001.jpg",
+    imageCredit: "Ảnh: JustAnotherCarDesigner / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "dongfeng-huge-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Aeolus_Haoji_001.jpg/1280px-Aeolus_Haoji_001.jpg",
+    imageCredit: "Ảnh: Zoerides / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "gac-gs3-emzoom-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Trumpchi_GS3_II_IMG01.jpg/1280px-Trumpchi_GS3_II_IMG01.jpg",
+    imageCredit: "Ảnh: Quzhouliulian / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "gac-gs8-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Trumpchi_GS8_II_front.jpg/1280px-Trumpchi_GS8_II_front.jpg",
+    imageCredit: "Ảnh: Tiveyipo / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "gac-m8-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Trumpchi_M8_II_001.jpg/1280px-Trumpchi_M8_II_001.jpg",
+    imageCredit: "Ảnh: Zoerides / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mitsubishi-attrage-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mitsubishi_Mirage_G4_Titanium_Grey.jpg/1280px-Mitsubishi_Mirage_G4_Titanium_Grey.jpg",
+    imageCredit: "Ảnh: Ahri.boy / Wikimedia Commons, CC BY 4.0",
+  },
+  "mitsubishi-outlander-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/2020_Mitsubishi_Outlander_ES_front.jpg/1280px-2020_Mitsubishi_Outlander_ES_front.jpg",
+    imageCredit: "Ảnh: LuvsMG481 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "haima-7x-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Haima_7X_IMG001.jpg/1280px-Haima_7X_IMG001.jpg",
+    imageCredit: "Ảnh: Zotyefan / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "honda-brio-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Honda_Brio_in_Thailand_1.jpg/1280px-Honda_Brio_in_Thailand_1.jpg",
+    imageCredit: "Ảnh: B20180 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "porsche-panamera-2024": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Porsche_972_IMG_9337.jpg/1280px-Porsche_972_IMG_9337.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "hyundai-creta-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/2022_Hyundai_Creta_SE.jpg/1280px-2022_Hyundai_Creta_SE.jpg",
+    imageCredit: "Ảnh: Chanokchon / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "land-rover-defender-130-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Land_Rover_Defender_130_%28L663%29_IMG_9445.jpg/1280px-Land_Rover_Defender_130_%28L663%29_IMG_9445.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "maserati-grancabrio-folgore-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Maserati_GranCabrio_Trofeo%2C_Motortreff_Bella_Italia_2024%2C_Munich_%28P1190427%29.jpg/1280px-Maserati_GranCabrio_Trofeo%2C_Motortreff_Bella_Italia_2024%2C_Munich_%28P1190427%29.jpg",
+    imageCredit: "Ảnh: Matti Blume / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mazda-cx-3-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/2020_Mazda_CX-3_2.0_Proactive.jpg/1280px-2020_Mazda_CX-3_2.0_Proactive.jpg",
+    imageCredit: "Ảnh: Chanokchon / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mercedes-benz-c-class-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Mercedes-Benz_C_300_d_AMG_Line_%28W_206%29_%E2%80%93_f_10032024.jpg/1280px-Mercedes-Benz_C_300_d_AMG_Line_%28W_206%29_%E2%80%93_f_10032024.jpg",
+    imageCredit: "Ảnh: M 93 / Wikimedia Commons, CC BY-SA 3.0 de",
+  },
+  "mini-5-door-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Mini_Hatch_%28F65%29_DSC_7522.jpg/1280px-Mini_Hatch_%28F65%29_DSC_7522.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
