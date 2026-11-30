@@ -337,4 +337,56 @@ export const CAR_IMAGES: Record<string, CarImage> = {
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/2024_Kia_Sorento_X-Line_SX_Prestige_%28facelift%29%2C_front_12.20.24.jpg/1280px-2024_Kia_Sorento_X-Line_SX_Prestige_%28facelift%29%2C_front_12.20.24.jpg",
     imageCredit: "Ảnh: Kevauto / Wikimedia Commons, CC BY-SA 4.0",
   },
+  // Honda
+  "honda-hr-v-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Honda_HR-V_RV4_1.5_RS_e-HEV_Sand_Khaki_Pearl_-_front.jpg/1280px-Honda_HR-V_RV4_1.5_RS_e-HEV_Sand_Khaki_Pearl_-_front.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "honda-cr-v-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Honda_CR-V_2.0_RS_e-HEV_2024_%281%29.jpg/1280px-Honda_CR-V_2.0_RS_e-HEV_2024_%281%29.jpg",
+    imageCredit: "Ảnh: Ethan Llamas / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "honda-civic-type-r-2022": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Honda_CIVIC_TYPE_R_%28FL5%29_front.jpg/1280px-Honda_CIVIC_TYPE_R_%28FL5%29_front.jpg",
+    imageCredit: "Ảnh: Tokumeigakarinoaoshima / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  // Ford
+  "ford-ecosport-2021": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Changan-Ford_EcoSport_Titanium_front_8.12.18.jpg/1280px-Changan-Ford_EcoSport_Titanium_front_8.12.18.jpg",
+    imageCredit: "Ảnh: Kevauto / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "ford-territory-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/2022_Ford_Territory_1.5_GTDi_Titanium_%28Chile%29_front_view.jpg/1280px-2022_Ford_Territory_1.5_GTDi_Titanium_%28Chile%29_front_view.jpg",
+    imageCredit: "Ảnh: RL GNZLZ / Wikimedia Commons, CC BY-SA 2.0",
+  },
+  "ford-ranger-raptor-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Ford_Ranger_Raptor_%28P703%29_1X7A6776.jpg/1280px-Ford_Ranger_Raptor_%28P703%29_1X7A6776.jpg",
+    imageCredit: "Ảnh: Alexander-93 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "ford-mustang-mach-e-2025": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Ford_Mustang_Mach-E_GT_IAA_2021_1X7A0176.jpg/1280px-Ford_Mustang_Mach-E_GT_IAA_2021_1X7A0176.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  // Mazda
+  "mazda-mazda2-2023": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/2025_Mazda_MAZDA2_G15_Evolve_front.jpg/1280px-2025_Mazda_MAZDA2_G15_Evolve_front.jpg",
+    imageCredit: "Ảnh: LuvsMG481 / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mazda-mx-5-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Mazda_MX-5_RF_%282017%29_%2852181859238%29.jpg/1280px-Mazda_MX-5_RF_%282017%29_%2852181859238%29.jpg",
+    imageCredit: "Ảnh: Charles / Wikimedia Commons, CC BY 2.0",
+  },
+  "mazda-cx-60-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Mazda_CX-60_PHEV_Automesse_Ludwigsburg_2022_1X7A5890.jpg/1280px-Mazda_CX-60_PHEV_Automesse_Ludwigsburg_2022_1X7A5890.jpg",
+    imageCredit: "Ảnh: Alexander Migl / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  "mazda-cx-90-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/2024_Mazda_CX-90%2C_front_1.18.23.jpg/1280px-2024_Mazda_CX-90%2C_front_1.18.23.jpg",
+    imageCredit: "Ảnh: Kevauto / Wikimedia Commons, CC BY-SA 4.0",
+  },
+  // Mitsubishi
+  "mitsubishi-xforce-2026": {
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/2024_Mitsubishi_Xforce_Ultimate_%28front%29.jpg/1280px-2024_Mitsubishi_Xforce_Ultimate_%28front%29.jpg",
+    imageCredit: "Ảnh: Alex Neman / Wikimedia Commons, CC BY-SA 4.0",
+  },
 };
