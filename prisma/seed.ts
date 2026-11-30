@@ -48,5 +48,12 @@ for (const { source: _source, ...c } of CARS) {
   await db.car.upsert({ where: { slug: c.slug }, update: data, create: data });
 }
 
-console.log(`Seeded ${BRANDS.length} brands, ${CARS.length} cars (${withModel} with 3D model)`);
+// Listings of the seed dealer that are no longer in the data files (renamed slug, model dropped from the
+// price list) are hidden, not deleted, so their leads survive. Cars of other dealers are never touched.
+const hidden = await db.car.updateMany({
+  where: { dealerId: dealer.id, status: "PUBLISHED", slug: { notIn: CARS.map((c) => c.slug) } },
+  data: { status: "DRAFT" },
+});
+
+console.log(`Seeded ${BRANDS.length} brands, ${CARS.length} cars (${withModel} with 3D model), unpublished ${hidden.count} stale`);
 await db.$disconnect();

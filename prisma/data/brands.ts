@@ -14,4 +14,6 @@ export const BRANDS: [name: string, country: string][] = [
   ["Volvo", "Thuỵ Điển"],
   ["BYD", "Trung Quốc"], ["MG", "Trung Quốc"], ["Wuling", "Trung Quốc"], ["Haval", "Trung Quốc"], ["Omoda", "Trung Quốc"],
   ["Jaecoo", "Trung Quốc"], ["Lynk & Co", "Trung Quốc"], ["Geely", "Trung Quốc"], ["GAC", "Trung Quốc"],
+  ["Dongfeng", "Trung Quốc"], ["Haima", "Trung Quốc"], ["Hongqi", "Trung Quốc"], ["Bestune", "Trung Quốc"],
+  ["Lotus", "Anh"], ["Ram", "Mỹ"], ["Skoda", "Séc"],
 ];

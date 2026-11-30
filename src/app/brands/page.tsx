@@ -6,7 +6,7 @@ import { getCatalog } from "@/lib/cars";
 export const metadata: Metadata = { title: "Hãng xe", description: "Tất cả hãng xe trên AutoVerse 3D, nhóm theo quốc gia." };
 export const dynamic = "force-dynamic";
 
-const ORDER = ["Việt Nam", "Nhật Bản", "Hàn Quốc", "Mỹ", "Đức", "Anh", "Ý", "Pháp", "Thuỵ Điển", "Trung Quốc"];
+const ORDER = ["Việt Nam", "Nhật Bản", "Hàn Quốc", "Mỹ", "Đức", "Anh", "Ý", "Pháp", "Thuỵ Điển", "Séc", "Trung Quốc"];
 const rank = (c: string) => (ORDER.indexOf(c) + 1 || ORDER.length + 1); // unknown countries ("Khác") last
 
 export default async function BrandsPage() {

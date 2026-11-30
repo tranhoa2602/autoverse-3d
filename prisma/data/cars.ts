@@ -19,9 +19,12 @@ export type CarSeed = {
   colors: string[]; description?: string; imageUrl?: string; imageCredit?: string; source?: string;
 };
 
+import { CARS_VN } from "./cars-vn.ts";
+
 const unsplash = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=75&auto=format&fit=crop`;
 
-export const CARS: CarSeed[] = [
+// Hand-made demo listings (some used cars, 3D models attached by slug).
+const DEMO: CarSeed[] = [
   { slug: "toyota-camry-2024", make: "Toyota", model: "Camry 2.5Q", year: 2024, priceVnd: 1_405_000_000, mileageKm: 0, bodyType: "SEDAN", fuel: "GASOLINE", transmission: "AUTOMATIC", condition: "NEW", colors: ["#f5f5f5", "#1c1c1c", "#8a1c1c"] },
   { slug: "vinfast-vf8-2025", make: "VinFast", model: "VF 8 Plus", year: 2025, priceVnd: 1_199_000_000, mileageKm: 0, bodyType: "SUV", fuel: "ELECTRIC", transmission: "AUTOMATIC", condition: "NEW", colors: ["#1f3a93", "#c0c0c0", "#0b0b0b"] },
   { slug: "mazda-cx5-2022", make: "Mazda", model: "CX-5 2.0 Premium", year: 2022, priceVnd: 745_000_000, mileageKm: 32_000, bodyType: "SUV", fuel: "GASOLINE", transmission: "AUTOMATIC", condition: "USED", colors: ["#9b111e"],
@@ -44,4 +47,16 @@ export const CARS: CarSeed[] = [
     description: "SUV cỡ nhỏ hạng sang, động cơ xăng 2.0L tăng áp, hộp số tự động 9 cấp, dẫn động 4 bánh. Giá mang tính tham khảo." },
   { slug: "toyota-hilux-2026", make: "Toyota", model: "Hilux", year: 2026, priceVnd: 999_000_000, mileageKm: 0, bodyType: "PICKUP", fuel: "DIESEL", transmission: "AUTOMATIC", condition: "NEW", colors: ["#e6e6e6", "#b3121b", "#2a2a2a"],
     description: "Bán tải Toyota Hilux thế hệ mới, máy dầu, số tự động. Thông số chi tiết theo phiên bản sẽ được đại lý cập nhật. Giá mang tính tham khảo." },
+];
+
+// Full new-car lineup with official list prices (generated, see cars-vn.ts). Where a slug matches a demo
+// listing, the price list wins for model/price/specs; the demo keeps its colors and photo.
+const demoBySlug = new Map(DEMO.map((c) => [c.slug, c]));
+const vnSlugs = new Set(CARS_VN.map((c) => c.slug));
+export const CARS: CarSeed[] = [
+  ...DEMO.filter((c) => !vnSlugs.has(c.slug)),
+  ...CARS_VN.map((c) => {
+    const d = demoBySlug.get(c.slug);
+    return d ? { ...c, colors: d.colors, imageUrl: d.imageUrl, imageCredit: d.imageCredit } : c;
+  }),
 ];
