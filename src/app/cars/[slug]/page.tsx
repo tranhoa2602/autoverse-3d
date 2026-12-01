@@ -8,6 +8,7 @@ import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/motion/Reveal";
 import { getCar } from "@/lib/cars";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
+import { getVietnamTaxBreakdown } from "@/lib/pricing";
 
 type Params = Promise<{ slug: string }>;
 
@@ -25,10 +26,20 @@ export default async function CarPage({ params }: { params: Params }) {
   const car = await load((await params).slug);
   if (!car) notFound();
 
+  const tax = getVietnamTaxBreakdown(car.priceVnd, car);
+
   // Groups only show fields the DB actually has; add Kích thước / Tiện nghi here once those columns exist.
   const groups: [title: string, rows: [string, string][]][] = [
     ["Động cơ & vận hành", [["Nhiên liệu", LABELS[car.fuel]], ["Hộp số", LABELS[car.transmission]]]],
     ["Thông tin xe", [["Năm", String(car.year)], ["Kiểu dáng", LABELS[car.bodyType]], ["Tình trạng", LABELS[car.condition]], ["Số km", formatKm(car.mileageKm)]]],
+    ["Thuế nhập khẩu & Giá showroom tại Việt Nam", [
+      ["Giá niêm yết gốc", formatVnd(tax.msrpVnd)],
+      ["Thuế NK (trong giá VN)", tax.importTaxNote],
+      ["Thuế TTĐB & VAT", tax.sctNote],
+      [`Lệ phí trước bạ (${Math.round(tax.regTaxRateHcm * 100)}%)`, formatVnd(tax.regTaxHcmVnd)],
+      ["Biển số & đăng kiểm", formatVnd(tax.plateAndRegFeeVnd)],
+      ["Lăn bánh Hà Nội", formatVnd(tax.showroomHanoiVnd)],
+    ]],
   ];
 
   return (
@@ -59,7 +70,12 @@ export default async function CarPage({ params }: { params: Params }) {
         <Reveal as="aside" className="detail-aside" y={24}>
           <span className="eyebrow">{car.make} · {car.year}</span>
           <h1>{car.model}</h1>
-          <p className="price" style={{ fontSize: "2rem", margin: 0 }}>{formatVnd(car.priceVnd)}</p>
+          <div>
+            <p className="price" style={{ fontSize: "2rem", margin: 0 }}>{formatVnd(car.priceVnd)}</p>
+            <p className="muted" style={{ fontSize: "13px", margin: "4px 0 0" }}>
+              Giá showroom lăn bánh (TP.HCM) · đã gồm thuế NK, TTĐB, VAT &amp; trước bạ
+            </p>
+          </div>
           {groups.map(([title, rows]) => (
             <section key={title} className="spec-group" aria-label={title}>
               <h2>{title}</h2>

@@ -19,6 +19,7 @@ export type CarSeed = {
   colors: string[]; description?: string; imageUrl?: string; imageCredit?: string; source?: string;
 };
 
+import { msrpToShowroomPrice } from "../../src/lib/pricing.ts";
 import { CAR_IMAGES } from "./car-images.ts";
 import { CARS_VN } from "./cars-vn.ts";
 
@@ -62,4 +63,8 @@ const merged: CarSeed[] = [
   }),
 ];
 // Photos from car-images.ts win over everything else.
-export const CARS: CarSeed[] = merged.map((c) => (CAR_IMAGES[c.slug] ? { ...c, ...CAR_IMAGES[c.slug] } : c));
+// Prices are converted from base VN MSRP (đã gồm thuế NK, TTĐB, VAT) to showroom rolling price in Vietnam (TP.HCM).
+export const CARS: CarSeed[] = merged.map((c) => {
+  const withImg = CAR_IMAGES[c.slug] ? { ...c, ...CAR_IMAGES[c.slug] } : c;
+  return { ...withImg, priceVnd: msrpToShowroomPrice(withImg.priceVnd, withImg) };
+});

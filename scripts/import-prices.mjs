@@ -8,8 +8,14 @@ const txt = readFileSync(process.argv[2], "utf8");
 const strip = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").trim();
 const url = (s) => (s.match(/\]\((https:[^)]+)\)/) || [])[1];
 // "1 tỷ 119 triệu" / "756 triệu" / "2 tỷ" -> VND
-const money = (s) => { const t = (s.match(/([\d.,]+)\s*tỷ/) || [])[1]; const m = (s.match(/([\d.,]+)\s*triệu/) || [])[1];
-  if (!t && !m) return null; return Math.round((t ? +t.replace(",", ".") * 1e9 : 0) + (m ? +m.replace(",", ".") * 1e6 : 0)); };
+const money = (s) => {
+  const t = (s.match(/([\d.,]+)\s*tỷ/) || [])[1];
+  const m = (s.match(/([\d.,]+)\s*triệu/) || [])[1];
+  if (!t && !m) return null;
+  let ty = t ? +t.replace(",", ".") : 0;
+  if (ty >= 1000) ty /= 1000; // source typo like "4710 tỷ" means 4,71 tỷ (4 tỷ 710 triệu)
+  return Math.round(ty * 1e9 + (m ? +m.replace(",", ".") * 1e6 : 0));
+};
 const parsed = [];
 for (const line of txt.split("\n")) {
   if (!line.startsWith("| [")) continue;
