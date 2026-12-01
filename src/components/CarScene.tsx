@@ -17,33 +17,66 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 // GLB convention: paintable materials have "paint" in their name.
 function GltfCar({ url, color }: { url: string; color: string }) {
   const { scene } = useGLTF(url, "/draco/"); // self-hosted decoder (public/draco), no CDN dependency
-  // Sketchfab models come in any unit/origin: scale to ~4.4 m long, center on x/z, sit on the floor.
-  useMemo(() => {
-    scene.position.set(0, 0, 0);
-    scene.rotation.set(0, 0, 0);
-    scene.scale.setScalar(1);
-    scene.updateMatrixWorld(true); // child transforms must be current before measuring
-    let box = new Box3().setFromObject(scene);
+  // Clone the cached GLTF scene per viewer: in Three.js an Object3D can only have one parent,
+  // so mounting the raw singleton in both Hero and ModelCarousel (or across route transitions)
+  // steals the car out of the first Canvas.
+  const model = useMemo(() => {
+    const root = scene.clone(true);
+    root.position.set(0, 0, 0);
+    root.rotation.set(0, 0, 0);
+    root.scale.setScalar(1);
+    root.updateMatrixWorld(true); // child transforms must be current before measuring
+    let box = new Box3().setFromObject(root);
     let size = box.getSize(new Vector3());
     // Z-up exports: height is never a car's longest side, so lay it back down.
     if (size.y > Math.min(size.x, size.z)) {
-      scene.rotation.x = -Math.PI / 2;
-      scene.updateMatrixWorld(true);
-      box = new Box3().setFromObject(scene);
+      root.rotation.x = -Math.PI / 2;
+      root.updateMatrixWorld(true);
+      box = new Box3().setFromObject(root);
       size = box.getSize(new Vector3());
     }
     const s = 4.4 / Math.max(size.x, size.z);
     const c = box.getCenter(new Vector3());
-    scene.scale.setScalar(s);
-    scene.position.set(-c.x * s, -box.min.y * s, -c.z * s);
-  }, [scene]);
-  useEffect(() => {
-    scene.traverse((o) => {
-      const m = (o as Mesh).material as MeshStandardMaterial | undefined;
-      if ((o as Mesh).isMesh && m?.name?.toLowerCase().includes("paint")) m.color.set(color);
+    root.scale.setScalar(s);
+    root.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+    // Clone paint materials so each viewer has independent paint color state.
+    root.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      if (Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.map((m) => (m?.name?.toLowerCase().includes("paint") ? m.clone() : m));
+      } else if (mesh.material.name?.toLowerCase().includes("paint")) {
+        mesh.material = mesh.material.clone();
+      }
     });
-  }, [scene, color]);
-  return <primitive object={scene} />;
+    return root;
+  }, [scene]);
+
+  useEffect(() => {
+    model.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        if (m?.name?.toLowerCase().includes("paint")) (m as MeshStandardMaterial).color.set(color);
+      }
+    });
+  }, [model, color]);
+
+  useEffect(() => {
+    return () => {
+      model.traverse((o) => {
+        const mesh = o as Mesh;
+        if (!mesh.isMesh || !mesh.material) return;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) {
+          if (m?.name?.toLowerCase().includes("paint")) m.dispose();
+        }
+      });
+    };
+  }, [model]);
+
+  return <primitive object={model} dispose={null} />;
 }
 
 // Side profile of a generic coupe, extruded to 3D. Fallback so every listing renders without a model file.

@@ -15,8 +15,9 @@ export default function Reveal({ children, className, as: Tag = "div", y = 48 }:
   useGSAP(() => {
     gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from(ref.current!.children, {
-        y, autoAlpha: 0, duration: 0.9, ease: "power3.out", stagger: 0.08,
-        scrollTrigger: { trigger: ref.current, start: "top 85%", once: true },
+        y, autoAlpha: 0, duration: 0.75, ease: "power3.out", stagger: 0.06,
+        clearProps: "transform,opacity,visibility",
+        scrollTrigger: { trigger: ref.current, start: "top 88%", once: true },
       });
     });
   }, { scope: ref });

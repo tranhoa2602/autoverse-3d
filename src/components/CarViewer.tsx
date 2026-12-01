@@ -14,7 +14,7 @@ export default function CarViewer({ colors, modelUrl, autoRotate }: {
 }) {
   const [color, setColor] = useState(colors[0] ?? "#c0c0c0");
   return (
-    <div className="viewer">
+    <div className="viewer" data-lenis-prevent>
       <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} />
       <span className="viewer-hint" aria-hidden>⟲ Kéo để xoay</span>
       {colors.length > 1 && (
