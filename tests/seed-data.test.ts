@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRANDS } from "../prisma/data/brands.ts";
-import { CARS, type CarSeed } from "../prisma/data/cars.ts";
+import { ALL_CARS, CARS, type CarSeed } from "../prisma/data/cars.ts";
 import { validateCarSeeds } from "../prisma/data/validate.ts";
 
 const brandNames = BRANDS.map(([n]) => n);
@@ -22,7 +22,7 @@ test("validateCarSeeds reports unknown brand, duplicate slug and schema errors t
 
 test("car-images.ts: every slug exists (catches typos that would silently drop a photo)", async () => {
   const { CAR_IMAGES } = await import("../prisma/data/car-images.ts");
-  const slugs = new Set(CARS.map((c) => c.slug));
+  const slugs = new Set(ALL_CARS.map((c) => c.slug));
   assert.deepEqual(Object.keys(CAR_IMAGES).filter((s) => !slugs.has(s)), []);
 });
 

@@ -3,9 +3,15 @@
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Box3, ExtrudeGeometry, Shape, Vector3, type Mesh, type MeshStandardMaterial } from "three";
+import { Box3, ExtrudeGeometry, Shape, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
 
-export type SceneProps = { color: string; modelUrl?: string | null; autoRotate?: boolean; onCapture?: (canvas: HTMLCanvasElement) => void };
+export type SceneProps = {
+  color: string;
+  modelUrl?: string | null;
+  autoRotate?: boolean;
+  active?: boolean;
+  onCapture?: (canvas: HTMLCanvasElement) => void;
+};
 
 // A missing or broken model file falls back to the procedural car instead of crashing the page.
 class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -14,67 +20,143 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
+// Ignore stray shadow/ground/helper/camera meshes when measuring the car's real wheels & body bounds.
+const IGNORE_BOUNDS_NAME = /(^|[_\s.-])(shadow|ground|floor|stage|backdrop|plane|camera|light|lamp_helper|dummy|helper|empty|origin)([_\s.-]|$)/i;
+const PAINT_NAME = /paint|carp|car_?body|body_?color|pintura|lack|lacquer|carrosserie|carroceria|^body$|^main$|primary_?color|exterior_?body|clearcoat/i;
+const NOT_PAINT_NAME = /black|interior|inner|int_|glass|window|windshield|plastic|wheel|rim|tire|tyre|caliper|chrom|trim|leather|fabric|light|lamp|mirror|engine|disc|disk|brake|break|grille|grill|carbon|seat|dash|plate|badge|logo|emblem|exhaust|under|rubber|carpet|speaker|pedal|airbag|belt|shadow|ground|floor|plane/i;
+
+// Compute tight world-space vertex bounds with outlier rejection so stray underground vertices
+// (which otherwise make cars like Maybach float in mid-air) or rotated AABBs never corrupt height/grounding.
+function computeTightBox(root: Object3D): Box3 {
+  root.updateMatrixWorld(true);
+  const box = new Box3();
+  const v = new Vector3();
+  const ys: number[] = [];
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || !mesh.geometry || !mesh.visible) return;
+    if (IGNORE_BOUNDS_NAME.test(mesh.name || "")) return;
+    const pos = mesh.geometry.attributes?.position;
+    if (!pos || pos.count === 0) return;
+    const m = mesh.matrixWorld;
+    const step = pos.count > 24000 ? Math.floor(pos.count / 12000) : 1;
+    for (let i = 0; i < pos.count; i += step) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m);
+      if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z)) continue;
+      box.expandByPoint(v);
+      if (ys.length < 40000) ys.push(v.y);
+    }
+  });
+  if (box.isEmpty()) return new Box3().setFromObject(root);
+  // Reject underground / sky-high outlier vertices so tires always touch y = 0.
+  if (ys.length >= 200) {
+    ys.sort((a, b) => a - b);
+    const yLow = ys[Math.floor(ys.length * 0.005)];
+    const yHigh = ys[Math.floor(ys.length * 0.995)];
+    const coreH = Math.max(yHigh - yLow, 1e-4);
+    if (yLow - box.min.y > coreH * 0.12) box.min.y = yLow;
+    if (box.max.y - yHigh > coreH * 0.25) box.max.y = yHigh;
+  }
+  return box;
+}
+
+// Identify paintable body materials: explicit "paint" tag first, then common body-paint names (e.g. CarP, Body),
+// and finally the largest non-excluded exterior mesh material so every car's color swatches work.
+function collectPaintMaterialSet(root: Object3D): Set<MeshStandardMaterial> {
+  const explicit = new Set<MeshStandardMaterial>();
+  const named = new Set<MeshStandardMaterial>();
+  const vertWeight = new Map<MeshStandardMaterial, number>();
+
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    const count = mesh.geometry?.attributes?.position?.count ?? 1;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const raw of mats) {
+      const m = raw as MeshStandardMaterial;
+      if (!m || !("color" in m)) continue;
+      const n = (m.name || "").toLowerCase();
+      if (n.includes("paint")) explicit.add(m);
+      else if (PAINT_NAME.test(n) && !NOT_PAINT_NAME.test(n)) named.add(m);
+      if (!NOT_PAINT_NAME.test(n) && !(m.transparent && m.opacity < 0.85)) {
+        vertWeight.set(m, (vertWeight.get(m) ?? 0) + count);
+      }
+    }
+  });
+
+  if (explicit.size > 0) return explicit;
+  if (named.size > 0) return named;
+  // Fallback: pick the material covering the largest exterior geometry (body shell)
+  let best: MeshStandardMaterial | null = null;
+  let bestW = 0;
+  for (const [m, w] of vertWeight) {
+    if (w > bestW) { bestW = w; best = m; }
+  }
+  return best ? new Set([best]) : new Set();
+}
+
 // GLB convention: paintable materials have "paint" in their name.
 function GltfCar({ url, color }: { url: string; color: string }) {
   const { scene } = useGLTF(url, "/draco/"); // self-hosted decoder (public/draco), no CDN dependency
   // Clone the cached GLTF scene per viewer: in Three.js an Object3D can only have one parent,
   // so mounting the raw singleton in both Hero and ModelCarousel (or across route transitions)
   // steals the car out of the first Canvas.
-  const model = useMemo(() => {
+  const { model, paintMats } = useMemo(() => {
     const root = scene.clone(true);
     root.position.set(0, 0, 0);
     root.rotation.set(0, 0, 0);
     root.scale.setScalar(1);
-    root.updateMatrixWorld(true); // child transforms must be current before measuring
-    let box = new Box3().setFromObject(root);
+    let box = computeTightBox(root);
     let size = box.getSize(new Vector3());
-    // Z-up exports: height is never a car's longest side, so lay it back down.
-    if (size.y > Math.min(size.x, size.z)) {
-      root.rotation.x = -Math.PI / 2;
-      root.updateMatrixWorld(true);
-      box = new Box3().setFromObject(root);
+    // True Z-up / vertical exports: height (Y) is never a car's longest side, so lay it flat.
+    if (size.y > Math.max(size.x, size.z)) {
+      if (size.z <= size.x) root.rotation.x = -Math.PI / 2;
+      else root.rotation.z = Math.PI / 2;
+      box = computeTightBox(root);
       size = box.getSize(new Vector3());
     }
-    const s = 4.4 / Math.max(size.x, size.z);
+    const s = 4.4 / (Math.max(size.x, size.z) || 1);
     const c = box.getCenter(new Vector3());
     root.scale.setScalar(s);
     root.position.set(-c.x * s, -box.min.y * s, -c.z * s);
-    // Clone paint materials so each viewer has independent paint color state.
+    // Identify and clone paint materials so each viewer has independent paint color state.
+    const targets = collectPaintMaterialSet(root);
+    const clonedMap = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+    const clonedList: MeshStandardMaterial[] = [];
+    const clonePaint = (raw: MeshStandardMaterial) => {
+      if (!targets.has(raw)) return raw;
+      let cl = clonedMap.get(raw);
+      if (!cl) {
+        cl = raw.clone();
+        clonedMap.set(raw, cl);
+        clonedList.push(cl);
+      }
+      return cl;
+    };
     root.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh || !mesh.material) return;
       if (Array.isArray(mesh.material)) {
-        mesh.material = mesh.material.map((m) => (m?.name?.toLowerCase().includes("paint") ? m.clone() : m));
-      } else if (mesh.material.name?.toLowerCase().includes("paint")) {
-        mesh.material = mesh.material.clone();
+        mesh.material = mesh.material.map((m) => clonePaint(m as MeshStandardMaterial));
+      } else {
+        mesh.material = clonePaint(mesh.material as MeshStandardMaterial);
       }
     });
-    return root;
+    return { model: root, paintMats: clonedList };
   }, [scene]);
 
   useEffect(() => {
-    model.traverse((o) => {
-      const mesh = o as Mesh;
-      if (!mesh.isMesh || !mesh.material) return;
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const m of mats) {
-        if (m?.name?.toLowerCase().includes("paint")) (m as MeshStandardMaterial).color.set(color);
-      }
-    });
-  }, [model, color]);
+    for (const m of paintMats) {
+      m.color.set(color);
+      m.needsUpdate = true;
+    }
+  }, [paintMats, color]);
 
   useEffect(() => {
     return () => {
-      model.traverse((o) => {
-        const mesh = o as Mesh;
-        if (!mesh.isMesh || !mesh.material) return;
-        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        for (const m of mats) {
-          if (m?.name?.toLowerCase().includes("paint")) m.dispose();
-        }
-      });
+      for (const m of paintMats) m.dispose();
     };
-  }, [model]);
+  }, [paintMats]);
 
   return <primitive object={model} dispose={null} />;
 }
@@ -143,13 +225,19 @@ function Capture({ onCapture }: { onCapture: (c: HTMLCanvasElement) => void }) {
   return null;
 }
 
-export default function CarScene({ color, modelUrl, autoRotate = true, onCapture }: SceneProps) {
+export default function CarScene({ color, modelUrl, autoRotate = true, active = true, onCapture }: SceneProps) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [5, 2.5, 5], fov: 40 }} aria-label="Mô hình xe 3D"
-      gl={{ preserveDrawingBuffer: !!onCapture }}>
+    <Canvas
+      shadows
+      dpr={[1, 1.5]}
+      frameloop={active || onCapture ? "always" : "never"}
+      camera={{ position: [5, 2.5, 5], fov: 40 }}
+      aria-label="Mô hình xe 3D"
+      gl={{ preserveDrawingBuffer: !!onCapture, powerPreference: "high-performance" }}
+    >
       <FitCamera />
       {/* Studio reflections built in-scene (no HDR download) so metallic paint is not black. */}
-      <Environment resolution={256}>
+      <Environment resolution={128}>
         <Lightformer intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation-x={Math.PI / 2} />
         <Lightformer intensity={1.5} position={[-6, 2, 0]} scale={[10, 2, 1]} rotation-y={Math.PI / 2} />
         <Lightformer intensity={1.5} position={[6, 2, 0]} scale={[10, 2, 1]} rotation-y={-Math.PI / 2} />
@@ -164,11 +252,12 @@ export default function CarScene({ color, modelUrl, autoRotate = true, onCapture
             <GltfCar url={modelUrl} color={color} />
           </ModelBoundary>
         ) : <ProceduralCar color={color} />}
+        {/* Bake contact shadows once after the model mounts instead of re-rendering 60 times/sec. */}
+        <ContactShadows key={`shadow-${modelUrl ?? "proc"}`} position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} resolution={256} frames={1} />
         {onCapture && <Capture onCapture={onCapture} />}
       </Suspense>
-      <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} />
       {/* No wheel zoom: scrolling the page over a big viewer must scroll, not zoom the car. */}
-      <OrbitControls autoRotate={autoRotate} autoRotateSpeed={0.8} enablePan={false} enableZoom={false}
+      <OrbitControls autoRotate={autoRotate && active} autoRotateSpeed={0.8} enablePan={false} enableZoom={false}
         minDistance={4} maxDistance={13} maxPolarAngle={Math.PI / 2.1} />
     </Canvas>
   );

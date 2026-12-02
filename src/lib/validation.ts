@@ -29,7 +29,7 @@ export type CarQuery = z.infer<typeof carQuerySchema>;
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Màu phải dạng #RRGGBB");
 const httpsUrl = z.url({ protocol: /^https?$/ }).max(500);
 // Model files may also be served by this app from public/models.
-const modelUrl = z.union([httpsUrl, z.string().regex(/^\/models\/[a-z0-9-]+\.glb$/)]);
+const modelUrl = z.union([httpsUrl, z.string().regex(/^\/models\/(?!.*\.\.)[A-Za-z0-9._-]+\.glb$/)]);
 
 // No .default() here: zod applies defaults even inside .partial(), which would wipe fields on PATCH.
 const carEditable = z.object({

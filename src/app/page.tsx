@@ -19,8 +19,10 @@ const FEATURES = [
 ] as const;
 
 export default async function Home() {
-  const [{ items }, catalog, total, modelCars] = await Promise.all([listCars({ limit: 6 }), getCatalog(), countPublished(), listModelCars()]);
-  const carousel = modelCars.map((c) => ({ slug: c.slug, title: `${c.make} ${c.model}`, price: formatVnd(c.priceVnd), colors: c.colors, modelUrl: c.modelUrl! }));
+  const [{ items }, catalog, total, modelCars] = await Promise.all([listCars({ limit: 6 }), getCatalog(), countPublished(), listModelCars(12)]);
+  const carousel = modelCars.map((c) => ({
+    slug: c.slug, title: `${c.make} ${c.model}`, price: formatVnd(c.priceVnd), colors: c.colors, modelUrl: c.modelUrl!,
+  }));
   const makes = catalog.brands.filter((b) => b.listingCount).map((b) => b.name);
   const marquee = makes.length ? makes : ["AutoVerse"];
 
@@ -73,7 +75,8 @@ export default async function Home() {
 
       <section className="container section">
         <div className="section-head">
-          <div><span className="eyebrow">Bộ sưu tập 3D</span><h2>{carousel.length} mẫu xe <span className="gradient-text">xoay được 360°</span></h2></div>
+          <div><span className="eyebrow">Bộ sưu tập 3D</span><h2>{total} mẫu xe <span className="gradient-text">xoay được 360°</span></h2></div>
+          <Link href="/cars" className="link-more">Xem tất cả {total} xe 3D <span className="arrow">→</span></Link>
         </div>
         <ModelCarousel cars={carousel} />
       </section>

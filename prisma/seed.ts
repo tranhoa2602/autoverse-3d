@@ -31,16 +31,19 @@ const dealer = await db.dealer.upsert({
 
 let withModel = 0;
 for (const { source: _source, ...c } of CARS) {
-  // A model is attached only if it was optimized AND its license credit is known (CC BY requires it).
-  const hasModel = existsSync(`public/models/${c.slug}.glb`) && !!credits[c.slug];
-  if (hasModel) withModel++;
+  // Attach explicit modelUrl (if file exists in public/models/) or auto-attach by slug + credit.
+  const hasAutoModel = existsSync(`public/models/${c.slug}.glb`) && !!credits[c.slug];
+  const explicitModel = c.modelUrl && existsSync(`public${c.modelUrl}`) ? c.modelUrl : null;
+  const resolvedModelUrl = explicitModel ?? (hasAutoModel ? `/models/${c.slug}.glb` : null);
+  const resolvedModelCredit = c.modelCredit ?? (hasAutoModel ? credits[c.slug] : null);
+  if (resolvedModelUrl) withModel++;
   const data = {
     ...c,
     priceVnd: BigInt(c.priceVnd),
     imageUrl: c.imageUrl ?? null,
     imageCredit: c.imageCredit ?? null,
-    modelUrl: hasModel ? `/models/${c.slug}.glb` : null,
-    modelCredit: hasModel ? credits[c.slug] : null,
+    modelUrl: resolvedModelUrl,
+    modelCredit: resolvedModelCredit,
     description: c.description ?? `${c.make} ${c.model} đời ${c.year}, giấy tờ đầy đủ.`,
     dealerId: dealer.id,
     status: "PUBLISHED" as const,
@@ -48,12 +51,16 @@ for (const { source: _source, ...c } of CARS) {
   await db.car.upsert({ where: { slug: c.slug }, update: data, create: data });
 }
 
-// Listings of the seed dealer that are no longer in the data files (renamed slug, model dropped from the
-// price list) are hidden, not deleted, so their leads survive. Cars of other dealers are never touched.
+// Stale listings of the seed dealer without customer leads are deleted so the DB stays clean;
+// any stale listing that already has leads is hidden as DRAFT so leads survive.
+const activeSlugs = CARS.map((c) => c.slug);
+const deleted = await db.car.deleteMany({
+  where: { dealerId: dealer.id, slug: { notIn: activeSlugs }, leads: { none: {} } },
+});
 const hidden = await db.car.updateMany({
-  where: { dealerId: dealer.id, status: "PUBLISHED", slug: { notIn: CARS.map((c) => c.slug) } },
+  where: { dealerId: dealer.id, status: "PUBLISHED", slug: { notIn: activeSlugs } },
   data: { status: "DRAFT" },
 });
 
-console.log(`Seeded ${BRANDS.length} brands, ${CARS.length} cars (${withModel} with 3D model), unpublished ${hidden.count} stale`);
+console.log(`Seeded ${BRANDS.length} brands, ${CARS.length} cars (${withModel} with 3D model), removed ${deleted.count} non-3D, unpublished ${hidden.count} stale`);
 await db.$disconnect();

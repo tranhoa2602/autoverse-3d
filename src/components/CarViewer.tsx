@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // three.js stays out of the server bundle and out of pages without a viewer.
 const CarScene = dynamic(() => import("./CarScene"), {
@@ -13,9 +13,20 @@ export default function CarViewer({ colors, modelUrl, autoRotate }: {
   colors: string[]; modelUrl?: string | null; autoRotate?: boolean;
 }) {
   const [color, setColor] = useState(colors[0] ?? "#c0c0c0");
+  const [inView, setInView] = useState(true);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "150px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="viewer" data-lenis-prevent>
-      <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} />
+    <div ref={wrapRef} className="viewer" data-lenis-prevent>
+      <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} active={inView} />
       <span className="viewer-hint" aria-hidden>⟲ Kéo để xoay</span>
       {colors.length > 1 && (
         <div className="viewer-overlay" role="group" aria-label="Chọn màu sơn">

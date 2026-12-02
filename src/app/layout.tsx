@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro, Unbounded } from "next/font/google";
 import Link from "next/link";
 import "lenis/dist/lenis.css";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import ShowroomChat from "@/components/ShowroomChat";
 import "./globals.css";
 
 const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p className="muted">© {new Date().getFullYear()} AutoVerse 3D</p>
           </div>
         </footer>
+        <ShowroomChat />
       </body>
     </html>
   );

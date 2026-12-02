@@ -16,12 +16,15 @@ export type CarSeed = {
   fuel: "GASOLINE" | "DIESEL" | "HYBRID" | "ELECTRIC";
   transmission: "AUTOMATIC" | "MANUAL";
   condition: "NEW" | "USED";
-  colors: string[]; description?: string; imageUrl?: string; imageCredit?: string; source?: string;
+  colors: string[]; description?: string; imageUrl?: string; imageCredit?: string;
+  modelUrl?: string; modelCredit?: string; source?: string;
 };
 
 import { msrpToShowroomPrice } from "../../src/lib/pricing.ts";
 import { CAR_IMAGES } from "./car-images.ts";
 import { CARS_VN } from "./cars-vn.ts";
+import { CARS_3D, MODEL_URL_BY_EXISTING_SLUG } from "./cars-3d.ts";
+import modelCredits from "./model-credits.json" with { type: "json" };
 
 const unsplash = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=75&auto=format&fit=crop`;
 
@@ -55,16 +58,29 @@ const DEMO: CarSeed[] = [
 // listing, the price list wins for model/price/specs; the demo keeps its colors and photo.
 const demoBySlug = new Map(DEMO.map((c) => [c.slug, c]));
 const vnSlugs = new Set(CARS_VN.map((c) => c.slug));
-const merged: CarSeed[] = [
+const baseMerged: CarSeed[] = [
   ...DEMO.filter((c) => !vnSlugs.has(c.slug)),
   ...CARS_VN.map((c) => {
     const d = demoBySlug.get(c.slug);
     return d ? { ...c, colors: d.colors, imageUrl: d.imageUrl, imageCredit: d.imageCredit } : c;
   }),
 ];
+const baseSlugs = new Set(baseMerged.map((c) => c.slug));
+const merged: CarSeed[] = [
+  ...baseMerged.map((c) => {
+    const m = MODEL_URL_BY_EXISTING_SLUG[c.slug];
+    return m ? { ...c, modelUrl: m.modelUrl, modelCredit: m.modelCredit } : c;
+  }),
+  ...CARS_3D.filter((c) => !baseSlugs.has(c.slug)),
+];
 // Photos from car-images.ts win over everything else.
 // Prices are converted from base VN MSRP (đã gồm thuế NK, TTĐB, VAT) to showroom rolling price in Vietnam (TP.HCM).
-export const CARS: CarSeed[] = merged.map((c) => {
+export const ALL_CARS: CarSeed[] = merged.map((c) => {
   const withImg = CAR_IMAGES[c.slug] ? { ...c, ...CAR_IMAGES[c.slug] } : c;
   return { ...withImg, priceVnd: msrpToShowroomPrice(withImg.priceVnd, withImg) };
 });
+
+// Currently only publish cars that already have a 3D model ready; non-3D entries stay in cars-vn.ts
+// and car-images.ts so they can be re-enabled automatically once their .glb model is added.
+const AUTO_MODEL_SLUGS = new Set(Object.keys(modelCredits));
+export const CARS: CarSeed[] = ALL_CARS.filter((c) => Boolean(c.modelUrl) || AUTO_MODEL_SLUGS.has(c.slug));
