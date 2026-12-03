@@ -262,8 +262,9 @@ export default function ShowroomChat() {
           image: imgToSend ? { mimeType: imgToSend.mimeType, data: imgToSend.data } : undefined,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Không thể kết nối tư vấn viên AI.");
+      // A proxy/platform error page is HTML, not JSON; never show the parse error to the customer.
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || typeof data.reply !== "string") throw new Error(data.error || "Không thể kết nối tư vấn viên AI.");
       if (data.chatId) setChatId(data.chatId);
       if (data.provider) setProvider(data.provider);
       setTalking(true);
