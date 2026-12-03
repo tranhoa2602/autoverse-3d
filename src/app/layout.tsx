@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const province = await currentProvince();
   return (
     <html lang="vi" className={`dark ${sans.variable} ${display.variable}`}>
-      <body>
+      <body suppressHydrationWarning>
         <SmoothScroll />
         <header className="header">
           <div className="container header-inner">
