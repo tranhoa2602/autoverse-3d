@@ -3,6 +3,8 @@
 // Showroom rolling price (giá lăn bánh) adds Vietnam registration tax (lệ phí trước bạ),
 // license plate fee, vehicle inspection, road maintenance fee, and mandatory civil liability insurance.
 
+import { DEFAULT_PROVINCE_ID, type Province } from "./provinces.ts";
+
 export type PricingInput = {
   make: string;
   bodyType: string;
@@ -54,6 +56,23 @@ export function msrpToShowroomPrice(msrpVnd: number, car: PricingInput): number 
   const { hcm, fixedFee } = registrationRates(car);
   const total = msrpVnd + Math.round(msrpVnd * hcm) + fixedFee;
   return Math.round(total / 1_000_000) * 1_000_000;
+}
+
+/**
+ * Rolling price (giá lăn bánh) in a given province, re-derived from the stored TP.HCM price.
+ * Used cars and EVs pay the same registration rate everywhere; only the plate fee differs.
+ */
+export function rollingPriceIn(showroomHcmVnd: bigint | number, car: PricingInput, province: Province): number {
+  const hcmPrice = Number(showroomHcmVnd);
+  if (province.id === DEFAULT_PROVINCE_ID) return hcmPrice;
+  const hcm = registrationRates(car);
+  const msrp = Math.max(0, (hcmPrice - hcm.fixedFee) / (1 + hcm.hcm));
+  let rate: number;
+  let fixed: number;
+  if (car.condition === "USED") [rate, fixed] = [hcm.hcm, hcm.fixedFee];
+  else if (car.bodyType === "PICKUP") [rate, fixed] = [province.regRate * 0.6, hcm.fixedFee];
+  else [rate, fixed] = [car.fuel === "ELECTRIC" ? 0 : province.regRate, province.plateFee + 2_500_000];
+  return Math.round((msrp * (1 + rate) + fixed) / 1_000_000) * 1_000_000;
 }
 
 /** Derives full Vietnam tax & showroom rolling-price breakdown from the stored showroom price (`priceVnd`). */

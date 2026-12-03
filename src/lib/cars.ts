@@ -86,7 +86,7 @@ export function listModelCars(take = 12) {
     where: { status: "PUBLISHED", modelUrl: { not: null } },
     orderBy: [{ priceVnd: "desc" }, { id: "asc" }],
     take,
-    select: { slug: true, make: true, model: true, priceVnd: true, colors: true, modelUrl: true },
+    select: { slug: true, make: true, model: true, priceVnd: true, colors: true, modelUrl: true, bodyType: true, fuel: true, condition: true },
   });
 }
 

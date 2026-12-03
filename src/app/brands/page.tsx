@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BrandTile } from "@/components/BrandGrid";
-import Reveal from "@/components/motion/Reveal";
 import { getCatalog } from "@/lib/cars";
 
 export const metadata: Metadata = { title: "Hãng xe", description: "Tất cả hãng xe trên AutoVerse 3D, nhóm theo quốc gia." };
@@ -18,16 +17,15 @@ export default async function BrandsPage() {
   return (
     <div className="container">
       <header className="page-head">
-        <span className="eyebrow">Hãng xe</span>
-        <h1>{brands.length} thương hiệu <span className="gradient-text">từ {countries.length} quốc gia</span></h1>
-        <p className="muted">{live} hãng đang có xe bán; các hãng còn lại sẽ lên sàn sớm.</p>
+        <h1>{brands.length} hãng xe từ {countries.length} quốc gia</h1>
+        <p className="muted">{live} hãng đang có xe bán. Các hãng còn lại sẽ có xe khi đại lý đăng bán.</p>
       </header>
       {countries.map((c) => (
         <section key={c} className="country">
           <h2>{c}</h2>
-          <Reveal as="ul" className="brand-grid" y={16}>
+          <ul className="brand-grid">
             {groups.get(c)!.map((b) => <li key={b.slug}><BrandTile brand={b} /></li>)}
-          </Reveal>
+          </ul>
         </section>
       ))}
     </div>

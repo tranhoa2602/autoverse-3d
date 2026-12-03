@@ -27,7 +27,7 @@ export default function ModelCarousel({ cars }: { cars: CarouselCar[] }) {
           <h3>{car.title}</h3>
           <span className="price">{car.price}</span>
         </div>
-        <Link href={`/cars/${car.slug}`} className="btn btn-primary">Xem chi tiết <span className="arrow">→</span></Link>
+        <Link href={`/cars/${car.slug}`} className="btn btn-primary">Xem chi tiết xe</Link>
       </div>
       {/* Native horizontal scroll = swipe on phones, no gesture code needed. */}
       <ul className="carousel-strip">
