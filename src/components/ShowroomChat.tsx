@@ -22,9 +22,55 @@ type Msg = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  imageUrl?: string;
   cars?: SuggestedCar[];
   provider?: "gemini" | "openrag" | "showroom-db";
 };
+
+type PendingImage = {
+  mimeType: "image/jpeg" | "image/png" | "image/webp";
+  data: string;
+  previewUrl: string;
+};
+
+const STORAGE_KEY = "autoverse_chat_v1";
+
+const WELCOME_MSG: Msg = {
+  id: "welcome",
+  role: "assistant",
+  text: "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse Sài Gòn**.\n\nAnh/chị có thể hỏi tìm xe theo nhu cầu, hoặc **gửi / dán ảnh chiếc xe bất kỳ** (nếu không nhớ tên) để em nhận diện và mở mô hình 3D cho mình ngắm trực tiếp ạ!",
+};
+
+async function compressCarImage(file: File): Promise<PendingImage> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error("File không phải hình ảnh hợp lệ."));
+    el.src = dataUrl;
+  });
+
+  const maxSide = 1024;
+  const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Trình duyệt không hỗ trợ xử lý ảnh.");
+  ctx.drawImage(img, 0, 0, w, h);
+
+  const outUrl = canvas.toDataURL("image/jpeg", 0.82);
+  const base64 = outUrl.split(",")[1] || "";
+  return { mimeType: "image/jpeg", data: base64, previewUrl: outUrl };
+}
 
 export default function ShowroomChat() {
   const pathname = usePathname();
@@ -39,16 +85,77 @@ export default function ShowroomChat() {
   const [provider, setProvider] = useState<"gemini" | "openrag" | "showroom-db" | null>(null);
   const [previewCars, setPreviewCars] = useState<SuggestedCar[]>([]);
   const [previewIdx, setPreviewIdx] = useState(0);
+  const [pendingImg, setPendingImg] = useState<PendingImage | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const mood: ChibiMood = loading ? "thinking" : talking ? "talking" : "idle";
 
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse Sài Gòn**.\n\nAnh/chị đang tìm xe tầm ngân sách bao nhiêu, đi gia đình hay đi làm/công việc để em tư vấn từ từ rồi mở mô hình 3D cho mình ngắm trực tiếp ạ?",
-    },
-  ]);
+  const [messages, setMessages] = useState<Msg[]>([WELCOME_MSG]);
   const listRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as { messages?: Msg[]; chatId?: string };
+        if (Array.isArray(saved.messages) && saved.messages.length > 0) {
+          setMessages(saved.messages.slice(-30));
+        }
+        if (typeof saved.chatId === "string" && saved.chatId) {
+          setChatId(saved.chatId);
+        }
+      }
+    } catch {
+      // Ignore corrupt storage
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const trimmed = messages.slice(-30);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: trimmed, chatId }));
+    } catch {
+      // If images exceed localStorage quota, persist text + car cards without base64 thumbnails
+      try {
+        const light = trimmed.map(({ imageUrl: _img, ...rest }) => rest);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: light, chatId }));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+  }, [messages, chatId, hydrated]);
+
+  function clearHistory() {
+    setMessages([WELCOME_MSG]);
+    setChatId(undefined);
+    setPendingImg(null);
+    setPreviewCars([]);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+
+  async function handleImageFile(file: File | null | undefined) {
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      const compressed = await compressCarImage(file);
+      setPendingImg(compressed);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `e-${Date.now()}`,
+          role: "assistant",
+          text: err instanceof Error ? err.message : "Dạ em không đọc được ảnh này, anh/chị chọn ảnh JPG/PNG khác giúp em nhé!",
+        },
+      ]);
+    }
+  }
 
   const activePreview = previewCars[previewIdx] ?? null;
 
@@ -103,12 +210,23 @@ export default function ShowroomChat() {
     });
   }
 
-  async function send(text: string) {
+  async function send(text: string, imageOverride?: PendingImage | null) {
     const trimmed = text.trim();
-    if (!trimmed || loading) return;
+    const imgToSend = imageOverride !== undefined ? imageOverride : pendingImg;
+    if ((!trimmed && !imgToSend) || loading) return;
     setInput("");
+    setPendingImg(null);
+    const displayText = trimmed || "📷 Nhờ em nhận diện giúp chiếc xe trong ảnh này ạ";
     const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 500) }));
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: trimmed }]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `u-${Date.now()}`,
+        role: "user",
+        text: displayText,
+        imageUrl: imgToSend?.previewUrl,
+      },
+    ]);
     setLoading(true);
     try {
       const res = await fetch("/api/chat", {
@@ -119,6 +237,7 @@ export default function ShowroomChat() {
           chatId,
           currentSlug: activePreview?.slug ?? currentSlug,
           history,
+          image: imgToSend ? { mimeType: imgToSend.mimeType, data: imgToSend.data } : undefined,
         }),
       });
       const data = await res.json();
@@ -290,13 +409,29 @@ export default function ShowroomChat() {
                   </span>
                 </div>
               </div>
-              <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Đóng chat">✕</button>
+              <div className="chat-head-actions">
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    className="chat-reset"
+                    onClick={clearHistory}
+                    title="Xóa lịch sử & bắt đầu cuộc trò chuyện mới"
+                    aria-label="Xóa lịch sử trò chuyện"
+                  >
+                    ↺
+                  </button>
+                )}
+                <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Đóng chat">✕</button>
+              </div>
             </header>
 
             <div ref={listRef} className="chat-messages">
               {messages.map((m) => (
                 <div key={m.id} className={`chat-row ${m.role}`}>
                   <div className={`chat-bubble ${m.role}`}>
+                    {m.imageUrl && (
+                      <img src={m.imageUrl} alt="Ảnh xe khách gửi" className="chat-user-img" />
+                    )}
                     <p>{renderText(m.text)}</p>
                     {m.cars && m.cars.length > 0 && (
                       <div className="chat-preview-chips">
@@ -328,6 +463,20 @@ export default function ShowroomChat() {
               ))}
             </div>
 
+            {pendingImg && (
+              <div className="chat-pending-img">
+                <img src={pendingImg.previewUrl} alt="Ảnh xe chuẩn bị gửi" />
+                <span>Ảnh xe sẵn sàng nhận diện</span>
+                <button
+                  type="button"
+                  onClick={() => setPendingImg(null)}
+                  aria-label="Gỡ ảnh đã chọn"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
             <form
               className="chat-form"
               onSubmit={(e) => {
@@ -336,14 +485,42 @@ export default function ShowroomChat() {
               }}
             >
               <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="chat-file-input"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  handleImageFile(file);
+                }}
+              />
+              <button
+                type="button"
+                className="chat-img-btn"
+                onClick={() => fileRef.current?.click()}
+                disabled={loading}
+                title="Gửi ảnh xe để AI nhận diện (hoặc Ctrl+V dán ảnh)"
+                aria-label="Gửi ảnh xe"
+              >
+                📷
+              </button>
+              <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Nhắn nhu cầu, tên xe muốn tư vấn, hoặc SĐT..."
+                onPaste={(e) => {
+                  const item = Array.from(e.clipboardData?.items ?? []).find((i) => i.type.startsWith("image/"));
+                  if (item) {
+                    e.preventDefault();
+                    handleImageFile(item.getAsFile());
+                  }
+                }}
+                placeholder={pendingImg ? "Hỏi thêm về ảnh xe này (hoặc bấm Gửi ngay)..." : "Nhắn nhu cầu, tên xe, hoặc dán ảnh xe (Ctrl+V)..."}
                 maxLength={1000}
                 disabled={loading}
               />
-              <button type="submit" className="btn btn-primary btn-sm" disabled={loading || !input.trim()}>Gửi</button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={loading || (!input.trim() && !pendingImg)}>Gửi</button>
             </form>
           </section>
         )}

@@ -7,15 +7,25 @@ import { clientIp, rateLimit } from "@/lib/http";
 import { getVietnamTaxBreakdown } from "@/lib/pricing";
 import { matchExtendedSalesTopic } from "@/lib/sales-knowledge";
 
-const chatBody = z.object({
-  message: z.string().trim().min(1, "Vui lòng nhập câu hỏi").max(1000),
-  chatId: z.string().max(120).optional(),
-  currentSlug: z.string().max(100).optional(),
-  history: z
-    .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(600) }))
-    .max(8)
-    .optional(),
-});
+const chatBody = z
+  .object({
+    message: z.string().trim().max(1000).default(""),
+    chatId: z.string().max(120).optional(),
+    currentSlug: z.string().max(100).optional(),
+    history: z
+      .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(600) }))
+      .max(8)
+      .optional(),
+    image: z
+      .object({
+        mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+        data: z.string().min(16).max(2_500_000),
+      })
+      .optional(),
+  })
+  .refine((d) => d.message.length > 0 || Boolean(d.image), {
+    message: "Vui lòng nhập câu hỏi hoặc gửi ảnh xe",
+  });
 
 type SuggestedCar = {
   slug: string;
@@ -1052,6 +1062,14 @@ async function salesConsultantReply(
     .split(/\s+/)
     .filter((t) => (t.length >= 3 || SHORT_MODEL_CODES.has(t)) && !STOP_WORDS.test(t));
 
+  const GENERIC_TRIM_WORDS = new Set([
+    "hev", "phev", "hybrid", "ev", "luxury", "sport", "sportline", "line", "plus", "limited", "edition",
+    "awd", "rwd", "fwd", "4wd", "4x4", "4matic", "quattro", "xdrive", "sdrive", "turbo", "pro", "top",
+    "premium", "ultimate", "executive", "vip", "ultra", "base", "standard", "special", "first", "black",
+    "series", "performance", "competition", "touring", "sedan", "coupe", "spyder", "cabriolet", "roadster",
+    "suv", "mpv", "tsi", "tfsi", "tdi", "amg", "gt", "rs",
+  ]);
+
   let directModelRows: CarRow[] = [];
   if (tokens.length) {
     const candidates = await db.car.findMany({
@@ -1061,16 +1079,44 @@ async function salesConsultantReply(
         OR: tokens.map((t) => ({ model: { contains: t, mode: "insensitive" } })),
       },
       orderBy: [{ year: "desc" }],
-      take: 12,
+      take: 40,
       select: CAR_SELECT,
     });
-    // Enforce word-boundary matching against car.model (e.g. "camry", "tucson", "330i", "x5")
-    directModelRows = candidates
-      .filter((c) => {
-        const words = c.model.toLowerCase().split(/[^a-z0-9]+/);
-        return tokens.some((t) => words.includes(t) || (t.length >= 4 && c.model.toLowerCase().includes(t)));
+    const qNorm = q.replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+    const scored = candidates
+      .map((c) => {
+        const makeLower = c.make.toLowerCase();
+        const modelLower = c.model.toLowerCase();
+        const fullTitle = `${makeLower} ${modelLower}`.replace(/\s+/g, " ");
+        const words = modelLower.split(/[^a-z0-9]+/).filter(Boolean);
+        let score = 0;
+        let specificMatches = 0;
+
+        if (qNorm.includes(fullTitle)) {
+          score += 100;
+          specificMatches += 3;
+        }
+        if (qNorm.includes(makeLower)) score += 6;
+        if (qNorm.includes(String(c.year))) score += 8;
+
+        for (const t of tokens) {
+          if (t === makeLower || t === String(c.year)) continue;
+          const exactWord = words.includes(t);
+          const partialWord = !exactWord && t.length >= 4 && modelLower.includes(t);
+          if (!exactWord && !partialWord) continue;
+          if (GENERIC_TRIM_WORDS.has(t)) {
+            score += exactWord ? 2 : 1;
+          } else {
+            score += exactWord ? 18 : 10;
+            specificMatches++;
+          }
+        }
+        return { car: c, score, specificMatches };
       })
-      .slice(0, 3);
+      .filter((x) => x.specificMatches > 0)
+      .sort((a, b) => b.score - a.score || b.car.year - a.car.year);
+
+    directModelRows = scored.slice(0, 3).map((x) => x.car);
   }
 
   // KEY HUMAN-SALES RULE:
@@ -1224,8 +1270,9 @@ async function askGeminiSales(params: {
   history: { role: "user" | "assistant"; text: string }[];
   pronoun: "anh" | "chị" | "anh/chị";
   currentCar: CarRow | null;
+  image?: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string };
 }): Promise<{ reply: string; cars: SuggestedCar[] } | null> {
-  const { apiKey, message, history, pronoun, currentCar } = params;
+  const { apiKey, message, history, pronoun, currentCar, image } = params;
   const catalogText = await getCompactCatalogText();
   const b = extractBirthDate(message);
   const fsHint = b
@@ -1241,46 +1288,79 @@ async function askGeminiSales(params: {
   const carHint = currentCar
     ? `\n[Xe khách đang xem trên màn hình: ${currentCar.slug} — ${currentCar.make} ${currentCar.model} (${currentCar.year}), lăn bánh TP.HCM ${formatVnd(currentCar.priceVnd)}, ${currentCar.condition === "NEW" ? "Mới cứng" : `Qua sử dụng ${formatKm(currentCar.mileageKm)}`}]`
     : "";
+  const visionHint = image
+    ? `\n[NHẬN DIỆN ẢNH XE: Khách vừa gửi kèm hình ảnh một chiếc xe. Hãy quan sát kỹ logo, đèn, lưới tản nhiệt, kiểu dáng và màu sơn trong ảnh để nhận diện chính xác Hãng + Dòng xe + Đời xe ước tính. Sau đó đối chiếu ngay với DANH SÁCH 206 XE 3D bên dưới:\n` +
+      `- Nếu showroom CÓ đúng mẫu xe đó (hoặc khác đời 1–3 năm): nói rõ tên xe nhận diện được, báo giá lăn bánh TP.HCM và BẮT BUỘC đưa slug chính xác vào "showSlugs" để mở mô hình 3D giữa màn hình cho khách xoay ngắm.\n` +
+      `- Nếu showroom CHƯA có đúng mẫu đó: vẫn nói chính xác tên xe trong ảnh, rồi gợi ý 2–3 mẫu tương tự nhất (cùng hãng hoặc cùng phân khúc/kiểu dáng) hiện có trong danh sách vào "showSlugs".\n` +
+      `- Nếu ảnh không phải ô tô hoặc quá mờ không nhìn rõ xe: trả lời nhẹ nhàng, lịch sự mời khách gửi ảnh rõ hơn.]`
+    : "";
 
   const systemInstruction =
-    `${SALES_SYSTEM_PROMPT}${pronounHint}${carHint}${fsHint}\n\n` +
+    `${SALES_SYSTEM_PROMPT}${pronounHint}${carHint}${fsHint}${visionHint}\n\n` +
     `Định dạng trả về BẮT BUỘC là JSON thuần với đúng 2 trường:\n` +
     `{"reply": "câu trả lời tiếng Việt tự nhiên (hỗ trợ **in đậm**)", "showSlugs": []}\n` +
-    `- "showSlugs": CHỈ điền tối đa 3 slug chính xác từ danh sách xe bên dưới KHI khách đã chốt rõ nhu cầu, hỏi xem mẫu xe, hoặc hỏi tư vấn chi tiết 1 mẫu xe cụ thể. Khi chỉ đang trò chuyện, hỏi đáp đời thường, hoặc hỏi "có được không?" thì ĐỂ MẢNG RỖNG [].\n` +
-    `- Khi trả về 2–3 xe trong "showSlugs" để khách xem 3D trước, hãy nhắc ngắn gọn rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
+    `- "showSlugs": CHỈ điền tối đa 3 slug chính xác từ danh sách xe bên dưới KHI khách gửi ảnh xe, đã chốt rõ nhu cầu, hỏi xem mẫu xe, hoặc hỏi tư vấn chi tiết 1 mẫu xe cụ thể. Khi chỉ đang trò chuyện, hỏi đáp đời thường, hoặc hỏi "có được không?" thì ĐỂ MẢNG RỖNG [].\n` +
+    `- Khi trả về 1–3 xe trong "showSlugs" để khách xem 3D trước, hãy nhắc ngắn gọn rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
     `- Khi trả góp: ước tính vay 80%, trả trước 20%, lãi ~8,5%/năm trong 7 năm.\n\n` +
     `DANH SÁCH 206 XE 3D HIỆN CÓ TẠI AUTOVERSE SÀI GÒN (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM):\n${catalogText}`;
+
+  const userParts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }> = [];
+  if (image) {
+    userParts.push({ inline_data: { mime_type: image.mimeType, data: image.data } });
+  }
+  userParts.push({
+    text: message || "Nhờ em xem giúp ảnh này là xe gì và showroom bên mình có mẫu này hoặc mẫu tương tự không ạ?",
+  });
 
   const contents = [
     ...history.slice(-6).map((h) => ({
       role: h.role === "user" ? "user" : "model",
       parts: [{ text: h.text }],
     })),
-    { role: "user", parts: [{ text: message }] },
+    { role: "user", parts: userParts },
   ];
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemInstruction }] },
-        contents,
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 700,
-          responseMimeType: "application/json",
+  const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+  const modelChain = Array.from(new Set([primaryModel, "gemini-3.1-flash-lite", "gemini-3.5-flash"]));
+  const payload = JSON.stringify({
+    system_instruction: { parts: [{ text: systemInstruction }] },
+    contents,
+    generationConfig: {
+      temperature: 0.7,
+      maxOutputTokens: 700,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          reply: { type: "STRING" },
+          showSlugs: { type: "ARRAY", items: { type: "STRING" } },
         },
-      }),
+        required: ["reply", "showSlugs"],
+      },
+    },
+  });
+
+  let data: { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null = null;
+  for (const model of modelChain) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }
+    );
+    if (res.ok) {
+      data = await res.json();
+      break;
     }
-  );
-  if (!res.ok) {
-    console.warn("[chat] Gemini API error:", res.status, (await res.text()).slice(0, 200));
-    return null;
+    const errText = (await res.text()).slice(0, 200);
+    console.warn(`[chat] Gemini (${model}) error:`, res.status, errText);
+    if (res.status !== 503 && res.status !== 429 && res.status !== 404) {
+      break;
+    }
   }
-  const data = await res.json();
+  if (!data) return null;
   const rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
   if (!rawText) return null;
 
@@ -1293,7 +1373,15 @@ async function askGeminiSales(params: {
       slugs = parsed.showSlugs.filter((s: unknown): s is string => typeof s === "string").slice(0, 3);
     }
   } catch {
-    // Plain text fallback if JSON wasn't returned cleanly
+    // Resilient fallback if an unescaped quote broke JSON.parse
+    const replyMatch = rawText.match(/"reply"\s*:\s*"([\s\S]*?)"\s*,\s*"showSlugs"/);
+    if (replyMatch?.[1]) {
+      reply = replyMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"');
+    }
+    const slugsBlock = rawText.match(/"showSlugs"\s*:\s*\[([\s\S]*?)\]/);
+    if (slugsBlock?.[1]) {
+      slugs = Array.from(slugsBlock[1].matchAll(/"([a-z0-9-]+)"/g), (m) => m[1]).slice(0, 3);
+    }
   }
 
   let cars: SuggestedCar[] = [];
@@ -1329,7 +1417,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." }, { status: 400 });
   }
 
-  const { message, chatId, currentSlug, history } = parsed.data;
+  const { message, chatId, currentSlug, history, image } = parsed.data;
+  const effectiveMessage =
+    message || (image ? "Nhờ em nhận diện giúp chiếc xe trong ảnh này ạ" : "");
   const currentCar = currentSlug
     ? await db.car.findFirst({ where: { slug: currentSlug, status: "PUBLISHED" }, select: CAR_SELECT })
     : null;
@@ -1337,22 +1427,23 @@ export async function POST(req: Request) {
   const openragUrl = (process.env.OPENRAG_URL || "http://localhost:3001").replace(/\/$/, "");
   const openragKey = process.env.OPENRAG_API_KEY?.trim();
 
-  const userTexts = [...(history ?? []).filter((h) => h.role === "user").map((h) => h.text), message];
+  const userTexts = [...(history ?? []).filter((h) => h.role === "user").map((h) => h.text), effectiveMessage];
   const pronoun = detectCustomerPronoun(userTexts);
 
   // 1. Always capture phone-number test-drive bookings into PostgreSQL Lead table first
-  const hasVnPhone = /(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/.test(message);
+  const hasVnPhone = /(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/.test(effectiveMessage);
 
-  // 2. Primary real LLM: Google Gemini API (free tier via GEMINI_API_KEY in .env)
+  // 2. Primary real LLM: Google Gemini API (supports text + Vision car image recognition)
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey && !hasVnPhone) {
     try {
       const gem = await askGeminiSales({
         apiKey: geminiKey,
-        message,
+        message: effectiveMessage,
         history: history ?? [],
         pronoun,
         currentCar,
+        image,
       });
       if (gem) {
         return NextResponse.json({
@@ -1365,6 +1456,18 @@ export async function POST(req: Request) {
     } catch (err) {
       console.warn("[chat] Gemini request failed, falling back:", err instanceof Error ? err.message : err);
     }
+  }
+
+  if (image) {
+    return NextResponse.json({
+      reply: applyPronoun(
+        "Dạ hiện hệ thống nhận diện hình ảnh AI đang bận nhẹ trong giây lát. Anh/chị thử gửi lại ảnh sau vài giây hoặc mô tả nhanh hãng/kiểu dáng xe giúp em nhé!",
+        pronoun
+      ),
+      chatId,
+      provider: "showroom-db",
+      cars: [],
+    });
   }
 
   // 3. Secondary LLM: OpenRAG (when OPENRAG_API_KEY is configured)
