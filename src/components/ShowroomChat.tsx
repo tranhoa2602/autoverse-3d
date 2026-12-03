@@ -86,12 +86,15 @@ export default function ShowroomChat() {
   const [previewCars, setPreviewCars] = useState<SuggestedCar[]>([]);
   const [previewIdx, setPreviewIdx] = useState(0);
   const [pendingImg, setPendingImg] = useState<PendingImage | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const mood: ChibiMood = loading ? "thinking" : talking ? "talking" : "idle";
 
   const [messages, setMessages] = useState<Msg[]>([WELCOME_MSG]);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
 
   useEffect(() => {
     try {
@@ -145,6 +148,7 @@ export default function ShowroomChat() {
     try {
       const compressed = await compressCarImage(file);
       setPendingImg(compressed);
+      setTimeout(() => inputRef.current?.focus(), 0);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -154,6 +158,24 @@ export default function ShowroomChat() {
           text: err instanceof Error ? err.message : "Dạ em không đọc được ảnh này, anh/chị chọn ảnh JPG/PNG khác giúp em nhé!",
         },
       ]);
+    }
+  }
+
+  function hasImageDrag(dt: DataTransfer | null): boolean {
+    if (!dt) return false;
+    if (Array.from(dt.items ?? []).some((i) => i.kind === "file" && (!i.type || i.type.startsWith("image/")))) return true;
+    return Array.from(dt.types ?? []).includes("Files");
+  }
+
+  function handleDropFiles(e: React.DragEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = 0;
+    setDragging(false);
+    const file = Array.from(e.dataTransfer?.files ?? []).find((f) => f.type.startsWith("image/"));
+    if (file) {
+      setOpen(true);
+      void handleImageFile(file);
     }
   }
 
@@ -384,15 +406,46 @@ export default function ShowroomChat() {
           onClick={() => setOpen((v) => !v)}
           onMouseEnter={() => setFabHover(true)}
           onMouseLeave={() => setFabHover(false)}
+          onDragOver={(e) => { if (hasImageDrag(e.dataTransfer)) { e.preventDefault(); } }}
+          onDrop={handleDropFiles}
           aria-expanded={open}
           aria-label={open ? "Thu gọn chat tư vấn AutoVerse" : "Mở chat tư vấn showroom AutoVerse"}
-          title={open ? "Thu gọn chat" : "Bấm để trò chuyện với Minh Anh"}
+          title={open ? "Thu gọn chat" : "Bấm để trò chuyện với Minh Anh (hoặc kéo thả ảnh xe vào đây)"}
         >
           <ChibiMascot3D mood={open ? mood : "idle"} hovered={fabHover} framing="full" />
         </button>
 
         {open && (
-          <section className="chat-panel" aria-label="Tư vấn viên AutoVerse" data-lenis-prevent>
+          <section
+            className={`chat-panel${dragging ? " is-dragging" : ""}`}
+            aria-label="Tư vấn viên AutoVerse"
+            data-lenis-prevent
+            onDragEnter={(e) => {
+              if (!hasImageDrag(e.dataTransfer)) return;
+              e.preventDefault();
+              dragDepthRef.current += 1;
+              setDragging(true);
+            }}
+            onDragOver={(e) => {
+              if (!hasImageDrag(e.dataTransfer)) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "copy";
+            }}
+            onDragLeave={(e) => {
+              if (!hasImageDrag(e.dataTransfer)) return;
+              e.preventDefault();
+              dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+              if (dragDepthRef.current === 0) setDragging(false);
+            }}
+            onDrop={handleDropFiles}
+          >
+            {dragging && (
+              <div className="chat-drop-overlay" aria-hidden>
+                <span>📷</span>
+                <strong>Thả ảnh xe vào đây</strong>
+                <small>Minh Anh sẽ nhận diện & mở mô hình 3D ngay</small>
+              </div>
+            )}
             <header className="chat-head">
               <div className="chat-agent">
                 <div>
@@ -506,6 +559,7 @@ export default function ShowroomChat() {
                 📷
               </button>
               <input
+                ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -516,7 +570,7 @@ export default function ShowroomChat() {
                     handleImageFile(item.getAsFile());
                   }
                 }}
-                placeholder={pendingImg ? "Hỏi thêm về ảnh xe này (hoặc bấm Gửi ngay)..." : "Nhắn nhu cầu, tên xe, hoặc dán ảnh xe (Ctrl+V)..."}
+                placeholder={pendingImg ? "Hỏi thêm về ảnh xe này (hoặc bấm Gửi ngay)..." : "Nhắn nhu cầu, dán (Ctrl+V) hoặc kéo thả ảnh xe..."}
                 maxLength={1000}
                 disabled={loading}
               />
