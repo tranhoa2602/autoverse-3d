@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 // three.js stays out of the server bundle and out of pages without a viewer.
 const CarScene = dynamic(() => import("./CarScene"), {
@@ -9,8 +9,8 @@ const CarScene = dynamic(() => import("./CarScene"), {
   loading: () => <div className="viewer-loading">Đang tải mô hình 3D…</div>,
 });
 
-export default function CarViewer({ colors, modelUrl, autoRotate }: {
-  colors: string[]; modelUrl?: string | null; autoRotate?: boolean;
+export default function CarViewer({ colors, modelUrl, autoRotate, spin }: {
+  colors: string[]; modelUrl?: string | null; autoRotate?: boolean; spin?: RefObject<number>;
 }) {
   const [color, setColor] = useState(colors[0] ?? "#c0c0c0");
   const [inView, setInView] = useState(true);
@@ -29,7 +29,7 @@ export default function CarViewer({ colors, modelUrl, autoRotate }: {
 
   return (
     <div ref={wrapRef} className="viewer" data-lenis-prevent>
-      <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} active={inView} zoomAction={zoomAction} />
+      <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} active={inView} zoomAction={zoomAction} spin={spin} />
       <span className="viewer-hint" aria-hidden>⟲ Kéo xoay · Cuộn để zoom</span>
       <div className="viewer-zoom" role="group" aria-label="Thu phóng mô hình 3D">
         <button type="button" onClick={() => triggerZoom(-1)} aria-label="Phóng to" title="Phóng to">+</button>

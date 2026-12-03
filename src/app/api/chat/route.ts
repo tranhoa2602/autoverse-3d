@@ -70,7 +70,8 @@ const CAR_SELECT = {
   colors: true,
 } as const;
 
-const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — chuyên viên tư vấn bán hàng (Sale Car) thực thụ tại showroom AutoVerse Sài Gòn (TP.HCM, Hotline: 0901 234 567).
+const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — chuyên viên tư vấn bán hàng (Sale Car) thực thụ tại AutoVerse — showroom xe trực tuyến phục vụ khách trên cả 34 tỉnh, thành (Hotline: 0901 234 567).
+- Giá trong danh sách là giá lăn bánh tại TP.HCM. Khách ở tỉnh khác thì nói rõ giá lăn bánh sẽ khác do lệ phí trước bạ và phí biển số theo tỉnh, và mời khách bấm vào biển số trên đầu trang để xem giá tại tỉnh của mình.
 Quy tắc vàng khi trò chuyện với khách:
 - Xưng "em", gọi khách "anh/chị", nói chuyện tự nhiên, gần gũi, chân thành như 2 người đang ngồi uống trà trao đổi tại showroom — KHÔNG nói kiểu robot hay trả lời khuôn mẫu.
 - TUYỆT ĐỐI KHÔNG vội vàng liệt kê hay ném danh sách xe ngay khi khách mới chào, đang hỏi chuyện ngoài lề (đường sá, kẹt xe, phong thủy, chi phí nuôi xe...) hoặc mới nêu nhu cầu chung chung.
@@ -258,7 +259,7 @@ async function salesConsultantReply(
     return {
       reply:
         `Dạ em đã ghi nhận số **${phone}** của anh/chị và tạo lịch hỗ trợ cho mẫu **${targetCar.make} ${targetCar.model} (${targetCar.year})** rồi ạ!\n\n` +
-        `Trong vòng 15 phút tới, chuyên viên **AutoVerse Sài Gòn** sẽ gọi lại xác nhận khung giờ lái thử và gửi báo giá ưu đãi tốt nhất cho anh/chị. Trong lúc chờ, anh/chị cần em tư vấn thêm mẫu nào nữa không ạ?`,
+        `Trong vòng 15 phút tới, chuyên viên **AutoVerse** sẽ gọi lại xác nhận khung giờ lái thử và gửi báo giá ưu đãi tốt nhất cho anh/chị. Trong lúc chờ, anh/chị cần em tư vấn thêm mẫu nào nữa không ạ?`,
       cars: [toSuggested(targetCar)],
       bookedLead: true,
     };
@@ -269,14 +270,14 @@ async function salesConsultantReply(
     if (currentCar) {
       return {
         reply:
-          `Dạ em chào anh/chị! Em là **Minh Anh** — tư vấn viên tại **AutoVerse Sài Gòn**. Em thấy anh/chị đang xem chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** (lăn bánh TP.HCM **${formatVnd(currentCar.priceVnd)}**).\n\n` +
+          `Dạ em chào anh/chị! Em là **Minh Anh** — tư vấn viên tại **AutoVerse**. Em thấy anh/chị đang xem chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** (lăn bánh TP.HCM **${formatVnd(currentCar.priceVnd)}**).\n\n` +
           `Anh/chị muốn em tư vấn thêm về **phương án trả góp**, **so sánh với mẫu cùng tầm giá**, hay **đặt lịch lái thử** chiếc này luôn ạ?`,
         cars: [],
       };
     }
     return {
       reply:
-        "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse Sài Gòn** (hiện có **206 mẫu xe 3D** đủ cả Mới cứng & Qua sử dụng).\n\n" +
+        "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse** (hiện có **206 mẫu xe 3D** đủ cả Mới cứng & Qua sử dụng).\n\n" +
         "Anh/chị cứ thoải mái hỏi em từ chuyện chọn xe, giá lăn bánh, trả góp đến kinh nghiệm đi xe ở Việt Nam nhé! Mình đang nhắm tầm ngân sách hay dòng xe nào rồi ạ?",
       cars: [],
     };
@@ -305,7 +306,7 @@ async function salesConsultantReply(
       if (wantBoth) {
         return {
           reply:
-            `Dạ hiện tại trong **206 mẫu xe 3D** tại **AutoVerse Sài Gòn**:\n` +
+            `Dạ hiện tại trong **206 mẫu xe 3D** tại **AutoVerse**:\n` +
             `• **Giá mềm nhất:** **${cheapest.make} ${cheapest.model} (${cheapest.year})** — chỉ **${formatVnd(cheapest.priceVnd)}** (${cheapest.condition === "NEW" ? "Mới cứng" : "Qua sử dụng"}).\n` +
             `• **Đắt giá nhất (Siêu phẩm):** **${priciest.make} ${priciest.model} (${priciest.year})** — **${formatVnd(priciest.priceVnd)}**.\n\n` +
             `Anh/chị đang nhắm tầm giá nào giữa khoảng này để em tư vấn sát nhất ạ?`,
@@ -315,7 +316,7 @@ async function salesConsultantReply(
       const pick = /rẻ nhất|thấp nhất/.test(q) ? cheapest : priciest;
       return {
         reply:
-          `Dạ mẫu xe ${/rẻ nhất|thấp nhất/.test(q) ? "giá mềm nhất" : "đắt giá nhất"} hiện có tại **AutoVerse Sài Gòn** là **${pick.make} ${pick.model} (${pick.year})** với giá lăn bánh TP.HCM **${formatVnd(pick.priceVnd)}** ạ!\n\n` +
+          `Dạ mẫu xe ${/rẻ nhất|thấp nhất/.test(q) ? "giá mềm nhất" : "đắt giá nhất"} hiện có tại **AutoVerse** là **${pick.make} ${pick.model} (${pick.year})** với giá lăn bánh TP.HCM **${formatVnd(pick.priceVnd)}** ạ!\n\n` +
           `Anh/chị có muốn em mở mô hình 3D chiếc này cho mình xem thử không ạ?`,
         cars: [],
       };
@@ -326,7 +327,7 @@ async function salesConsultantReply(
   if (/thu cũ|đổi xe cũ|bán lại xe cũ|trade.?in|lên đời xe/.test(q)) {
     return {
       reply:
-        "Dạ **AutoVerse Sài Gòn** có hỗ trợ **thu cũ đổi mới (lên đời xe)** luôn ạ!\n" +
+        "Dạ **AutoVerse** có hỗ trợ **thu cũ đổi mới (lên đời xe)** luôn ạ!\n" +
         "• Bên em định giá xe cũ của anh/chị **miễn phí trong 30 phút** (hỗ trợ xem xe tận nhà nếu ở TP.HCM), thu giá sát thị trường cao nhất có thể.\n" +
         "• Anh/chị chỉ cần **bù phần chênh lệch** (hoặc kết hợp vay trả góp phần chênh lệch đó) và bên em lo trọn gói thủ tục sang tên hai chiều.\n\n" +
         "Anh/chị đang đi dòng xe nào, đời mấy và dự định lên đời mẫu nào để em ước tính giúp mình ạ?",
@@ -338,7 +339,7 @@ async function salesConsultantReply(
   if (!/giao xe|vận chuyển/.test(q) && (/hộ khẩu|biển tỉnh|biển số.*(tỉnh|bao nhiêu)|ra biển/.test(q) || (/ở tỉnh|bình dương|đồng nai|long an|cần thơ|đà nẵng|vũng tàu|hải phòng|nha trang/.test(q) && /biển|đăng ký|thuế|lăn bánh|phí|hộ khẩu/.test(q)))) {
     return {
       reply:
-        "Dạ anh/chị hộ khẩu ở tỉnh mua xe tại **AutoVerse Sài Gòn** lại càng tiết kiệm phí ra biển đấy ạ!\n" +
+        "Dạ anh/chị hộ khẩu ở tỉnh mua xe tại **AutoVerse** lại càng tiết kiệm phí ra biển đấy ạ!\n" +
         "• **Phí cấp biển số ở tỉnh:** chỉ **1.000.000 ₫** (rẻ hơn hẳn mức 20.000.000 ₫ ở TP.HCM và Hà Nội).\n" +
         "• **Lệ phí trước bạ:** xe mới **10%** (xe điện mới miễn 0%), xe qua sử dụng chỉ **2%**.\n" +
         "• Showroom bên em hỗ trợ rút hồ sơ, làm thủ tục đăng ký bấm biển tận tỉnh và **giao xe tận nhà** luôn nên anh/chị không phải đi lại vất vả.\n\n" +
@@ -363,7 +364,7 @@ async function salesConsultantReply(
   if (/bao lâu nhận|giao ngay|đặt cọc|có sẵn xe|chờ bao lâu|khi nào có xe/.test(q) && !/hoàn cọc|mất cọc|không duyệt|rớt hồ sơ/.test(q)) {
     return {
       reply:
-        "Dạ toàn bộ **206 mẫu xe 3D** đang hiển thị trên **AutoVerse Sài Gòn** đều có thông tin sẵn sàng hỗ trợ giao nhanh ạ!\n" +
+        "Dạ toàn bộ **206 mẫu xe 3D** đang hiển thị trên **AutoVerse** đều có thông tin sẵn sàng hỗ trợ giao nhanh ạ!\n" +
         "• **Xe có sẵn tại showroom:** chỉ **1 – 3 ngày làm việc** sau khi thanh toán/giải ngân là xong biển số và bàn giao tận tay.\n" +
         "• **Xe đặt màu đặc biệt / nhập theo yêu cầu:** khoảng **2 – 4 tuần**.\n\n" +
         "Anh/chị cần nhận xe gấp dịp sắp tới cho mẫu nào để em kiểm tra kho màu giao ngay cho mình ạ?",
@@ -502,7 +503,7 @@ async function salesConsultantReply(
   if (/đứng tên công ty|tên công ty|doanh nghiệp|khấu trừ.*vat|hóa đơn vat|hóa đơn đỏ/.test(q)) {
     return {
       reply:
-        "Dạ bên **AutoVerse Sài Gòn** xuất **hóa đơn VAT (hóa đơn đỏ)** đầy đủ cho khách hàng doanh nghiệp ạ!\n" +
+        "Dạ bên **AutoVerse** xuất **hóa đơn VAT (hóa đơn đỏ)** đầy đủ cho khách hàng doanh nghiệp ạ!\n" +
         "• **Xe dưới 1,6 tỷ đồng:** được khấu trừ toàn bộ thuế VAT đầu vào và tính chi phí khấu hao hợp lệ.\n" +
         "• **Xe trên 1,6 tỷ đồng:** theo quy định thuế hiện hành, phần nguyên giá tương ứng từ 1,6 tỷ trở xuống được khấu trừ VAT & khấu hao (trừ doanh nghiệp kinh doanh vận tải/du lịch/khách sạn được khấu trừ toàn bộ).\n" +
         "• Ngoài ra ngân hàng cũng hỗ trợ **vay doanh nghiệp** với hạn mức và thủ tục rất nhanh.\n\n" +
@@ -515,7 +516,7 @@ async function salesConsultantReply(
   if (/lái thử/.test(q) && /mất phí|tốn tiền|miễn phí|giấy tờ|mang.*gì|bằng lái|điều kiện/.test(q)) {
     return {
       reply:
-        "Dạ **lái thử tại AutoVerse Sài Gòn hoàn toàn MIỄN PHÍ 100%** ạ!\n" +
+        "Dạ **lái thử tại AutoVerse hoàn toàn MIỄN PHÍ 100%** ạ!\n" +
         "• Anh/chị chỉ cần mang theo **GPLX ô tô (hạng B1/B2 còn hạn)** và **CCCD** để showroom làm thủ tục bảo hiểm lái thử (chỉ mất 2 phút).\n" +
         "• Có chuyên viên ngồi cùng hướng dẫn tính năng xe và lộ trình trải nghiệm cả đường phố lẫn đường thoáng.\n\n" +
         "Anh/chị muốn đặt lịch lái thử mẫu nào và vào khung giờ nào (nhắn kèm SĐT) để em giữ xe sẵn cho mình nhé?",
@@ -552,7 +553,7 @@ async function salesConsultantReply(
   if (/giao xe|vận chuyển/.test(q) && /hà nội|đà nẵng|toàn quốc|xa|phí.*(nhiêu|bao nhiêu)|tỉnh/.test(q)) {
     return {
       reply:
-        "Dạ **AutoVerse Sài Gòn** có dịch vụ **giao xe chuyên dụng tận nhà trên toàn quốc** (gồm cả Đà Nẵng, Hà Nội và các tỉnh miền Tây/miền Trung) ạ!\n" +
+        "Dạ **AutoVerse** có dịch vụ **giao xe chuyên dụng tận nhà trên toàn quốc** (gồm cả Đà Nẵng, Hà Nội và các tỉnh miền Tây/miền Trung) ạ!\n" +
         "• **Khu vực TP.HCM & lân cận:** miễn phí giao xe tận cửa.\n" +
         "• **Đi Đà Nẵng / Hà Nội / tỉnh xa:** vận chuyển bằng xe lồng chuyên dụng có bảo hiểm 100% (phí tham khảo khoảng **5 – 10 triệu ₫** tùy tuyến, và thường được showroom **hỗ trợ một phần hoặc miễn phí** khi anh/chị chốt xe).\n\n" +
         "Anh/chị đang ở khu vực nào và quan tâm mẫu xe nào để em báo thời gian giao xe chính xác ạ?",
@@ -564,7 +565,7 @@ async function salesConsultantReply(
   if (/cửa sổ trời|camera 360|cam 360|adas|cảnh báo điểm mù|phanh tự động|option|trang bị/.test(q) && !currentCar) {
     return {
       reply:
-        "Dạ phần lớn các mẫu xe đời mới (2022–2026) tại **AutoVerse Sài Gòn** — đặc biệt là các bản cao cấp, xe Hàn (Hyundai/Kia), xe Đức (BMW/Mercedes/Audi/VW/Skoda) và xe Nhật đời mới (Toyota/Lexus/Volvo) — đều có sẵn **Camera 360°, cảm biến quanh xe, gói an toàn chủ động ADAS và nhiều mẫu có cửa sổ trời toàn cảnh** ạ!\n\n" +
+        "Dạ phần lớn các mẫu xe đời mới (2022–2026) tại **AutoVerse** — đặc biệt là các bản cao cấp, xe Hàn (Hyundai/Kia), xe Đức (BMW/Mercedes/Audi/VW/Skoda) và xe Nhật đời mới (Toyota/Lexus/Volvo) — đều có sẵn **Camera 360°, cảm biến quanh xe, gói an toàn chủ động ADAS và nhiều mẫu có cửa sổ trời toàn cảnh** ạ!\n\n" +
         "Anh/chị đang nhắm tầm giá khoảng bao nhiêu để em lọc đúng mấy chiếc **full option** (có đủ camera 360° & cửa sổ trời) cho mình xem nhé?",
       cars: [],
     };
@@ -677,7 +678,7 @@ async function salesConsultantReply(
         .join("\n");
       return {
         reply:
-          `Dạ hiện tại **AutoVerse Sài Gòn** đang có **${grouped.length} hãng xe 3D** (đủ từ phổ thông, xe sang đến siêu xe). Riêng nhóm **xe phổ thông** dễ nuôi, bền bỉ bên em đang có sẵn:\n\n` +
+          `Dạ hiện tại **AutoVerse** đang có **${grouped.length} hãng xe 3D** (đủ từ phổ thông, xe sang đến siêu xe). Riêng nhóm **xe phổ thông** dễ nuôi, bền bỉ bên em đang có sẵn:\n\n` +
           `${detailLines}\n\n` +
           `Anh/chị đang ấn tượng với hãng nào nhất (VD: thích bền bỉ như **Toyota**, nhiều option như **Hyundai**, hay chất lái đầm chắc châu Âu như **Volkswagen / Skoda**) và tầm ngân sách khoảng bao nhiêu để em lọc vài mẫu đẹp cho mình xem ạ?`,
         cars: [],
@@ -696,7 +697,7 @@ async function salesConsultantReply(
 
     return {
       reply:
-        `Dạ hiện tại **AutoVerse Sài Gòn** đang có **206 mẫu xe 3D** thuộc **${grouped.length} hãng xe**, chia thành 3 nhóm chính:\n` +
+        `Dạ hiện tại **AutoVerse** đang có **206 mẫu xe 3D** thuộc **${grouped.length} hãng xe**, chia thành 3 nhóm chính:\n` +
         `• **Phổ thông:** ${fmtList(mainstream)}\n` +
         `• **Xe sang:** ${fmtList(luxury)}\n` +
         `• **Siêu xe & Thể thao:** ${fmtList(supercars)}\n\n` +
@@ -767,7 +768,7 @@ async function salesConsultantReply(
     return {
       reply:
         "Dạ mua xe qua sử dụng ai cũng sợ nhất 3 chuyện đó — em nói thật là anh/chị hỏi kỹ vậy là quá chuẩn ạ!\n" +
-        "Bên **AutoVerse Sài Gòn** tụi em cam kết bằng **văn bản hợp đồng (3 KHÔNG)**: Không đâm đụng khung gầm, Không thủy kích/ngập nước, Không tua odo. Trước khi cọc, anh/chị cứ mang xe ra **hãng chính hãng hoặc dẫn thợ quen tới kiểm tra thoải mái**, sai cam kết bên em hoàn tiền 100%.\n\n" +
+        "Bên **AutoVerse** tụi em cam kết bằng **văn bản hợp đồng (3 KHÔNG)**: Không đâm đụng khung gầm, Không thủy kích/ngập nước, Không tua odo. Trước khi cọc, anh/chị cứ mang xe ra **hãng chính hãng hoặc dẫn thợ quen tới kiểm tra thoải mái**, sai cam kết bên em hoàn tiền 100%.\n\n" +
         "Anh/chị đang cân nhắc mua xe lướt tầm khoảng bao nhiêu tiền và thích dòng nào để lúc nào chốt nhu cầu em lọc mấy chiếc odo thấp đẹp nhất cho mình xem ạ?",
       cars: [],
     };
@@ -833,7 +834,7 @@ async function salesConsultantReply(
   if (/bảo hành|giao xe tận nhà|vận chuyển|sang tên|thủ tục|giấy tờ/.test(q)) {
     return {
       reply:
-        "Dạ về hậu mãi và thủ tục tại **AutoVerse Sài Gòn**, anh/chị hoàn toàn yên tâm ạ:\n" +
+        "Dạ về hậu mãi và thủ tục tại **AutoVerse**, anh/chị hoàn toàn yên tâm ạ:\n" +
         "• **Bảo hành:** Xe mới bảo hành chính hãng 3–5 năm (xe điện pin 8–10 năm); xe qua sử dụng được showroom bảo hành động cơ & hộp số 12 tháng.\n" +
         "• **Thủ tục sang tên / đăng ký:** Bên em lo trọn gói từ A–Z (rút hồ sơ, đóng thuế, bấm biển), anh/chị không cần tốn thời gian chờ đợi.\n" +
         "• **Giao xe tận nhà:** Hỗ trợ giao xe chuyên dụng tận cửa trên toàn quốc (có nhân viên bàn giao hướng dẫn sử dụng chi tiết).\n\n" +
@@ -883,7 +884,7 @@ async function salesConsultantReply(
       : "mẫu xe anh/chị ưng ý";
     return {
       reply:
-        `Dạ showroom **AutoVerse Sài Gòn (TP.HCM)** mở cửa từ 8h00 – 20h00 tất cả các ngày trong tuần và hỗ trợ **lái thử miễn phí** ${carText} ạ!\n\n` +
+        `Dạ showroom **AutoVerse** mở cửa từ 8h00 – 20h00 tất cả các ngày trong tuần và hỗ trợ **lái thử miễn phí** ${carText} ạ!\n\n` +
         `Anh/chị chỉ cần nhắn lại **số điện thoại** ngay tại đây (hoặc gọi hotline **0901 234 567**), em sẽ giữ xe sẵn và sắp xếp lịch đẹp nhất cho mình ngay ạ.`,
       cars: currentCar ? [toSuggested(currentCar)] : [],
     };
@@ -930,7 +931,7 @@ async function salesConsultantReply(
   if (/thuế|lăn bánh|trước bạ|phí biển/.test(q) && !detectMake(q)) {
     return {
       reply:
-        "Dạ tất cả giá hiển thị tại **AutoVerse Sài Gòn** đều đã là **giá lăn bánh showroom tại TP.HCM** rồi ạ, bao gồm:\n" +
+        "Dạ tất cả giá hiển thị tại **AutoVerse** đều đã là **giá lăn bánh showroom tại TP.HCM** rồi ạ, bao gồm:\n" +
         "• Thuế nhập khẩu, thuế TTĐB và VAT 10% (đã tính trong giá niêm yết).\n" +
         "• Lệ phí trước bạ (**10%** cho xe mới, **2%** cho xe qua sử dụng; **miễn 0%** cho xe thuần điện mới).\n" +
         "• Phí cấp biển số & đăng kiểm.\n\n" +
@@ -1149,7 +1150,7 @@ async function salesConsultantReply(
     if (hasBudget && !hasBody) {
       return {
         reply:
-          "Dạ tầm ngân sách đó tại **AutoVerse Sài Gòn** có rất nhiều lựa chọn chất lượng luôn ạ! " +
+          "Dạ tầm ngân sách đó tại **AutoVerse** có rất nhiều lựa chọn chất lượng luôn ạ! " +
           "Để em chọn sát nhất, anh/chị mua xe chủ yếu để **đi gia đình (SUV/MPV)**, **đi làm nội thành (Sedan/Hybrid)**, hay thiên về **cảm giác lái thể thao** ạ?",
         cars: [],
       };
@@ -1303,7 +1304,7 @@ async function askGeminiSales(params: {
     `- "showSlugs": CHỈ điền tối đa 3 slug chính xác từ danh sách xe bên dưới KHI khách gửi ảnh xe, đã chốt rõ nhu cầu, hỏi xem mẫu xe, hoặc hỏi tư vấn chi tiết 1 mẫu xe cụ thể. Khi chỉ đang trò chuyện, hỏi đáp đời thường, hoặc hỏi "có được không?" thì ĐỂ MẢNG RỖNG [].\n` +
     `- Khi trả về 1–3 xe trong "showSlugs" để khách xem 3D trước, hãy nhắc ngắn gọn rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
     `- Khi trả góp: ước tính vay 80%, trả trước 20%, lãi ~8,5%/năm trong 7 năm.\n\n` +
-    `DANH SÁCH 206 XE 3D HIỆN CÓ TẠI AUTOVERSE SÀI GÒN (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM):\n${catalogText}`;
+    `DANH SÁCH 206 XE 3D HIỆN CÓ TẠI AUTOVERSE (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM):\n${catalogText}`;
 
   const userParts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }> = [];
   if (image) {

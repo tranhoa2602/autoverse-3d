@@ -68,7 +68,7 @@ export function matchExtendedSalesTopic(q: string): string | null {
   // 7. Apple CarPlay / Android Auto / sound system
   if (/carplay|android auto|kết nối điện thoại|màn hình|dàn loa|âm thanh|loa hay|nghe nhạc/.test(q)) {
     return (
-      "Dạ gần như toàn bộ các mẫu xe đời **2021–2026** tại **AutoVerse Sài Gòn** đều hỗ trợ **Apple CarPlay & Android Auto** (nhiều mẫu kết nối không dây + sạc không dây) để anh/chị dẫn đường Google Maps và nghe nhạc cực tiện ạ!\n" +
+      "Dạ gần như toàn bộ các mẫu xe đời **2021–2026** tại **AutoVerse** đều hỗ trợ **Apple CarPlay & Android Auto** (nhiều mẫu kết nối không dây + sạc không dây) để anh/chị dẫn đường Google Maps và nghe nhạc cực tiện ạ!\n" +
       "• Đặc biệt nếu anh/chị mê nghe nhạc trên xe, các dòng xe sang bên em có sẵn dàn loa hàng hiệu như **Burmester** (Mercedes), **Harman Kardon** (BMW), **Bowers & Wilkins** (Volvo), **Mark Levinson** (Lexus) hay **Bang & Olufsen** (Audi) nghe cực kỳ đã tai.\n\n" +
       "Anh/chị thích trải nghiệm mẫu nào để em kiểm tra chi tiết cấu hình giải trí cho mình nhé?"
     );
@@ -157,7 +157,7 @@ export function matchExtendedSalesTopic(q: string): string | null {
     return (
       "Dạ theo quy định hiện hành, **biển số xe được cấp và quản lý theo mã định danh của chủ xe**:\n" +
       "• Khi bán xe cũ, chủ cũ làm thủ tục thu hồi biển để giữ lại trong 5 năm; người mua xe mới/xe lướt sẽ được cấp biển định danh mới (hoặc gắn lại biển cũ của mình nếu đã có).\n" +
-      "• Mua xe tại **AutoVerse Sài Gòn**, đội ngũ pháp lý bên em lo trọn gói toàn bộ thủ tục thu hồi, đóng thuế và bấm biển định danh nên anh/chị không cần mất công tự đi làm đâu ạ!\n\n" +
+      "• Mua xe tại **AutoVerse**, đội ngũ pháp lý bên em lo trọn gói toàn bộ thủ tục thu hồi, đóng thuế và bấm biển định danh nên anh/chị không cần mất công tự đi làm đâu ạ!\n\n" +
       "Anh/chị đang muốn sang tên xe lướt hay đăng ký xe mới cứng ạ?"
     );
   }
@@ -175,7 +175,7 @@ export function matchExtendedSalesTopic(q: string): string | null {
   // 18. Deposit refund if bank rejects loan
   if (/hoàn cọc|mất cọc|không duyệt vay|rớt hồ sơ/.test(q)) {
     return (
-      "Dạ anh/chị hoàn toàn yên tâm: trong **hợp đồng đặt cọc mua xe trả góp** tại **AutoVerse Sài Gòn** luôn ghi rõ điều khoản bảo vệ khách hàng — nếu ngân hàng không duyệt khoản vay theo đúng thỏa thuận ban đầu, showroom **hoàn lại 100% tiền cọc** cho anh/chị ạ!\n\n" +
+      "Dạ anh/chị hoàn toàn yên tâm: trong **hợp đồng đặt cọc mua xe trả góp** tại **AutoVerse** luôn ghi rõ điều khoản bảo vệ khách hàng — nếu ngân hàng không duyệt khoản vay theo đúng thỏa thuận ban đầu, showroom **hoàn lại 100% tiền cọc** cho anh/chị ạ!\n\n" +
       "Trước khi cọc, bên em cũng hỗ trợ kiểm tra trước hồ sơ tín dụng miễn phí để anh/chị chắc chắn 100% rồi mới xuống tiền nhé."
     );
   }
@@ -183,7 +183,7 @@ export function matchExtendedSalesTopic(q: string): string | null {
   // 19. About Minh Anh / showroom hours / location / contact
   if (/giờ mở cửa|mấy giờ (mở|đóng)|hotline|số điện thoại.*(showroom|em|shop)|bạn là ai|em là ai|minh anh/.test(q)) {
     return (
-      "Dạ em là **Minh Anh** — trợ lý tư vấn bán hàng 3D của showroom **AutoVerse Sài Gòn (TP.HCM)** ạ!\n" +
+      "Dạ em là **Minh Anh** — trợ lý tư vấn bán hàng 3D của showroom **AutoVerse** ạ!\n" +
       "• **Giờ mở cửa:** 8h00 – 20h00 tất cả các ngày trong tuần (kể cả Thứ 7 & Chủ Nhật).\n" +
       "• **Hotline hỗ trợ nhanh:** **0901 234 567**.\n" +
       "• Em có thể tư vấn chọn xe, tính giá lăn bánh & trả góp, tra màu xe phong thủy theo ngày sinh, mở mô hình 3D giữa màn hình cho anh/chị xoay thử và đặt lịch lái thử miễn phí luôn ạ!"

@@ -5,11 +5,12 @@ import { cache } from "react";
 import BackButton from "@/components/BackButton";
 import CarViewer from "@/components/CarViewer";
 import LeadForm from "@/components/LeadForm";
-import Reveal from "@/components/motion/Reveal";
 import { getCar } from "@/lib/cars";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
-import { getVietnamTaxBreakdown } from "@/lib/pricing";
+import { currentProvince } from "@/lib/current-province";
+import { getVietnamTaxBreakdown, rollingPriceIn } from "@/lib/pricing";
 import { localCarPhoto } from "@/lib/thumbs";
+import PriceCount from "@/components/PriceCount";
 
 type Params = Promise<{ slug: string }>;
 
@@ -27,7 +28,9 @@ export default async function CarPage({ params }: { params: Params }) {
   const car = await load((await params).slug);
   if (!car) notFound();
 
+  const province = await currentProvince();
   const tax = getVietnamTaxBreakdown(car.priceVnd, car);
+  const rolling = rollingPriceIn(car.priceVnd, car, province);
   const photoUrl = localCarPhoto(car.slug) ?? car.imageUrl;
 
   // Groups only show fields the DB actually has; add Kích thước / Tiện nghi here once those columns exist.
@@ -38,8 +41,8 @@ export default async function CarPage({ params }: { params: Params }) {
       ["Giá niêm yết gốc", formatVnd(tax.msrpVnd)],
       ["Thuế NK (trong giá VN)", tax.importTaxNote],
       ["Thuế TTĐB & VAT", tax.sctNote],
-      [`Lệ phí trước bạ (${Math.round(tax.regTaxRateHcm * 100)}%)`, formatVnd(tax.regTaxHcmVnd)],
-      ["Biển số & đăng kiểm", formatVnd(tax.plateAndRegFeeVnd)],
+      ["Thuế, phí đăng ký tại " + province.name, formatVnd(rolling - tax.msrpVnd)],
+      ["Lăn bánh TP.HCM", formatVnd(car.priceVnd)],
       ["Lăn bánh Hà Nội", formatVnd(tax.showroomHanoiVnd)],
     ]],
   ];
@@ -64,19 +67,17 @@ export default async function CarPage({ params }: { params: Params }) {
               {!photoUrl.startsWith("/images/cars/") && car.imageCredit && <figcaption className="credit">{car.imageCredit}</figcaption>}
             </figure>
           )}
-          <Reveal as="section" className="section" y={24}>
-            <span className="eyebrow">Mô tả</span>
-            <p className="muted desc">{car.description || "Chưa có mô tả."}</p>
-          </Reveal>
+          <section className="section desc-block">
+            <h2>Về chiếc xe này</h2>
+            <p className="desc">{car.description || "Đại lý chưa thêm mô tả cho xe này."}</p>
+          </section>
         </div>
-        <Reveal as="aside" className="detail-aside" y={24}>
-          <span className="eyebrow">{car.make} · {car.year}</span>
+        <aside className="detail-aside">
+          <p className="detail-make">{car.make}, đời {car.year}</p>
           <h1>{car.model}</h1>
-          <div>
-            <p className="price" style={{ fontSize: "2rem", margin: 0 }}>{formatVnd(car.priceVnd)}</p>
-            <p className="muted" style={{ fontSize: "13px", margin: "4px 0 0" }}>
-              Giá showroom lăn bánh (TP.HCM) · đã gồm thuế NK, TTĐB, VAT &amp; trước bạ
-            </p>
+          <div className="detail-price">
+            <p className="price"><PriceCount value={rolling} /></p>
+            <p className="muted">Giá lăn bánh ước tính tại {province.name}, đã gồm thuế nhập khẩu, TTĐB, VAT, trước bạ và biển số.</p>
           </div>
           {groups.map(([title, rows]) => (
             <section key={title} className="spec-group" aria-label={title}>
@@ -88,8 +89,8 @@ export default async function CarPage({ params }: { params: Params }) {
             <div><strong>{car.dealer.name}</strong><div className="muted">{car.dealer.city}</div></div>
             <a className="btn btn-sm" href={`tel:${car.dealer.phone}`}>Gọi {car.dealer.phone}</a>
           </div>
-          {car.status === "SOLD" ? <p className="panel">Xe này đã bán.</p> : <LeadForm carId={car.id} />}
-        </Reveal>
+          {car.status === "SOLD" ? <p className="panel">Xe này đã bán.</p> : <div id="dat-lich"><LeadForm carId={car.id} /></div>}
+        </aside>
       </div>
     </div>
   );
