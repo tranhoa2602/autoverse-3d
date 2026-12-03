@@ -5,11 +5,13 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Box3, ExtrudeGeometry, Shape, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
 
+export type ZoomAction = { seq: number; delta: number }; // delta: -1 zoom in, +1 zoom out, 0 reset
 export type SceneProps = {
   color: string;
   modelUrl?: string | null;
   autoRotate?: boolean;
   active?: boolean;
+  zoomAction?: ZoomAction | null;
   onCapture?: (canvas: HTMLCanvasElement) => void;
 };
 
@@ -208,11 +210,23 @@ function ProceduralCar({ color }: { color: string }) {
 }
 
 // Portrait canvases (phones) need the camera further back or the car is cropped left/right.
-function FitCamera() {
+function FitCamera({ zoomAction }: { zoomAction?: ZoomAction | null }) {
   const { camera, size } = useThree();
+  const baseDist = size.width / size.height < 1 ? 11 : 7.5;
   useEffect(() => {
-    camera.position.setLength(size.width / size.height < 1 ? 11 : 7.5);
-  }, [camera, size.width, size.height]);
+    camera.position.setLength(baseDist);
+  }, [camera, baseDist]);
+  useEffect(() => {
+    if (!zoomAction) return;
+    if (zoomAction.delta === 0) {
+      camera.position.setLength(baseDist);
+      return;
+    }
+    const cur = camera.position.length();
+    const factor = zoomAction.delta < 0 ? 0.8 : 1.25;
+    const next = Math.min(12, Math.max(2.6, cur * factor));
+    camera.position.setLength(next);
+  }, [camera, zoomAction, baseDist]);
   return null;
 }
 
@@ -225,7 +239,7 @@ function Capture({ onCapture }: { onCapture: (c: HTMLCanvasElement) => void }) {
   return null;
 }
 
-export default function CarScene({ color, modelUrl, autoRotate = true, active = true, onCapture }: SceneProps) {
+export default function CarScene({ color, modelUrl, autoRotate = true, active = true, zoomAction, onCapture }: SceneProps) {
   return (
     <Canvas
       shadows
@@ -235,7 +249,7 @@ export default function CarScene({ color, modelUrl, autoRotate = true, active = 
       aria-label="Mô hình xe 3D"
       gl={{ preserveDrawingBuffer: !!onCapture, powerPreference: "high-performance" }}
     >
-      <FitCamera />
+      <FitCamera zoomAction={zoomAction} />
       {/* Studio reflections built in-scene (no HDR download) so metallic paint is not black. */}
       <Environment resolution={128}>
         <Lightformer intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation-x={Math.PI / 2} />
@@ -256,9 +270,9 @@ export default function CarScene({ color, modelUrl, autoRotate = true, active = 
         <ContactShadows key={`shadow-${modelUrl ?? "proc"}`} position={[0, 0, 0]} opacity={0.6} scale={12} blur={2.5} far={4} resolution={256} frames={1} />
         {onCapture && <Capture onCapture={onCapture} />}
       </Suspense>
-      {/* No wheel zoom: scrolling the page over a big viewer must scroll, not zoom the car. */}
-      <OrbitControls autoRotate={autoRotate && active} autoRotateSpeed={0.8} enablePan={false} enableZoom={false}
-        minDistance={4} maxDistance={13} maxPolarAngle={Math.PI / 2.1} />
+      {/* Mouse wheel & two-finger pinch zoom enabled; .viewer carries data-lenis-prevent so zoom stays inside the 3D canvas. */}
+      <OrbitControls autoRotate={autoRotate && active} autoRotateSpeed={0.8} enablePan={false} enableZoom
+        enableDamping dampingFactor={0.08} zoomSpeed={0.85} minDistance={2.6} maxDistance={12} maxPolarAngle={Math.PI / 2.1} />
     </Canvas>
   );
 }

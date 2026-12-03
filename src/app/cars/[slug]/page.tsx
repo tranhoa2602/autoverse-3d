@@ -9,6 +9,7 @@ import Reveal from "@/components/motion/Reveal";
 import { getCar } from "@/lib/cars";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 import { getVietnamTaxBreakdown } from "@/lib/pricing";
+import { localCarPhoto } from "@/lib/thumbs";
 
 type Params = Promise<{ slug: string }>;
 
@@ -27,6 +28,7 @@ export default async function CarPage({ params }: { params: Params }) {
   if (!car) notFound();
 
   const tax = getVietnamTaxBreakdown(car.priceVnd, car);
+  const photoUrl = localCarPhoto(car.slug) ?? car.imageUrl;
 
   // Groups only show fields the DB actually has; add Kích thước / Tiện nghi here once those columns exist.
   const groups: [title: string, rows: [string, string][]][] = [
@@ -56,10 +58,10 @@ export default async function CarPage({ params }: { params: Params }) {
         <div>
           <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />
           {car.modelCredit && <p className="credit">Mô hình 3D: {car.modelCredit}</p>}
-          {car.imageUrl && (
+          {photoUrl && (
             <figure className="photo">
-              <img src={car.imageUrl} alt={`${car.make} ${car.model}`} loading="lazy" />
-              {car.imageCredit && <figcaption className="credit">{car.imageCredit}</figcaption>}
+              <img src={photoUrl} alt={`${car.make} ${car.model}`} loading="lazy" />
+              {!photoUrl.startsWith("/images/cars/") && car.imageCredit && <figcaption className="credit">{car.imageCredit}</figcaption>}
             </figure>
           )}
           <Reveal as="section" className="section" y={24}>

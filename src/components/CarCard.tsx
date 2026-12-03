@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatKm, formatVnd, LABELS, segment } from "@/lib/format";
-import { thumbFor } from "@/lib/thumbs";
+import { localCarPhoto, thumbFor } from "@/lib/thumbs";
 import Silhouette from "./Silhouette";
 
 type Props = {
@@ -11,13 +11,14 @@ type Props = {
 export default function CarCard({ car }: Props) {
   const title = `${car.make} ${car.model}`;
   const sold = car.status === "SOLD";
-  // Real photo first, then a render of the car's own 3D model, then a paint-tinted placeholder.
-  const image = car.imageUrl ?? thumbFor(car.slug);
+  // Local photo in public/images/cars/ first, then DB imageUrl, then 3D render thumb, then placeholder.
+  const localPhoto = localCarPhoto(car.slug);
+  const image = localPhoto ?? car.imageUrl ?? thumbFor(car.slug);
   return (
     <Link href={`/cars/${car.slug}`} className="card">
       <div className="card-media">
         {image ? (
-          <img src={image} alt={`${title} ${car.year}`} loading="lazy" className={car.imageUrl ? "" : "is-render"} />
+          <img src={image} alt={`${title} ${car.year}`} loading="lazy" className={localPhoto || car.imageUrl ? "" : "is-render"} />
         ) : (
           // No photo/render yet: body-style silhouette lit in the car’s first paint colour.
           <div className="card-ph" style={{ "--tone": car.colors[0] } as React.CSSProperties} aria-hidden>
