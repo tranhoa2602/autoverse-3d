@@ -235,32 +235,33 @@ async function salesConsultantReply(
   const phoneMatch = message.match(/(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/);
   if (phoneMatch) {
     const phone = phoneMatch[0].replace(/^\+?84/, "0");
-    const targetCar =
-      currentCar ??
-      (await db.car.findFirst({
-        where: { status: "PUBLISHED", modelUrl: { not: null } },
-        orderBy: [{ priceVnd: "desc" }],
-        select: CAR_SELECT,
-      }));
-    if (targetCar) {
-      await db.lead.create({
-        data: {
-          carId: targetCar.id,
-          type: /lái thử|xem xe|showroom|lịch/.test(q + " " + history.map((h) => h.text).join(" ")) ? "TEST_DRIVE" : "CONTACT",
-          name: "Khách tư vấn AI Chat",
-          phone,
-          message: `Đặt qua AI Chatbox: ${message.slice(0, 300)}`,
-          status: "NEW",
-        },
-      });
+    // Only book against the car the customer is actually viewing; never guess one.
+    if (!currentCar) {
       return {
         reply:
-          `Dạ em đã ghi nhận số **${phone}** của anh/chị và tạo lịch hỗ trợ cho mẫu **${targetCar.make} ${targetCar.model} (${targetCar.year})** rồi ạ!\n\n` +
-          `Trong vòng 15 phút tới, chuyên viên **AutoVerse Sài Gòn** sẽ gọi lại xác nhận khung giờ lái thử và gửi báo giá ưu đãi tốt nhất cho anh/chị. Trong lúc chờ, anh/chị cần em tư vấn thêm mẫu nào nữa không ạ?`,
-        cars: [toSuggested(targetCar)],
-        bookedLead: true,
+          "Dạ cảm ơn anh/chị! Để em đặt lịch đúng xe, anh/chị mở trang chiếc xe mình quan tâm rồi nhắn lại số điện thoại giúp em, " +
+          "hoặc gọi thẳng **0901 234 567** để được hỗ trợ ngay nhé!",
+        cars: [],
       };
     }
+    const targetCar = currentCar;
+    await db.lead.create({
+      data: {
+        carId: targetCar.id,
+        type: /lái thử|xem xe|showroom|lịch/.test(q + " " + history.map((h) => h.text).join(" ")) ? "TEST_DRIVE" : "CONTACT",
+        name: "Khách tư vấn AI Chat",
+        phone,
+        message: `Đặt qua AI Chatbox: ${message.slice(0, 300)}`,
+        status: "NEW",
+      },
+    });
+    return {
+      reply:
+        `Dạ em đã ghi nhận số **${phone}** của anh/chị và tạo lịch hỗ trợ cho mẫu **${targetCar.make} ${targetCar.model} (${targetCar.year})** rồi ạ!\n\n` +
+        `Trong vòng 15 phút tới, chuyên viên **AutoVerse Sài Gòn** sẽ gọi lại xác nhận khung giờ lái thử và gửi báo giá ưu đãi tốt nhất cho anh/chị. Trong lúc chờ, anh/chị cần em tư vấn thêm mẫu nào nữa không ạ?`,
+      cars: [toSuggested(targetCar)],
+      bookedLead: true,
+    };
   }
 
   // 2. Warm greeting & polite small talk (thank you / goodbye)
@@ -1343,11 +1344,14 @@ async function askGeminiSales(params: {
   let data: { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null = null;
   for (const model of modelChain) {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // Key in a header, not the URL, so it never lands in proxy/access logs.
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: payload,
+        // A timeout throws; the caller falls back to OpenRAG / the rule-based engine.
+        signal: AbortSignal.timeout(20_000),
       }
     );
     if (res.ok) {
@@ -1408,6 +1412,15 @@ async function askGeminiSales(params: {
 }
 
 export async function POST(req: Request) {
+  try {
+    return await handleChat(req);
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "chat_error", err: String(err) }));
+    return NextResponse.json({ error: "Dạ hệ thống đang gặp sự cố, anh/chị thử lại sau ít phút hoặc gọi 0901 234 567 giúp em nhé!" }, { status: 500 });
+  }
+}
+
+async function handleChat(req: Request) {
   if (!rateLimit(`chat:${clientIp(req)}`, 20, 60_000)) {
     return NextResponse.json({ error: "Anh/chị gửi tin nhắn hơi nhanh, vui lòng đợi 1 phút rồi nhắn lại giúp em nhé." }, { status: 429 });
   }
@@ -1432,6 +1445,10 @@ export async function POST(req: Request) {
 
   // 1. Always capture phone-number test-drive bookings into PostgreSQL Lead table first
   const hasVnPhone = /(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/.test(effectiveMessage);
+  // Same bucket as POST /api/leads so the chat cannot be used to bypass the lead limit.
+  if (hasVnPhone && !rateLimit(`lead:${clientIp(req)}`)) {
+    return NextResponse.json({ error: "Anh/chị gửi số điện thoại hơi nhiều lần, vui lòng đợi 1 phút rồi thử lại giúp em nhé." }, { status: 429 });
+  }
 
   // 2. Primary real LLM: Google Gemini API (supports text + Vision car image recognition)
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
