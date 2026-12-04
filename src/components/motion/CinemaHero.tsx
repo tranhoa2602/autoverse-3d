@@ -4,7 +4,6 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
-import type { ZoomAction } from "@/components/CarScene";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Magnet from "@/components/Magnet";
@@ -45,14 +44,12 @@ export default function CinemaHero({ prices, provinceId, total }: {
   const [paint, setPaint] = useState(0);
   const [inView, setInView] = useState(true);
   const [stageReady, setStageReady] = useState(false);
-  const [interactive, setInteractive] = useState(false); // scroll finished: drag to turn, zoom buttons / Ctrl+wheel
-  const [zoomAction, setZoomAction] = useState<ZoomAction | null>(null);
+  const [interactive, setInteractive] = useState(false); // scroll finished: drag to turn, Ctrl+wheel to zoom
   const [entered, setEntered] = useState(introPlayedThisLoad); // skips START ENGINE gate on client-side return to home
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const fadeTimerRef = useRef<number | null>(null);
   const fadeIntervalRef = useRef<number | null>(null);
-  const zoom = (delta: number) => setZoomAction((z) => ({ seq: (z?.seq ?? 0) + 1, delta }));
   const markReady = useCallback(() => setStageReady(true), []);
 
   // Clean warm bass boost without overdrive/distortion
@@ -310,7 +307,7 @@ export default function CinemaHero({ prices, provinceId, total }: {
 
   const stage = tier === "high" ? (
     <CarScene color={HERO.paints[paint].hex} modelUrl={HERO.modelUrl} view="front" spin={spin} lights={lights} intro={intro}
-      active={inView} controls={interactive ? "rotate" : "none"} zoomAction={zoomAction} autoRotate={false} onReady={markReady} />
+      active={inView} controls={interactive ? "rotate" : "none"} autoRotate={false} onReady={markReady} />
   ) : tier === "mid" ? (
     <FrameSequence progress={progress} active={inView} onReady={markReady} />
   ) : null;
@@ -373,11 +370,6 @@ export default function CinemaHero({ prices, provinceId, total }: {
               {HERO.paints.map((p, i) => (
                 <button key={p.hex} type="button" className="swatch" style={{ background: p.hex }} aria-label={p.name} title={p.name} aria-pressed={i === paint} onClick={() => setPaint(i)} />
               ))}
-            </div>
-            <div className="viewer-zoom cine-zoom" role="group" aria-label="Thu phóng mô hình 3D">
-              <button type="button" onClick={() => zoom(-1)} aria-label="Phóng to" title="Phóng to">+</button>
-              <button type="button" onClick={() => zoom(1)} aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
-              <button type="button" onClick={() => zoom(0)} aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn">⟲</button>
             </div>
             <span className="cine-tools-hint">Kéo để xoay · Ctrl + cuộn để zoom</span>
           </>
