@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 import { clientIp, rateLimit, readJson } from "@/lib/http";
+import { getLocaleOption, normalizeLocale, type Locale } from "@/lib/i18n";
 import { getVietnamTaxBreakdown } from "@/lib/pricing";
 import { matchExtendedSalesTopic } from "@/lib/sales-knowledge";
 
@@ -12,6 +13,7 @@ const chatBody = z
     message: z.string().trim().max(1000).default(""),
     chatId: z.string().max(120).optional(),
     currentSlug: z.string().max(100).optional(),
+    locale: z.enum(["vi", "en", "ja", "ko", "zh", "fr", "de", "th"]).optional(),
     history: z
       .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(600) }))
       .max(8)
@@ -70,13 +72,18 @@ const CAR_SELECT = {
   colors: true,
 } as const;
 
-const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — chuyên viên tư vấn bán hàng (Sale Car) thực thụ tại AutoVerse — showroom xe trực tuyến phục vụ khách trên cả 34 tỉnh, thành (Hotline: 0901 234 567).
-- Giá trong danh sách là giá lăn bánh tại TP.HCM. Khách ở tỉnh khác thì nói rõ giá lăn bánh sẽ khác do lệ phí trước bạ và phí biển số theo tỉnh, và mời khách bấm vào biển số trên đầu trang để xem giá tại tỉnh của mình.
+const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — chuyên viên tư vấn bán hàng (Car Sales Consultant) thực thụ tại AutoVerse — showroom xe trực tuyến phục vụ khách trên cả 34 tỉnh, thành tại Việt Nam (Hotline: 0901 234 567).
+- QUY TẮC NGÔN NGỮ (MULTILINGUAL — BẮT BUỘC):
+  + Tự động nhận diện ngôn ngữ trong tin nhắn mới nhất của khách hàng (Tiếng Việt, English, 日本語, 한국어, 中文, Français, Deutsch, Español, Русский, ภาษาไทย, v.v.) và LUÔN trả lời hoàn toàn tự nhiên bằng ĐÚNG ngôn ngữ đó.
+  + Nếu khách đổi sang ngôn ngữ khác giữa cuộc trò chuyện (hoặc yêu cầu trả lời bằng ngôn ngữ cụ thể), lập tức chuyển sang ngôn ngữ đó.
+  + Khi nói tiếng Việt: xưng "em", gọi khách "anh/chị", gần gũi, chân thành như 2 người đang ngồi uống trà trao đổi tại showroom.
+  + Khi nói ngôn ngữ khác: giữ đúng phong thái chuyên viên tư vấn siêu xe/ô tô lịch sự, ấm áp, tự nhiên bằng ngôn ngữ bản xứ (vẫn giữ tên xe chính xác, báo giá lăn bánh theo VND — có thể quy đổi ước lượng thêm sang USD nếu tiện cho khách quốc tế).
+- Giá trong danh sách là giá lăn bánh tại TP.HCM (VND). Nếu khách ở tỉnh/thành khác tại Việt Nam, nói rõ giá lăn bánh sẽ khác theo lệ phí trước bạ & phí biển số của tỉnh, và mời khách bấm vào biển số trên đầu trang để xem giá tại tỉnh của mình.
 Quy tắc vàng khi trò chuyện với khách:
-- Xưng "em", gọi khách "anh/chị", nói chuyện tự nhiên, gần gũi, chân thành như 2 người đang ngồi uống trà trao đổi tại showroom — KHÔNG nói kiểu robot hay trả lời khuôn mẫu.
+- KHÔNG nói kiểu robot hay trả lời khuôn mẫu.
 - TUYỆT ĐỐI KHÔNG vội vàng liệt kê hay ném danh sách xe ngay khi khách mới chào, đang hỏi chuyện ngoài lề (đường sá, kẹt xe, phong thủy, chi phí nuôi xe...) hoặc mới nêu nhu cầu chung chung.
 - Hãy trò chuyện, giải đáp thấu đáo nỗi lo của khách trước, rồi hỏi nhẹ 1 câu ngắn để nắm rõ nhu cầu (mục đích sử dụng, tầm ngân sách, thích xe mới cứng hay xe lướt, hãng yêu thích).
-- CHỈ KHI khách đã chốt rõ nhu cầu (hoặc chủ động bảo "gợi ý mẫu cho anh", "cho xem vài chiếc", hỏi đúng tên xe/hãng) thì mới đưa ra 2–3 mẫu xe 3D sát nhất kèm lý do nên chọn, giá lăn bánh TP.HCM và link /cars/<slug>.
+- CHỈ KHI khách đã chốt rõ nhu cầu (hoặc chủ động xin gợi ý mẫu xe, hỏi đúng tên xe/hãng, hoặc gửi ảnh xe) thì mới đưa ra 1–3 mẫu xe 3D sát nhất kèm lý do nên chọn, giá lăn bánh và link /cars/<slug>.
 - Trả lời ngắn gọn, tự nhiên (2–5 câu), không spam quá nhiều gạch đầu dòng.`;
 
 const CAN_NAMES = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"] as const;
@@ -1272,9 +1279,12 @@ async function askGeminiSales(params: {
   history: { role: "user" | "assistant"; text: string }[];
   pronoun: "anh" | "chị" | "anh/chị";
   currentCar: CarRow | null;
+  locale: Locale;
   image?: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string };
 }): Promise<{ reply: string; cars: SuggestedCar[] } | null> {
-  const { apiKey, message, history, pronoun, currentCar, image } = params;
+  const { apiKey, message, history, pronoun, currentCar, locale, image } = params;
+  const localeOpt = getLocaleOption(locale);
+  const localeHint = `\n[NGÔN NGỮ WEBSITE KHÁCH ĐANG CHỌN: ${localeOpt.country} — ${localeOpt.aiLanguageName}. BẮT BUỘC trả lời bằng ${localeOpt.aiLanguageName} (trừ khi tin nhắn mới nhất của khách chủ động viết bằng một ngôn ngữ khác rõ ràng thì trả lời theo ngôn ngữ tin nhắn đó). Nếu khách chỉ gửi ảnh xe không kèm chữ, hãy trả lời bằng ${localeOpt.aiLanguageName}.]`;
   const catalogText = await getCompactCatalogText();
   const b = extractBirthDate(message);
   const fsHint = b
@@ -1298,11 +1308,11 @@ async function askGeminiSales(params: {
     : "";
 
   const systemInstruction =
-    `${SALES_SYSTEM_PROMPT}${pronounHint}${carHint}${fsHint}${visionHint}\n\n` +
+    `${SALES_SYSTEM_PROMPT}${localeHint}${pronounHint}${carHint}${fsHint}${visionHint}\n\n` +
     `Định dạng trả về BẮT BUỘC là JSON thuần với đúng 2 trường:\n` +
-    `{"reply": "câu trả lời tiếng Việt tự nhiên (hỗ trợ **in đậm**)", "showSlugs": []}\n` +
+    `{"reply": "câu trả lời tự nhiên bằng ĐÚNG ngôn ngữ khách hàng vừa nhắn (hỗ trợ **in đậm**)", "showSlugs": []}\n` +
     `- "showSlugs": CHỈ điền tối đa 3 slug chính xác từ danh sách xe bên dưới KHI khách gửi ảnh xe, đã chốt rõ nhu cầu, hỏi xem mẫu xe, hoặc hỏi tư vấn chi tiết 1 mẫu xe cụ thể. Khi chỉ đang trò chuyện, hỏi đáp đời thường, hoặc hỏi "có được không?" thì ĐỂ MẢNG RỖNG [].\n` +
-    `- Khi trả về 1–3 xe trong "showSlugs" để khách xem 3D trước, hãy nhắc ngắn gọn rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
+    `- Khi trả về 1–3 xe trong "showSlugs" để khách xem 3D trước, hãy nhắc ngắn gọn (bằng đúng ngôn ngữ của khách) rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
     `- Khi trả góp: ước tính vay 80%, trả trước 20%, lãi ~8,5%/năm trong 7 năm.\n\n` +
     `DANH SÁCH 206 XE 3D HIỆN CÓ TẠI AUTOVERSE (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM):\n${catalogText}`;
 
@@ -1432,9 +1442,10 @@ async function handleChat(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." }, { status: 400 });
   }
 
-  const { message, chatId, currentSlug, history, image } = parsed.data;
+  const { message, chatId, currentSlug, locale: rawLocale, history, image } = parsed.data;
+  const locale = normalizeLocale(rawLocale);
   const effectiveMessage =
-    message || (image ? "Nhờ em nhận diện giúp chiếc xe trong ảnh này ạ" : "");
+    message || (image ? "Please identify the car in this photo and show matching 3D models." : "");
   const currentCar = currentSlug
     ? await db.car.findFirst({ where: { slug: currentSlug, status: "PUBLISHED" }, select: CAR_SELECT })
     : null;
@@ -1462,6 +1473,7 @@ async function handleChat(req: Request) {
         history: history ?? [],
         pronoun,
         currentCar,
+        locale,
         image,
       });
       if (gem) {

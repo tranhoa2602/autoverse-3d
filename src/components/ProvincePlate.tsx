@@ -1,7 +1,11 @@
 "use client";
 
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { DEFAULT_LOCALE, getDict, type Locale } from "@/lib/i18n";
 import { findProvince, PROVINCE_COOKIE, PROVINCES } from "@/lib/provinces";
 
 function norm(s: string) {
@@ -9,7 +13,10 @@ function norm(s: string) {
 }
 
 // Luxury dark-glass province picker styled as a metallic Vietnamese licence plate.
-export default function ProvincePlate({ provinceId, size = "sm", serial }: { provinceId: string; size?: "sm" | "lg"; serial?: string }) {
+export default function ProvincePlate({ provinceId, size = "sm", serial, locale = DEFAULT_LOCALE }: {
+  provinceId: string; size?: "sm" | "lg"; serial?: string; locale?: Locale;
+}) {
+  const dict = getDict(locale);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -68,23 +75,26 @@ export default function ProvincePlate({ provinceId, size = "sm", serial }: { pro
         <span className="plate-face">
           <b>{province.plates[0]}</b>
           <span>{serial ?? "AV"}</span>
-          <i className="plate-caret" aria-hidden>▾</i>
+          <KeyboardArrowDownRoundedIcon className="plate-caret" sx={{ fontSize: "0.75em" }} aria-hidden />
         </span>
-        {size === "lg" && <span className="plate-caption">Giá lăn bánh tại <u>{province.name}</u></span>}
+        {size === "lg" && <span className="plate-caption">{dict.province.rollingCaption} <u>{province.name}</u></span>}
       </button>
 
       {open && (
-        <div className={`plate-menu${flipUp ? " is-up" : ""}`} role="dialog" aria-label="Chọn tỉnh, thành đăng ký xe" data-lenis-prevent>
+        <div className={`plate-menu${flipUp ? " is-up" : ""}`} role="dialog" aria-label={dict.province.chooseTitle} data-lenis-prevent>
           <div className="plate-menu-head">
-            <span>Chọn tỉnh · thành phố</span>
-            <input
-              ref={searchRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm tên tỉnh hoặc mã biển (vd: 51, Hà Nội)..."
-              className="plate-search"
-            />
+            <span>{dict.province.chooseTitle}</span>
+            <div className="plate-search-wrap">
+              <SearchRoundedIcon className="plate-search-ico" sx={{ fontSize: 16 }} aria-hidden />
+              <input
+                ref={searchRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={dict.province.searchPlaceholder}
+                className="plate-search"
+              />
+            </div>
           </div>
           <ul className="plate-list" role="listbox" aria-label="34 tỉnh thành">
             {filtered.map((p) => {
@@ -94,12 +104,12 @@ export default function ProvincePlate({ provinceId, size = "sm", serial }: { pro
                   <button type="button" className={active ? "is-active" : ""} onClick={() => pick(p.id)}>
                     <span className="plate-code">{p.plates[0]}</span>
                     <span className="plate-name">{p.name}</span>
-                    {active && <span className="plate-check" aria-hidden>✓</span>}
+                    {active && <CheckRoundedIcon className="plate-check" sx={{ fontSize: 16 }} aria-hidden />}
                   </button>
                 </li>
               );
             })}
-            {!filtered.length && <li className="plate-empty">Không tìm thấy tỉnh phù hợp</li>}
+            {!filtered.length && <li className="plate-empty">{dict.province.empty}</li>}
           </ul>
         </div>
       )}

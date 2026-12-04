@@ -1,13 +1,18 @@
 "use client";
 
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { DEFAULT_LOCALE, getDict, type Locale } from "@/lib/i18n";
 import CarViewer from "./CarViewer";
 
 export type CarouselCar = { slug: string; title: string; price: string; colors: string[]; modelUrl: string };
 
 // Only the active slide mounts a WebGL canvas: N canvases at once would exhaust GPU contexts on phones.
-export default function ModelCarousel({ cars }: { cars: CarouselCar[] }) {
+export default function ModelCarousel({ cars, locale = DEFAULT_LOCALE }: { cars: CarouselCar[]; locale?: Locale }) {
+  const dict = getDict(locale);
   const [i, setI] = useState(0);
   const [dragging, setDragging] = useState(false);
   const stripRef = useRef<HTMLUListElement>(null);
@@ -46,8 +51,12 @@ export default function ModelCarousel({ cars }: { cars: CarouselCar[] }) {
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>
       <div className="carousel-stage">
         <CarViewer key={car.slug} colors={car.colors} modelUrl={car.modelUrl} />
-        <button type="button" className="carousel-nav prev" onClick={() => go(-1)} aria-label="Xe trước">←</button>
-        <button type="button" className="carousel-nav next" onClick={() => go(1)} aria-label="Xe sau">→</button>
+        <button type="button" className="carousel-nav prev" onClick={() => go(-1)} aria-label="Xe trước">
+          <ChevronLeftRoundedIcon sx={{ fontSize: 26 }} aria-hidden />
+        </button>
+        <button type="button" className="carousel-nav next" onClick={() => go(1)} aria-label="Xe sau">
+          <ChevronRightRoundedIcon sx={{ fontSize: 26 }} aria-hidden />
+        </button>
       </div>
       <div className="carousel-info" aria-live="polite">
         <div>
@@ -55,7 +64,10 @@ export default function ModelCarousel({ cars }: { cars: CarouselCar[] }) {
           <h3>{car.title}</h3>
           <span className="price">{car.price}</span>
         </div>
-        <Link href={`/cars/${car.slug}`} className="btn btn-primary">Xem chi tiết xe</Link>
+        <Link href={`/cars/${car.slug}`} className="btn btn-primary">
+          <span>{dict.home.viewDetails}</span>
+          <ArrowForwardRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
+        </Link>
       </div>
       <ul
         ref={stripRef}

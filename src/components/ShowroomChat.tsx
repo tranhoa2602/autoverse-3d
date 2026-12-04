@@ -1,9 +1,19 @@
 "use client";
 
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import CloudUploadRoundedIcon from "@mui/icons-material/CloudUploadRounded";
+import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
+import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
+import SendRoundedIcon from "@mui/icons-material/SendRounded";
+import ViewInArRoundedIcon from "@mui/icons-material/ViewInArRounded";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_LOCALE, getDict, normalizeLocale, type Locale } from "@/lib/i18n";
 import CarViewer from "./CarViewer";
 import type { ChibiMood } from "./ChibiMascot3D";
 
@@ -72,9 +82,21 @@ async function compressCarImage(file: File): Promise<PendingImage> {
   return { mimeType: "image/jpeg", data: base64, previewUrl: outUrl };
 }
 
-export default function ShowroomChat() {
+export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const pathname = usePathname();
   const currentSlug = pathname?.startsWith("/cars/") ? pathname.replace("/cars/", "").split("/")[0] : undefined;
+  const [activeLocale, setActiveLocale] = useState<Locale>(locale);
+  const dict = getDict(activeLocale).chat;
+
+  useEffect(() => { setActiveLocale(locale); }, [locale]);
+  useEffect(() => {
+    const onLocale = (e: Event) => {
+      const next = normalizeLocale((e as CustomEvent<string>).detail);
+      setActiveLocale(next);
+    };
+    window.addEventListener("autoverse:locale", onLocale);
+    return () => window.removeEventListener("autoverse:locale", onLocale);
+  }, []);
 
   const [open, setOpen] = useState(false);
   const [fabHover, setFabHover] = useState(false);
@@ -139,7 +161,7 @@ export default function ShowroomChat() {
   }, [messages, chatId, hydrated]);
 
   function clearHistory() {
-    setMessages([WELCOME_MSG]);
+    setMessages([{ ...WELCOME_MSG, text: dict.welcome }]);
     setChatId(undefined);
     setPendingImg(null);
     setPreviewCars([]);
@@ -188,19 +210,16 @@ export default function ShowroomChat() {
 
   const activePreview = previewCars[previewIdx] ?? null;
 
-  const quickPrompts = currentSlug
-    ? [
-        "Tính trả góp chiếc xe này giúp em",
-        "Xe này có điểm gì nổi bật?",
-        "Đặt lịch lái thử tại showroom",
-        "Gợi ý xe cùng tầm giá",
-      ]
-    : [
-        "Tư vấn xe gia đình tầm 1–2 tỷ",
-        "Xe đi phố tiết kiệm Hybrid/Điện",
-        "Bên mình có những hãng xe nào?",
-        "Thuế và trả góp tính thế nào?",
-      ];
+  const quickPrompts = currentSlug ? dict.quickCar : dict.quickHome;
+
+  // Keep the initial welcome message synced when user switches country before chatting
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0].id === "welcome"
+        ? [{ ...prev[0], text: dict.welcome }]
+        : prev
+    );
+  }, [dict.welcome]);
 
   useEffect(() => {
     document.body.classList.toggle("has-chat-stage", Boolean(activePreview));
@@ -231,7 +250,7 @@ export default function ShowroomChat() {
       if (p.startsWith("/cars/")) {
         return (
           <Link key={idx} href={p} className="chat-inline-link" onClick={() => { setOpen(false); setPreviewCars([]); }}>
-            Xem trang xe →
+            {dict.viewCarInline}
           </Link>
         );
       }
@@ -245,7 +264,7 @@ export default function ShowroomChat() {
     if ((!trimmed && !imgToSend) || loading) return;
     setInput("");
     setPendingImg(null);
-    const displayText = trimmed || "📷 Nhờ em nhận diện giúp chiếc xe trong ảnh này ạ";
+    const displayText = trimmed || dict.imgDefaultPrompt;
     const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 500) }));
     setMessages((prev) => [
       ...prev,
@@ -265,6 +284,7 @@ export default function ShowroomChat() {
           message: trimmed,
           chatId,
           currentSlug: activePreview?.slug ?? currentSlug,
+          locale: activeLocale,
           history,
           image: imgToSend ? { mimeType: imgToSend.mimeType, data: imgToSend.data } : undefined,
         }),
@@ -323,7 +343,7 @@ export default function ShowroomChat() {
           <div className="chat-stage-head">
             <div>
               <span className="chat-stage-eyebrow">
-                Xem trước 3D {previewCars.length > 1 ? `· ${previewIdx + 1} / ${previewCars.length}` : ""}
+                {dict.previewEyebrow} {previewCars.length > 1 ? `· ${previewIdx + 1} / ${previewCars.length}` : ""}
               </span>
               <strong>{activePreview.title}</strong>
             </div>
@@ -333,7 +353,7 @@ export default function ShowroomChat() {
               onClick={() => setPreviewCars([])}
               aria-label="Đóng cửa sổ 3D"
             >
-              ✕
+              <CloseRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
             </button>
           </div>
 
@@ -351,7 +371,7 @@ export default function ShowroomChat() {
                   aria-label="Xe trước"
                   onClick={() => setPreviewIdx((i) => (i - 1 + previewCars.length) % previewCars.length)}
                 >
-                  ←
+                  <ChevronLeftRoundedIcon sx={{ fontSize: 22 }} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -359,7 +379,7 @@ export default function ShowroomChat() {
                   aria-label="Xe sau"
                   onClick={() => setPreviewIdx((i) => (i + 1) % previewCars.length)}
                 >
-                  →
+                  <ChevronRightRoundedIcon sx={{ fontSize: 22 }} aria-hidden />
                 </button>
               </>
             )}
@@ -392,14 +412,15 @@ export default function ShowroomChat() {
                   send(`Tư vấn chi tiết chiếc ${activePreview.title}`);
                 }}
               >
-                Tư vấn chi tiết chiếc này
+                {dict.consultThisCar}
               </button>
               <Link
                 href={`/cars/${activePreview.slug}`}
                 className="chat-stage-link"
                 onClick={() => { setPreviewCars([]); setOpen(false); }}
               >
-                Mở trang xe →
+                <span>{dict.openCarPage.replace(/\s*→$/, "")}</span>
+                <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} aria-hidden />
               </Link>
             </div>
           </div>
@@ -449,24 +470,24 @@ export default function ShowroomChat() {
           >
             {dragging && (
               <div className="chat-drop-overlay" aria-hidden>
-                <span>📷</span>
-                <strong>Thả ảnh xe vào đây</strong>
-                <small>Minh Anh sẽ nhận diện & mở mô hình 3D ngay</small>
+                <CloudUploadRoundedIcon sx={{ fontSize: 38, color: "var(--orange)" }} />
+                <strong>{dict.dropTitle}</strong>
+                <small>{dict.dropSub}</small>
               </div>
             )}
             <header className="chat-head">
               <div className="chat-agent">
                 <div>
-                  <strong>Minh Anh · Sale AutoVerse</strong>
+                  <strong>{dict.agentTitle}</strong>
                   <span className="chat-sub">
                     <i className="chat-sub-dot" aria-hidden />
                     {loading
-                      ? "Đang suy nghĩ tư vấn…"
+                      ? dict.thinking
                       : provider === "gemini"
-                        ? "Gemini AI · Đang trực tuyến"
+                        ? dict.onlineGemini
                         : provider === "openrag"
-                          ? "OpenRAG AI · Đang trực tuyến"
-                          : "Đang trực tuyến · 206 xe 3D"}
+                          ? dict.onlineOpenrag
+                          : dict.onlineDefault}
                   </span>
                 </div>
               </div>
@@ -476,13 +497,15 @@ export default function ShowroomChat() {
                     type="button"
                     className="chat-reset"
                     onClick={clearHistory}
-                    title="Xóa lịch sử & bắt đầu cuộc trò chuyện mới"
-                    aria-label="Xóa lịch sử trò chuyện"
+                    title={dict.resetTitle}
+                    aria-label={dict.resetTitle}
                   >
-                    ↺
+                    <RestartAltRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
                   </button>
                 )}
-                <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Đóng chat">✕</button>
+                <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Đóng chat">
+                  <CloseRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
+                </button>
               </div>
             </header>
 
@@ -503,7 +526,10 @@ export default function ShowroomChat() {
                             className="chat-preview-chip"
                             onClick={() => openPreview(m.cars!, idx)}
                           >
-                            <span>🧊 Xem 3D: {c.title.replace(/\s*\(\d{4}\)$/, "")}</span>
+                            <span className="chat-preview-chip-inner">
+                              <ViewInArRoundedIcon sx={{ fontSize: 15 }} aria-hidden />
+                              {c.title.replace(/\s*\(\d{4}\)$/, "")}
+                            </span>
                           </button>
                         ))}
                       </div>
@@ -513,27 +539,29 @@ export default function ShowroomChat() {
               ))}
               {loading && (
                 <div className="chat-row assistant">
-                  <div className="chat-bubble assistant"><p className="muted">Minh Anh đang soạn tư vấn…</p></div>
+                  <div className="chat-bubble assistant"><p className="muted">{dict.composing}</p></div>
                 </div>
               )}
             </div>
 
-            <div className="chat-quick">
-              {quickPrompts.map((p) => (
-                <button key={p} type="button" onClick={() => send(p)} disabled={loading}>{p}</button>
-              ))}
-            </div>
+            {!messages.some((m) => m.role === "user") && (
+              <div className="chat-quick">
+                {quickPrompts.map((p) => (
+                  <button key={p} type="button" onClick={() => send(p)} disabled={loading}>{p}</button>
+                ))}
+              </div>
+            )}
 
             {pendingImg && (
               <div className="chat-pending-img">
                 <img src={pendingImg.previewUrl} alt="Ảnh xe chuẩn bị gửi" />
-                <span>Ảnh xe sẵn sàng nhận diện</span>
+                <span>{dict.imgReady}</span>
                 <button
                   type="button"
                   onClick={() => setPendingImg(null)}
                   aria-label="Gỡ ảnh đã chọn"
                 >
-                  ✕
+                  <CloseRoundedIcon sx={{ fontSize: 14 }} aria-hidden />
                 </button>
               </div>
             )}
@@ -564,7 +592,7 @@ export default function ShowroomChat() {
                 title="Gửi ảnh xe để AI nhận diện (hoặc Ctrl+V dán ảnh)"
                 aria-label="Gửi ảnh xe"
               >
-                📷
+                <PhotoCameraRoundedIcon sx={{ fontSize: 19 }} aria-hidden />
               </button>
               <textarea
                 ref={inputRef}
@@ -584,11 +612,14 @@ export default function ShowroomChat() {
                     handleImageFile(item.getAsFile());
                   }
                 }}
-                placeholder={pendingImg ? "Hỏi thêm về ảnh xe này..." : "Nhắn nhu cầu..."}
+                placeholder={pendingImg ? dict.placeholderImg : dict.placeholder}
                 maxLength={1000}
                 disabled={loading}
               />
-              <button type="submit" className="btn btn-primary btn-sm" disabled={loading || (!input.trim() && !pendingImg)}>Gửi</button>
+              <button type="submit" className="btn btn-primary btn-sm chat-send-btn" disabled={loading || (!input.trim() && !pendingImg)}>
+                <span>{dict.send}</span>
+                <SendRoundedIcon sx={{ fontSize: 15 }} aria-hidden />
+              </button>
             </form>
           </section>
         )}

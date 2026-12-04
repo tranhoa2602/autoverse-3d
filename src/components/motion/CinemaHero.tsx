@@ -1,5 +1,7 @@
 "use client";
 
+import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
+import PowerSettingsNewRoundedIcon from "@mui/icons-material/PowerSettingsNewRounded";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,6 +13,7 @@ import ProvincePlate from "@/components/ProvincePlate";
 import { detectTier, type Tier } from "@/lib/device-tier";
 import { formatVnd } from "@/lib/format";
 import { HERO, frameUrl, pose } from "@/lib/hero";
+import { DEFAULT_LOCALE, getDict, type Locale } from "@/lib/i18n";
 import FrameSequence from "./FrameSequence";
 import HeroTitle from "./HeroTitle";
 
@@ -31,9 +34,10 @@ let introPlayedThisLoad = false;
 // 2. lamps fade, the studio lights come up, the car shrinks and turns, its name and specs appear;
 // 3. the car steps aside and the price flips through provinces.
 // "low" devices get scene 3 as a still composition.
-export default function CinemaHero({ prices, provinceId, total }: {
-  prices: ProvincePrice[] | null; provinceId: string; total: number;
+export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT_LOCALE }: {
+  prices: ProvincePrice[] | null; provinceId: string; total: number; locale?: Locale;
 }) {
+  const dict = getDict(locale);
   const root = useRef<HTMLElement>(null);
   const progress = useRef(0); // intro t, 0..1
   const spin = useRef(0);
@@ -335,10 +339,11 @@ export default function CinemaHero({ prices, provinceId, total }: {
           </div>
           <div className="cine-gate-btn" aria-hidden>
             <span className="cine-gate-ring" />
+            <PowerSettingsNewRoundedIcon sx={{ fontSize: 28, color: "var(--orange)", marginBottom: "2px" }} />
             <span className="cine-gate-label">START</span>
             <small>ENGINE</small>
           </div>
-          <p className="cine-gate-hint">Chạm để khởi động Showroom 3D</p>
+          <p className="cine-gate-hint">{dict.home.gateHint}</p>
         </div>
       )}
       <p className="cine-name" aria-hidden>{HERO.name}</p>
@@ -350,11 +355,11 @@ export default function CinemaHero({ prices, provinceId, total }: {
       </div>
 
       <div className="container cine-copy">
-        <HeroTitle play={opened}>Chọn xe như đang đứng giữa showroom.</HeroTitle>
-        <p className="hero-lead" data-hero>{total} mẫu xe xoay 360°, giá lăn bánh tính đúng tỉnh bạn đăng ký, lái thử tại đại lý trên cả nước.</p>
+        <HeroTitle key={locale} play={opened}>{dict.home.heroTitle}</HeroTitle>
+        <p className="hero-lead" data-hero>{dict.home.heroLead(total)}</p>
         <div className="hero-cta" data-hero>
           <Magnet padding={60} magnetStrength={4} maxOffset={14} disabled={tier !== "high"}>
-            <Link href="/cars" className="btn btn-primary">Xem {total} xe đang bán</Link>
+            <Link href="/cars" className="btn btn-primary">{dict.home.heroCta(total)}</Link>
           </Magnet>
         </div>
       </div>
@@ -371,33 +376,38 @@ export default function CinemaHero({ prices, provinceId, total }: {
                 <button key={p.hex} type="button" className="swatch" style={{ background: p.hex }} aria-label={p.name} title={p.name} aria-pressed={i === paint} onClick={() => setPaint(i)} />
               ))}
             </div>
-            <span className="cine-tools-hint">Kéo để xoay · Ctrl + cuộn để zoom</span>
+            <span className="cine-tools-hint">{dict.home.toolsHint}</span>
           </>
         ) : (
-          <Link href={`/cars/${HERO.slug}`} className="btn btn-sm">Xem 360°</Link>
+          <Link href={`/cars/${HERO.slug}`} className="btn btn-sm">{dict.home.view360}</Link>
         )}
       </div>
 
       {shown && range && (
         <div className="cine-deal cine-late">
-          <p className="cine-deal-head">Một chiếc xe. {prices!.length} mức giá.</p>
+          <p className="cine-deal-head">{dict.home.dealHead(prices!.length)}</p>
           <div className="cine-deal-row">
             <span className="plate plate-lg cine-flip" key={shown.id} aria-hidden>
               <span className="plate-face"><b>{shown.code}</b><span>AV</span></span>
             </span>
             <div>
-              <p className="muted">Lăn bánh {shown.name}</p>
+              <p className="muted">{dict.home.rollingIn(shown.name)}</p>
               <p className="cine-price">{formatVnd(shown.price)}</p>
             </div>
           </div>
-          <p className="muted cine-range">Thấp nhất {range.min.name} {ty(range.min.price)}, cao nhất {range.max.name} {ty(range.max.price)}. Lệ phí trước bạ và biển số khác nhau theo tỉnh.</p>
+          <p className="muted cine-range">{dict.home.dealRange(range.min.name, ty(range.min.price), range.max.name, ty(range.max.price))}</p>
           <div className="cine-deal-cta">
-            <Link href={`/cars/${HERO.slug}#dat-lich`} className="btn btn-primary">Đặt lái thử {HERO.name}</Link>
-            <span className="cine-mine">Tỉnh của bạn <ProvincePlate provinceId={provinceId} /></span>
+            <Link href={`/cars/${HERO.slug}#dat-lich`} className="btn btn-primary">{dict.home.bookTestDrive(HERO.name)}</Link>
+            <span className="cine-mine">{dict.home.yourProvince} <ProvincePlate provinceId={provinceId} locale={locale} /></span>
           </div>
         </div>
       )}
-      {cine && <span className="cine-hint" aria-hidden>Cuộn xuống</span>}
+      {cine && (
+        <span className="cine-hint" aria-hidden>
+          <span>{dict.home.scrollDown}</span>
+          <KeyboardArrowDownRoundedIcon sx={{ fontSize: 18, verticalAlign: "middle" }} />
+        </span>
+      )}
       <div className="cine-progress" aria-hidden />
     </section>
   );
