@@ -3,7 +3,7 @@ import { OpenRAGClient } from "openrag-sdk";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
-import { clientIp, rateLimit } from "@/lib/http";
+import { clientIp, rateLimit, readJson } from "@/lib/http";
 import { getVietnamTaxBreakdown } from "@/lib/pricing";
 import { matchExtendedSalesTopic } from "@/lib/sales-knowledge";
 
@@ -1422,11 +1422,12 @@ export async function POST(req: Request) {
 }
 
 async function handleChat(req: Request) {
-  if (!rateLimit(`chat:${clientIp(req)}`, 20, 60_000)) {
+  // chat:all caps the paid LLM spend when X-Forwarded-For is forged to dodge the per-IP limit.
+  if (!rateLimit(`chat:${clientIp(req)}`, 20, 60_000) || !rateLimit("chat:all", 300, 60_000)) {
     return NextResponse.json({ error: "Anh/chị gửi tin nhắn hơi nhanh, vui lòng đợi 1 phút rồi nhắn lại giúp em nhé." }, { status: 429 });
   }
 
-  const parsed = chatBody.safeParse(await req.json().catch(() => null));
+  const parsed = chatBody.safeParse(await readJson(req, 3_500_000)) // image ≤ 2.5 MB base64;
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." }, { status: 400 });
   }
@@ -1447,7 +1448,7 @@ async function handleChat(req: Request) {
   // 1. Always capture phone-number test-drive bookings into PostgreSQL Lead table first
   const hasVnPhone = /(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/.test(effectiveMessage);
   // Same bucket as POST /api/leads so the chat cannot be used to bypass the lead limit.
-  if (hasVnPhone && !rateLimit(`lead:${clientIp(req)}`)) {
+  if (hasVnPhone && (!rateLimit(`lead:${clientIp(req)}`) || !rateLimit("lead:all", 60))) {
     return NextResponse.json({ error: "Anh/chị gửi số điện thoại hơi nhiều lần, vui lòng đợi 1 phút rồi thử lại giúp em nhé." }, { status: 429 });
   }
 

@@ -6,7 +6,7 @@ import { fail, json, readJson } from "@/lib/http";
 // Dev-only: saves one frame of the hero intro to public/frames/<slug>/<nn>.webp.
 export async function POST(req: Request) {
   if (process.env.NODE_ENV !== "development") return fail(404, "NOT_FOUND", "Not found");
-  const body = (await readJson(req)) as { frame?: unknown; dataUrl?: unknown } | undefined;
+  const body = (await readJson(req, 50_000_000)) as { frame?: unknown; dataUrl?: unknown } | undefined;
   const frame = Number(body?.frame);
   const m = typeof body?.dataUrl === "string" ? body.dataUrl.match(/^data:image\/webp;base64,([A-Za-z0-9+/=]+)$/) : null;
   if (!Number.isInteger(frame) || frame < 0 || frame >= HERO.frames.count || !m) return fail(400, "BAD_REQUEST", "frame + webp dataUrl required");

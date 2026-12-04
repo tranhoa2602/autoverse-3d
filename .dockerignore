@@ -1,6 +1,8 @@
 node_modules
 .next
-.env
+.env*
 .git
 src/generated
 docs
+models-raw
+.responsive

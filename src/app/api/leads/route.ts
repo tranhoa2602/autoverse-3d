@@ -4,7 +4,8 @@ import { clientIp, fail, invalid, isAdmin, json, rateLimit, readJson } from "@/l
 import { leadCreateSchema, leadQuerySchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
-  if (!rateLimit(`lead:${clientIp(req)}`)) return fail(429, "RATE_LIMITED", "Bạn gửi quá nhanh, thử lại sau 1 phút");
+  // lead:all caps spam sent with forged X-Forwarded-For values.
+  if (!rateLimit(`lead:${clientIp(req)}`) || !rateLimit("lead:all", 60)) return fail(429, "RATE_LIMITED", "Bạn gửi quá nhanh, thử lại sau 1 phút");
   const parsed = leadCreateSchema.safeParse(await readJson(req));
   if (!parsed.success) return invalid(parsed.error);
   try {
