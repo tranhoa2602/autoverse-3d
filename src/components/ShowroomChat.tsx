@@ -93,8 +93,15 @@ export default function ShowroomChat() {
   const [messages, setMessages] = useState<Msg[]>([WELCOME_MSG]);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const dragDepthRef = useRef(0);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [input]);
 
   useEffect(() => {
     try {
@@ -559,11 +566,17 @@ export default function ShowroomChat() {
               >
                 📷
               </button>
-              <input
+              <textarea
                 ref={inputRef}
-                type="text"
+                rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    void send(input);
+                  }
+                }}
                 onPaste={(e) => {
                   const item = Array.from(e.clipboardData?.items ?? []).find((i) => i.type.startsWith("image/"));
                   if (item) {
@@ -571,7 +584,7 @@ export default function ShowroomChat() {
                     handleImageFile(item.getAsFile());
                   }
                 }}
-                placeholder={pendingImg ? "Hỏi thêm về ảnh xe này (hoặc bấm Gửi ngay)..." : "Nhắn nhu cầu, dán (Ctrl+V) hoặc kéo thả ảnh xe..."}
+                placeholder={pendingImg ? "Hỏi thêm về ảnh xe này..." : "Nhắn nhu cầu..."}
                 maxLength={1000}
                 disabled={loading}
               />
