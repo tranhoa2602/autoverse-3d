@@ -340,8 +340,8 @@ async function salesConsultantReply(
     return {
       reply:
         "Dạ anh/chị hộ khẩu ở tỉnh mua xe tại **AutoVerse** lại càng tiết kiệm phí ra biển đấy ạ!\n" +
-        "• **Phí cấp biển số ở tỉnh:** chỉ **1.000.000 ₫** (rẻ hơn hẳn mức 20.000.000 ₫ ở TP.HCM và Hà Nội).\n" +
-        "• **Lệ phí trước bạ:** xe mới **10%** (xe điện mới miễn 0%), xe qua sử dụng chỉ **2%**.\n" +
+        "• **Phí cấp biển số ở tỉnh:** chỉ **140.000 ₫** (rẻ hơn hẳn mức 14.000.000 ₫ ở TP.HCM và Hà Nội).\n" +
+        "• **Lệ phí trước bạ:** xe mới **10–12% tùy tỉnh** (xe điện mới miễn 0%), xe qua sử dụng chỉ **2%**.\n" +
         "• Showroom bên em hỗ trợ rút hồ sơ, làm thủ tục đăng ký bấm biển tận tỉnh và **giao xe tận nhà** luôn nên anh/chị không phải đi lại vất vả.\n\n" +
         "Anh/chị đang nhắm mẫu xe nào để em tính chính xác giá lăn bánh về tỉnh cho mình ạ?",
       cars: [],

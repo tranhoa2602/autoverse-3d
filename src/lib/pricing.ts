@@ -42,13 +42,13 @@ export function registrationRates(car: PricingInput) {
   }
   if (car.fuel === "ELECTRIC") {
     // Nghị định 51/2025/NĐ-CP: 0% registration fee for battery EVs through Feb 2027.
-    const plate = car.bodyType === "PICKUP" ? 500_000 : 20_000_000;
+    const plate = car.bodyType === "PICKUP" ? 350_000 : 14_000_000; // TT 155/2025, khu vực I
     return { hcm: 0, hanoi: 0, fixedFee: plate + 2_500_000 };
   }
   if (car.bodyType === "PICKUP") {
-    return { hcm: 0.06, hanoi: 0.072, fixedFee: 500_000 + 3_500_000 };
+    return { hcm: 0.06, hanoi: 0.072, fixedFee: 350_000 + 3_500_000 };
   }
-  return { hcm: 0.1, hanoi: 0.12, fixedFee: 20_000_000 + 2_500_000 };
+  return { hcm: 0.1, hanoi: 0.12, fixedFee: 14_000_000 + 2_500_000 };
 }
 
 /** Converts Vietnam list price (MSRP) to estimated TP.HCM showroom rolling price (rounded to 1M VND). */

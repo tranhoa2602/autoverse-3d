@@ -13,19 +13,20 @@ test("provinces: 34 units, unique ids and plate codes", () => {
   assert.equal(findProvince("nope").id, "tp-hcm");
 });
 
-test("rollingPriceIn: HCM is the stored price; Hà Nội 12% + 20tr plate; other provinces 1tr plate", () => {
-  const hcm = msrpToShowroomPrice(1_000_000_000, sedan); // 1 tỷ + 10% + 22.5tr
-  assert.equal(hcm, 1_123_000_000);
+test("rollingPriceIn: HCM is the stored price; Hà Nội 12% + 14tr plate; other provinces 140k plate", () => {
+  const hcm = msrpToShowroomPrice(1_000_000_000, sedan); // 1 tỷ + 10% + 16.5tr
+  assert.equal(hcm, 1_117_000_000);
   assert.equal(rollingPriceIn(hcm, sedan, findProvince("tp-hcm")), hcm);
-  assert.equal(rollingPriceIn(hcm, sedan, findProvince("ha-noi")), 1_143_000_000);
-  assert.equal(rollingPriceIn(hcm, sedan, findProvince("da-nang")), 1_104_000_000);
+  assert.equal(rollingPriceIn(hcm, sedan, findProvince("ha-noi")), 1_137_000_000);
+  assert.equal(rollingPriceIn(hcm, sedan, findProvince("da-nang")), 1_103_000_000);
+  assert.equal(rollingPriceIn(hcm, sedan, findProvince("tuyen-quang")), 1_113_000_000); // 11% từ NQ 15/2026
 });
 
 test("rollingPriceIn: EVs pay 0% registration; used cars cost the same everywhere", () => {
   const ev = { ...sedan, fuel: "ELECTRIC" };
   const evHcm = msrpToShowroomPrice(800_000_000, ev);
   assert.equal(rollingPriceIn(evHcm, ev, findProvince("ha-noi")), evHcm);
-  assert.equal(rollingPriceIn(evHcm, ev, findProvince("hue")), evHcm - 19_000_000);
+  assert.equal(rollingPriceIn(evHcm, ev, findProvince("hue")), evHcm - 14_000_000);
   const used = { ...sedan, condition: "USED" };
   assert.equal(rollingPriceIn(500_000_000, used, findProvince("ca-mau")), 500_000_000);
 });
