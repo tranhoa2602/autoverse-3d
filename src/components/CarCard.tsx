@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { currentProvince } from "@/lib/current-province";
 import { formatKm, LABELS, segment } from "@/lib/format";
@@ -26,7 +27,9 @@ export default async function CarCard({ car }: Props) {
         style={{ padding: 10, borderRadius: 14, "--spotlight-card-surface": "transparent", "--spotlight-card-shadow": "none" } as React.CSSProperties}>
       <div className="card-media">
         {image ? (
-          <img src={image} alt={`${title} ${car.year}`} loading="lazy" className={localPhoto || car.imageUrl ? "" : "is-render"} />
+          // Local files get resized WebP per screen; remote (Wikimedia) URLs pass through untouched.
+          <Image src={image} alt={`${title} ${car.year}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px"
+            unoptimized={!image.startsWith("/")} className={localPhoto || car.imageUrl ? "" : "is-render"} />
         ) : (
           // No photo/render yet: body-style silhouette lit in the car’s first paint colour.
           <div className="card-ph" style={{ "--tone": car.colors[0] } as React.CSSProperties} aria-hidden>

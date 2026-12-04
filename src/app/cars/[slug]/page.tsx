@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -63,7 +64,8 @@ export default async function CarPage({ params }: { params: Params }) {
           {car.modelCredit && <p className="credit">Mô hình 3D: {car.modelCredit}</p>}
           {photoUrl && (
             <figure className="photo">
-              <img src={photoUrl} alt={`${car.make} ${car.model}`} loading="lazy" />
+              <Image src={photoUrl} alt={`${car.make} ${car.model}`} width={1280} height={720}
+                sizes="(max-width: 1000px) 100vw, 60vw" unoptimized={!photoUrl.startsWith("/")} />
               {!photoUrl.startsWith("/images/cars/") && car.imageCredit && <figcaption className="credit">{car.imageCredit}</figcaption>}
             </figure>
           )}
