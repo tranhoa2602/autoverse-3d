@@ -1,6 +1,5 @@
 "use client";
 
-import ThreeSixtyRoundedIcon from "@mui/icons-material/ThreeSixtyRounded";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -33,10 +32,6 @@ export default function CarViewer({ colors, modelUrl, autoRotate, spin }: {
     <div ref={wrapRef} className="viewer" data-lenis-prevent>
       {seen ? <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} active={inView} spin={spin} />
         : <div className="viewer-loading">Đang tải mô hình 3D…</div>}
-      <span className="viewer-hint" aria-hidden>
-        <ThreeSixtyRoundedIcon sx={{ fontSize: 15, verticalAlign: "middle", marginRight: "5px" }} />
-        Kéo xoay · Cuộn để zoom
-      </span>
       {colors.length > 1 && (
         <div className="viewer-overlay" role="group" aria-label="Chọn màu sơn">
           {colors.map((c) => (
