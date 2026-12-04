@@ -31,12 +31,19 @@ export default function SmoothScroll() {
       lenis.scrollTo(0, { immediate: true });
     }
     lenis.on("scroll", ScrollTrigger.update);
+    // A link clicked while the wheel glide is still running: stop the glide, or Lenis drags the
+    // window back down after Next scrolls the new page to the top.
+    const stopGlide = (e: MouseEvent) => {
+      if (lenis.isScrolling && (e.target as Element).closest?.("a[href]")) lenis.scrollTo(window.scrollY, { immediate: true });
+    };
+    document.addEventListener("click", stopGlide, true);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     ScrollTrigger.refresh();
     return () => {
       window.removeEventListener("beforeunload", resetOnUnload);
+      document.removeEventListener("click", stopGlide, true);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

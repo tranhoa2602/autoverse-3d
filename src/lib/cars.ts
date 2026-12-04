@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 import { mergeBrandCounts } from "./catalog";
 import { LABELS } from "./format";
+import { localCarPhoto } from "./thumbs";
 import { BODY_TYPES, type CarQuery } from "./validation";
 
 const dealerPublic = { select: { slug: true, name: true, phone: true, city: true } } as const;
@@ -65,15 +66,18 @@ export async function listBrandNames(): Promise<string[]> {
 
 export async function getCatalog() {
   const published = { status: "PUBLISHED" } as const;
-  const [brands, byMake, byBody] = await Promise.all([
+  const [brands, byMake, byBody, faces] = await Promise.all([
     db.brand.findMany({ select: { slug: true, name: true, country: true } }),
     db.car.groupBy({ by: ["make"], where: published, _count: { _all: true } }),
     db.car.groupBy({ by: ["bodyType"], where: published, _count: { _all: true } }),
+    // Priciest first: each body type is shown by its most striking car that has a real photo.
+    db.car.findMany({ where: published, select: { slug: true, bodyType: true }, orderBy: [{ priceVnd: "desc" }, { id: "asc" }] }),
   ]);
   return {
     brands: mergeBrandCounts(brands, byMake.map((r) => ({ make: r.make, count: r._count._all }))),
     bodyTypes: BODY_TYPES.map((key) => ({
       key, label: LABELS[key], listingCount: byBody.find((r) => r.bodyType === key)?._count._all ?? 0,
+      photo: faces.filter((c) => c.bodyType === key).map((c) => localCarPhoto(c.slug)).find(Boolean) ?? null,
     })),
   };
 }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import CarCard from "@/components/CarCard";
 import CinemaHero from "@/components/motion/CinemaHero";
@@ -52,7 +53,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="container section" id="hang-xe">
+      <section className="container section brands-home" id="hang-xe">
         <div className="section-head">
           <h2>{dict.home.brandsHeading(catalog.brands.length)}</h2>
           <Link href="/brands" className="link-more">{dict.home.allBrands}</Link>
@@ -65,11 +66,16 @@ export default async function Home() {
         <BodyTypeStrip bodyTypes={catalog.bodyTypes} />
       </section>
 
-      <section className="container section">
-        <div className="section-head"><h2>{dict.home.howItWorks}</h2></div>
-        <ol className="steps">
-          {dict.home.steps.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}
-        </ol>
+      <section className="container section steps-split">
+        <div>
+          <div className="section-head"><h2>{dict.home.howItWorks}</h2></div>
+          <ol className="steps">
+            {dict.home.steps.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}
+          </ol>
+        </div>
+        <div className="steps-photo">
+          <Image src="/images/cars/bmw-m5-touring-g99-phev-2025.jpg" alt="BMW M5 Touring 2025" fill sizes="(max-width: 900px) 100vw, 50vw" />
+        </div>
       </section>
     </>
   );

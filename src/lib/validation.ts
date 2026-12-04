@@ -81,3 +81,16 @@ export const leadQuerySchema = z.object({
   cursor: optional(z.string().max(40)),
   limit: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(100).default(50)),
 });
+
+// Customer accounts. Email is lower-cased so "A@x.vn" and "a@x.vn" are one account.
+const accountEmail = z.string().trim().toLowerCase().pipe(z.email("Email không hợp lệ").max(254));
+export const registerSchema = z.object({
+  name: z.string().trim().min(2, "Nhập họ tên").max(80),
+  email: accountEmail,
+  phone: optional(z.string().trim().regex(/^(\+84|0)\d{9,10}$/, "Số điện thoại không hợp lệ")),
+  password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự").max(128, "Mật khẩu tối đa 128 ký tự"),
+});
+export const loginSchema = z.object({
+  email: accountEmail,
+  password: z.string().min(1, "Nhập mật khẩu").max(128),
+});

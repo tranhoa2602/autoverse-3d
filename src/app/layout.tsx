@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import "lenis/dist/lenis.css";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import HeaderAuth from "@/components/HeaderAuth";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import ProvincePlate from "@/components/ProvincePlate";
 import ShowroomChat from "@/components/ShowroomChat";
+import { currentCustomer } from "@/lib/auth";
 import { currentLocale } from "@/lib/current-locale";
 import { currentProvince } from "@/lib/current-province";
 import { getDict } from "@/lib/i18n";
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [province, locale] = await Promise.all([currentProvince(), currentLocale()]);
+  const [province, locale, customer] = await Promise.all([currentProvince(), currentLocale(), currentCustomer()]);
   const dict = getDict(locale);
   return (
     <html lang={locale} className={`dark ${sans.variable} ${display.variable}`}>
@@ -52,14 +55,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="header-right">
               <ProvincePlate provinceId={province.id} locale={locale} />
               <LocaleSwitcher locale={locale} />
+              <Suspense fallback={null}>
+                <HeaderAuth customer={customer && { name: customer.name, email: customer.email }}
+                  labels={{ login: dict.nav.login, register: dict.nav.register, logout: dict.nav.logout, account: dict.nav.account }} />
+              </Suspense>
             </div>
           </div>
         </header>
         <main>{children}</main>
         <footer className="footer">
-          <div className="container footer-inner">
-            <p><b className="logo">AutoVerse</b><br />{dict.footer.tagline}</p>
-            <p className="muted">{dict.footer.disclaimer} © {new Date().getFullYear()} AutoVerse</p>
+          <div className="container">
+            <div className="footer-top">
+              <p className="footer-tagline">{dict.footer.tagline}</p>
+              <nav className="footer-nav" aria-label="Chân trang">
+                <Link href="/cars">{dict.nav.cars}</Link>
+                <Link href="/cars?condition=NEW">{dict.nav.newCars}</Link>
+                <Link href="/brands">{dict.nav.brands}</Link>
+              </nav>
+            </div>
+            <p className="footer-mark" aria-hidden>AutoVerse</p>
+            <p className="muted footer-legal">{dict.footer.disclaimer} © {new Date().getFullYear()} AutoVerse</p>
           </div>
         </footer>
         <ShowroomChat locale={locale} />

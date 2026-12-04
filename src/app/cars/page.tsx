@@ -10,7 +10,14 @@ export const metadata: Metadata = { title: "Danh sách xe" };
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function CarsPage({ searchParams }: { searchParams: SP }) {
-  const raw = await searchParams;
+  const raw = { ...(await searchParams) };
+  // Without JS the price select arrives as "min-max"; with JS Filters already sends minPrice/maxPrice.
+  if (typeof raw.price === "string") {
+    const [min, max] = raw.price.split("-");
+    raw.minPrice ??= min || undefined;
+    raw.maxPrice ??= max || undefined;
+    delete raw.price;
+  }
   const parsed = carQuerySchema.safeParse(raw);
   const q = parsed.success ? parsed.data : carQuerySchema.parse({});
   const [{ items, total, nextCursor, prevCursor }, makes] = await Promise.all([listCars(q), listBrandNames()]);
@@ -27,9 +34,9 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
     <div className="container">
       <header className="page-head">
         <h1>Xe đang bán</h1>
-        <p className="muted"><strong className="count">{total.toLocaleString("vi-VN")} xe</strong> phù hợp. Xe có nhãn 3D xoay được 360° bằng mô hình thật.</p>
+        <p className="muted">Xe có dấu 360° xoay được bằng mô hình 3D thật. Giá lọc theo giá niêm yết, thẻ xe hiện giá lăn bánh tại tỉnh bạn.</p>
       </header>
-      <Filters q={q} makes={makes} />
+      <Filters q={q} makes={makes} total={total} />
       {items.length ? (
         <div className="grid">{items.map((c) => <CarCard key={c.id} car={c} />)}</div>
       ) : (
