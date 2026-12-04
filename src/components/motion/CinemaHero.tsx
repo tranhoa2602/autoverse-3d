@@ -277,7 +277,8 @@ export default function CinemaHero({ prices, provinceId, total }: {
       lights.current = p.lights;
     };
     const mm = gsap.matchMedia();
-    mm.add({ wide: "(min-width: 721px)", narrow: "(max-width: 720px)" }, (ctx) => {
+    // narrow must match the stacked-hero @media in globals.css; wide is its exact complement.
+    mm.add({ wide: "(min-width: 1025px), (min-width: 721px) and (orientation: landscape)", narrow: "(max-width: 720px), (orientation: portrait) and (max-width: 1024px)" }, (ctx) => {
       const { wide } = ctx.conditions as { wide: boolean };
       const tl = gsap.timeline({
         defaults: { ease: "none" },
