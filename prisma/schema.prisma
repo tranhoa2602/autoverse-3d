@@ -119,3 +119,27 @@ model Lead {
   @@index([carId, createdAt])
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])
 }
+
+// Customer accounts (email + password). Email is stored lower-cased so lookups are exact.
+model Customer {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String? // null for accounts created with Google
+  googleId     String?   @unique // Google "sub" claim
+  name         String
+  phone        String?
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+// Only the SHA-256 of the cookie token is stored, so a DB leak does not hand out live sessions.
+model Session {
+  id         String   @id // sha256(token), hex
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+  @@index([expiresAt])
+}

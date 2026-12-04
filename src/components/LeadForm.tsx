@@ -4,7 +4,10 @@ import { useState } from "react";
 
 type Errors = Record<string, string[] | undefined>;
 
-export default function LeadForm({ carId }: { carId: string }) {
+type Prefill = { name: string; phone: string | null; email: string } | null;
+
+// A logged-in customer's details are filled in; they can still edit them for this request.
+export default function LeadForm({ carId, customer }: { carId: string; customer?: Prefill }) {
   const [type, setType] = useState<"CONTACT" | "TEST_DRIVE">("TEST_DRIVE");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [errors, setErrors] = useState<Errors>({});
@@ -47,9 +50,9 @@ export default function LeadForm({ carId }: { carId: string }) {
         <button type="button" className="btn"
           aria-pressed={type === "CONTACT"} onClick={() => setType("CONTACT")}>Liên hệ</button>
       </div>
-      <label>Họ tên<input className="input" name="name" required autoComplete="name" />{err("name")}</label>
-      <label>Số điện thoại<input className="input" name="phone" required type="tel" autoComplete="tel" />{err("phone")}</label>
-      <label>Email (tuỳ chọn)<input className="input" name="email" type="email" autoComplete="email" />{err("email")}</label>
+      <label>Họ tên<input className="input" name="name" required autoComplete="name" defaultValue={customer?.name} />{err("name")}</label>
+      <label>Số điện thoại<input className="input" name="phone" required type="tel" autoComplete="tel" defaultValue={customer?.phone ?? undefined} />{err("phone")}</label>
+      <label>Email (tuỳ chọn)<input className="input" name="email" type="email" autoComplete="email" defaultValue={customer?.email} />{err("email")}</label>
       {type === "TEST_DRIVE" && (
         <label>Thời gian mong muốn<input className="input" name="preferredAt" type="datetime-local" required />{err("preferredAt")}</label>
       )}

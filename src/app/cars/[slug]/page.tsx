@@ -6,6 +6,7 @@ import { cache } from "react";
 import BackButton from "@/components/BackButton";
 import CarViewer from "@/components/CarViewer";
 import LeadForm from "@/components/LeadForm";
+import { currentCustomer } from "@/lib/auth";
 import { getCar } from "@/lib/cars";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 import { currentProvince } from "@/lib/current-province";
@@ -91,7 +92,7 @@ export default async function CarPage({ params }: { params: Params }) {
             <div><strong>{car.dealer.name}</strong><div className="muted">{car.dealer.city}</div></div>
             <a className="btn btn-sm" href={`tel:${car.dealer.phone}`}>Gọi {car.dealer.phone}</a>
           </div>
-          {car.status === "SOLD" ? <p className="panel">Xe này đã bán.</p> : <div id="dat-lich"><LeadForm carId={car.id} /></div>}
+          {car.status === "SOLD" ? <p className="panel">Xe này đã bán.</p> : <div id="dat-lich"><LeadForm carId={car.id} customer={await currentCustomer()} /></div>}
         </aside>
       </div>
     </div>
