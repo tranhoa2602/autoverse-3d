@@ -50,7 +50,8 @@ export default function CinemaHero({ prices, provinceId, total }: {
   const flips = useMemo(() => {
     if (!prices) return [];
     const mine = prices.find((p) => p.id === provinceId) ?? prices[0];
-    return [...prices.filter((p, i) => i % 5 === 0 && p.id !== mine.id), mine];
+    // Fixed length (6 samples + mine): a length change re-runs the pinned timeline below.
+    return [...prices.filter((p, i) => i % 5 === 0 && p.id !== mine.id).slice(0, 6), mine];
   }, [prices, provinceId]);
   const [flip, setFlip] = useState(flips.length - 1);
   useEffect(() => setFlip(flips.length - 1), [flips.length]);
@@ -135,7 +136,7 @@ export default function CinemaHero({ prices, provinceId, total }: {
       return () => { proxy.t = 0; setPose(); setFlip(flips.length - 1); };
     });
     return () => mm.revert();
-  }, { scope: root, dependencies: [cine, flips.length] });
+  }, { scope: root, dependencies: [cine, flips.length], revertOnUpdate: true }); // revert old pin before re-pinning
 
   const stage = tier === "high" ? (
     <CarScene color={HERO.paints[paint].hex} modelUrl={HERO.modelUrl} view="front" spin={spin} lights={lights} intro={intro}
