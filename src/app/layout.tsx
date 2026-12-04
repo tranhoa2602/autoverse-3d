@@ -25,13 +25,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SmoothScroll />
         <header className="header">
           <div className="container header-inner">
-            <Link href="/" className="logo" aria-label="AutoVerse — trang chủ">AutoVerse</Link>
+            <Link href="/" className="logo-link" aria-label="AutoVerse — trang chủ">
+              <svg className="logo-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden>
+                <defs>
+                  <linearGradient id="av-gold" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#fff0cf" />
+                    <stop offset="52%" stopColor="#ffb547" />
+                    <stop offset="100%" stopColor="#ff5e3a" />
+                  </linearGradient>
+                </defs>
+                <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#12141b" stroke="url(#av-gold)" strokeWidth="1.6" />
+                <path d="M8.5 25.5L16.2 9.5H19.8L27.5 25.5H23.7L22.1 22H13.9L12.3 25.5H8.5ZM15.3 18.8H20.7L18 12.9L15.3 18.8Z" fill="url(#av-gold)" />
+                <path d="M11 27.6H25" stroke="url(#av-gold)" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+              </svg>
+              <span className="logo">AutoVerse</span>
+            </Link>
             <nav className="nav" aria-label="Chính">
               <Link href="/cars">Xe đang bán</Link>
               <Link href="/cars?condition=NEW">Xe mới</Link>
               <Link href="/brands">Hãng xe</Link>
             </nav>
-            <ProvincePlate provinceId={province.id} />
+            <div className="header-right">
+              <ProvincePlate provinceId={province.id} />
+            </div>
           </div>
         </header>
         <main>{children}</main>

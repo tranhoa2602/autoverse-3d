@@ -23,8 +23,8 @@ export type ProvincePrice = { id: string; name: string; code: string; price: num
 
 const ty = (n: number) => `${(n / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỷ`;
 
-// Persists across Next.js client-side <Link href="/"> navigations (clicking AutoVerse logo),
-// while resetting cleanly on a real page load / F5 reload.
+// Persists across Next.js client-side <Link href="/"> navigations and F5 reloads in the same tab.
+const SESSION_KEY = "autoverse_started_v1";
 let introPlayedThisLoad = false;
 
 // Home page opening, pinned and scrubbed by scroll:
@@ -146,6 +146,7 @@ export default function CinemaHero({ prices, provinceId, total }: {
   // Called directly inside the user click/tap gesture to unlock audio on all browsers
   const handleIgnite = useCallback(() => {
     if (entered) return;
+    try { window.sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
     const startup = ensureAudio();
     if (audioCtxRef.current?.state === "suspended") {
       void audioCtxRef.current.resume();
@@ -191,6 +192,15 @@ export default function CinemaHero({ prices, provinceId, total }: {
   }, [prices]);
 
   useEffect(() => {
+    // Skip START ENGINE gate if already started once in this browser tab (e.g. accidental F5 reload)
+    try {
+      if (window.sessionStorage.getItem(SESSION_KEY) === "1") {
+        introPlayedThisLoad = true;
+        intro.current = 2;
+        setEntered(true);
+        setOpened(true);
+      }
+    } catch {}
     // ?tier=high|mid|low forces a level, for checking each one on any machine.
     const forced = new URLSearchParams(location.search).get("tier");
     setTier(forced === "high" || forced === "mid" || forced === "low" ? forced : detectTier());
@@ -307,7 +317,7 @@ export default function CinemaHero({ prices, provinceId, total }: {
   return (
     <section ref={root} className="cine" data-tier={tier ?? "pending"} data-stage-ready={stageReady || undefined} data-intro={opened ? undefined : ""} aria-label={`Giới thiệu ${HERO.name}`}>
       <noscript><style>{".cine-late, .cine-stage, .cine-copy, .cine-poster, .header, .chat-root { opacity: 1 !important; visibility: visible !important } .cine-gate { display: none !important }"}</style></noscript>
-      {!entered && (
+      {tier !== null && !entered && (
         <div
           className="cine-gate"
           role="button"
