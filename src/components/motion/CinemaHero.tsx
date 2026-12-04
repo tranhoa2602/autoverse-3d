@@ -23,6 +23,10 @@ export type ProvincePrice = { id: string; name: string; code: string; price: num
 
 const ty = (n: number) => `${(n / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỷ`;
 
+// Persists across Next.js client-side <Link href="/"> navigations (clicking AutoVerse logo),
+// while resetting cleanly on a real page load / F5 reload.
+let introPlayedThisLoad = false;
+
 // Home page opening, pinned and scrubbed by scroll:
 // 1. head-on in the dark, headlamps burning, headline above;
 // 2. lamps fade, the studio lights come up, the car shrinks and turns, its name and specs appear;
@@ -35,16 +39,141 @@ export default function CinemaHero({ prices, provinceId, total }: {
   const progress = useRef(0); // intro t, 0..1
   const spin = useRef(0);
   const lights = useRef(1);
-  const intro = useRef(0); // page-open sequence, see CarScene's intro prop
-  const [opened, setOpened] = useState(false); // open sequence done: header, headline and chat appear
+  const intro = useRef(introPlayedThisLoad ? 2 : 0); // page-open sequence, see CarScene's intro prop
+  const [opened, setOpened] = useState(introPlayedThisLoad); // open sequence done: header, headline and chat appear
   const [tier, setTier] = useState<Tier | null>(null);
   const [paint, setPaint] = useState(0);
   const [inView, setInView] = useState(true);
   const [stageReady, setStageReady] = useState(false);
   const [interactive, setInteractive] = useState(false); // scroll finished: drag to turn, zoom buttons / Ctrl+wheel
   const [zoomAction, setZoomAction] = useState<ZoomAction | null>(null);
+  const [entered, setEntered] = useState(introPlayedThisLoad); // skips START ENGINE gate on client-side return to home
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
+  const fadeIntervalRef = useRef<number | null>(null);
   const zoom = (delta: number) => setZoomAction((z) => ({ seq: (z?.seq ?? 0) + 1, delta }));
   const markReady = useCallback(() => setStageReady(true), []);
+
+  // Clean warm bass boost without overdrive/distortion
+  const attachCleanBassEq = useCallback((el: HTMLAudioElement) => {
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new AC();
+      const ctx = audioCtxRef.current;
+      const src = ctx.createMediaElementSource(el);
+      const lowShelf = ctx.createBiquadFilter();
+      lowShelf.type = "lowshelf";
+      lowShelf.frequency.value = 120;
+      lowShelf.gain.value = 5.5;
+      const gain = ctx.createGain();
+      gain.gain.value = 1.4;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -3;
+      comp.ratio.value = 4;
+      src.connect(lowShelf).connect(gain).connect(comp).connect(ctx.destination);
+    } catch {
+      // Fallback to direct <audio>
+    }
+  }, []);
+
+  const ensureAudio = useCallback(() => {
+    if (typeof window === "undefined") return null;
+    if (!audioRef.current) {
+      const a = new Audio(HERO.startupAudioUrl);
+      a.preload = "auto";
+      attachCleanBassEq(a);
+      audioRef.current = a;
+    }
+    return audioRef.current;
+  }, [attachCleanBassEq]);
+
+  const stopStartupSound = useCallback(() => {
+    if (fadeTimerRef.current !== null) {
+      window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+    if (fadeIntervalRef.current !== null) {
+      window.clearInterval(fadeIntervalRef.current);
+      fadeIntervalRef.current = null;
+    }
+    const a = audioRef.current;
+    if (a) {
+      a.pause();
+      a.currentTime = 0;
+    }
+  }, []);
+
+  const fadeOutStartupSound = useCallback((durationMs = 650) => {
+    const el = audioRef.current;
+    if (!el || el.paused) return;
+    if (fadeIntervalRef.current !== null) window.clearInterval(fadeIntervalRef.current);
+    const steps = Math.max(1, Math.round(durationMs / 40));
+    const stepDrop = el.volume / steps;
+    fadeIntervalRef.current = window.setInterval(() => {
+      const nextVol = Math.max(0, el.volume - stepDrop);
+      el.volume = nextVol;
+      if (nextVol <= 0.01) stopStartupSound();
+    }, 40);
+  }, [stopStartupSound]);
+
+  const scheduleSoundFadeOut = useCallback((delayMs = 1500, fadeMs = 650) => {
+    if (fadeTimerRef.current !== null) window.clearTimeout(fadeTimerRef.current);
+    fadeTimerRef.current = window.setTimeout(() => {
+      fadeTimerRef.current = null;
+      fadeOutStartupSound(fadeMs);
+    }, delayMs);
+  }, [fadeOutStartupSound]);
+
+  const startStartupSound = useCallback(async () => {
+    const startup = ensureAudio();
+    if (!startup) return;
+    stopStartupSound();
+    if (audioCtxRef.current?.state === "suspended") {
+      await audioCtxRef.current.resume().catch(() => {});
+    }
+    startup.muted = false;
+    startup.currentTime = 0;
+    startup.volume = 1;
+    try {
+      await startup.play();
+    } catch {
+      // Ignore if browser blocks playback
+    }
+  }, [ensureAudio, stopStartupSound]);
+
+  // Called directly inside the user click/tap gesture to unlock audio on all browsers
+  const handleIgnite = useCallback(() => {
+    if (entered) return;
+    const startup = ensureAudio();
+    if (audioCtxRef.current?.state === "suspended") {
+      void audioCtxRef.current.resume();
+    }
+    if (startup) {
+      if (tier === "high" && !stageReady) {
+        startup.muted = true;
+        startup.play().then(() => {
+          startup.pause();
+          startup.currentTime = 0;
+          startup.muted = false;
+        }).catch(() => { startup.muted = false; });
+      } else {
+        void startStartupSound();
+      }
+    }
+    setEntered(true);
+  }, [entered, ensureAudio, tier, stageReady, startStartupSound]);
+
+  useEffect(() => {
+    ensureAudio();
+    return () => {
+      stopStartupSound();
+      audioRef.current = null;
+      void audioCtxRef.current?.close();
+      audioCtxRef.current = null;
+    };
+  }, [ensureAudio, stopStartupSound]);
 
   // Scrub through a handful of provinces and always land on the visitor's own.
   const flips = useMemo(() => {
@@ -68,26 +197,56 @@ export default function CinemaHero({ prices, provinceId, total }: {
   }, []);
   const cine = tier === "high" || tier === "mid";
 
-  // Open in the dark: headlamps flicker on, the studio comes up, then the page appears.
-  // High tier waits for the model (max 5s); other tiers flicker the poster/frames instead.
+  // Open in the dark: once the user taps the ignition gate, headlamps flicker on + V12 roars,
+  // studio lights come up, then the sound fades out cleanly as the page finishes opening.
   useEffect(() => {
     if (!tier) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { intro.current = 2; setOpened(true); return; }
+    if (introPlayedThisLoad) {
+      intro.current = 2;
+      setEntered(true);
+      setOpened(true);
+      return;
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      introPlayedThisLoad = true;
+      setEntered(true);
+      intro.current = 2;
+      setOpened(true);
+      return;
+    }
+    if (!entered) return;
     if (tier === "high" && !stageReady) {
-      const t = setTimeout(() => { intro.current = 2; setOpened(true); }, 5000);
+      const t = setTimeout(() => { introPlayedThisLoad = true; intro.current = 2; setOpened(true); stopStartupSound(); }, 5000);
       return () => clearTimeout(t);
     }
-    const tl = gsap.timeline({ delay: 0.4 });
+    const tl = gsap.timeline({
+      delay: 0.65,
+      onComplete: () => {
+        introPlayedThisLoad = true;
+        scheduleSoundFadeOut(1500, 650);
+      },
+    });
+    tl.call(() => {
+      // If handleIgnite already started audio, keep it running; otherwise start it now
+      if (!audioRef.current || audioRef.current.paused) {
+        void startStartupSound();
+      }
+    }, [], 0);
     if (tier === "high") {
+      intro.current = 0;
       tl.to(intro, { keyframes: [{ current: 0.8, duration: 0.08 }, { current: 0.1, duration: 0.1 }, { current: 1, duration: 0.5, ease: "power2.out" }] })
         .to(intro, { current: 2, duration: 1.2, ease: "power1.inOut" }, "+=0.5");
     } else {
       tl.fromTo(root.current!.querySelector(".cine-stage"), { autoAlpha: 0 },
-        { keyframes: [{ autoAlpha: 0.8, duration: 0.08 }, { autoAlpha: 0.1, duration: 0.1 }, { autoAlpha: 1, duration: 0.6 }] });
+        { keyframes: [{ autoAlpha: 0.8, duration: 0.08 }, { autoAlpha: 0.1, duration: 0.1 }, { autoAlpha: 1, duration: 0.6 }] })
+        .to({}, { duration: 1.0 });
     }
-    tl.call(() => setOpened(true), [], tier === "high" ? "-=0.9" : "+=0.4");
-    return () => { tl.kill(); };
-  }, [tier, stageReady]);
+    tl.call(() => setOpened(true), [], tier === "high" ? "-=0.9" : "-=0.7");
+    return () => {
+      tl.kill();
+      stopStartupSound();
+    };
+  }, [tier, entered, stageReady, startStartupSound, scheduleSoundFadeOut, stopStartupSound]);
 
   useEffect(() => {
     const el = root.current;
@@ -147,7 +306,33 @@ export default function CinemaHero({ prices, provinceId, total }: {
 
   return (
     <section ref={root} className="cine" data-tier={tier ?? "pending"} data-stage-ready={stageReady || undefined} data-intro={opened ? undefined : ""} aria-label={`Giới thiệu ${HERO.name}`}>
-      <noscript><style>{".cine-late, .cine-stage, .cine-copy, .cine-poster, .header, .chat-root { opacity: 1 !important; visibility: visible !important }"}</style></noscript>
+      <noscript><style>{".cine-late, .cine-stage, .cine-copy, .cine-poster, .header, .chat-root { opacity: 1 !important; visibility: visible !important } .cine-gate { display: none !important }"}</style></noscript>
+      {!entered && (
+        <div
+          className="cine-gate"
+          role="button"
+          tabIndex={0}
+          onClick={handleIgnite}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleIgnite();
+            }
+          }}
+          aria-label="Chạm để khởi động showroom AutoVerse 3D kèm âm thanh động cơ"
+        >
+          <div className="cine-gate-brand">
+            <span className="cine-gate-dot" aria-hidden />
+            <span>AUTOVERSE</span>
+          </div>
+          <div className="cine-gate-btn" aria-hidden>
+            <span className="cine-gate-ring" />
+            <span className="cine-gate-label">START</span>
+            <small>ENGINE</small>
+          </div>
+          <p className="cine-gate-hint">Chạm để khởi động Showroom 3D</p>
+        </div>
+      )}
       <p className="cine-name" aria-hidden>{HERO.name}</p>
 
       <div className="cine-stage">

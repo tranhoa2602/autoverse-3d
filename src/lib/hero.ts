@@ -4,6 +4,7 @@ export const HERO = {
   slug: "lamborghini-revuelto-2024",
   name: "Revuelto",
   modelUrl: "/models/lamborghini-revuelto-2024.glb",
+  startupAudioUrl: "/audio/lamborghini-startup.mp3",
   paints: [
     { hex: "#ff8a00", name: "Cam Arancio" },
     { hex: "#e6e6e6", name: "Trắng Bianco" },
