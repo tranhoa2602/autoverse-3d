@@ -35,7 +35,7 @@ export function getLocaleOption(code: Locale): LocaleOption {
 }
 
 export type Dict = {
-  nav: { cars: string; newCars: string; brands: string; selectCountry: string; countryMenuTitle: string; login: string; register: string; logout: string; account: string };
+  nav: { cars: string; newCars: string; brands: string; dealers: string; selectCountry: string; countryMenuTitle: string; login: string; register: string; logout: string; account: string };
   footer: { tagline: string; disclaimer: string };
   home: {
     heroTitle: string;
@@ -96,7 +96,7 @@ export type Dict = {
 
 const DICT: Record<Locale, Dict> = {
   vi: {
-    nav: { cars: "Xe đang bán", newCars: "Xe mới", brands: "Hãng xe", selectCountry: "Chọn quốc gia & ngôn ngữ", countryMenuTitle: "Quốc gia · Ngôn ngữ", login: "Đăng nhập", register: "Đăng ký", logout: "Đăng xuất", account: "Tài khoản" },
+    nav: { cars: "Xe đang bán", newCars: "Xe mới", brands: "Hãng xe", dealers: "Đại lý", selectCountry: "Chọn quốc gia & ngôn ngữ", countryMenuTitle: "Quốc gia · Ngôn ngữ", login: "Đăng nhập", register: "Đăng ký", logout: "Đăng xuất", account: "Tài khoản" },
     footer: {
       tagline: "Showroom xe trực tuyến cho cả 34 tỉnh, thành. Xem xe 360°, biết giá lăn bánh nơi bạn đăng ký, đặt lái thử tại đại lý gần nhất.",
       disclaimer: "Giá lăn bánh là ước tính theo lệ phí trước bạ và phí biển số của từng tỉnh.",
@@ -172,7 +172,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   en: {
-    nav: { cars: "Inventory", newCars: "New Cars", brands: "Brands", selectCountry: "Select country & language", countryMenuTitle: "Country · Language", login: "Log in", register: "Sign up", logout: "Log out", account: "Account" },
+    nav: { cars: "Inventory", newCars: "New Cars", brands: "Brands", dealers: "Dealers", selectCountry: "Select country & language", countryMenuTitle: "Country · Language", login: "Log in", register: "Sign up", logout: "Log out", account: "Account" },
     footer: {
       tagline: "Online 3D car showroom serving all 34 provinces in Vietnam. Rotate 360°, check exact on-road prices, and book a test drive nearby.",
       disclaimer: "On-road prices are estimated using each province's registration tax and license plate fee.",
@@ -248,7 +248,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   ja: {
-    nav: { cars: "販売中の車", newCars: "新車", brands: "ブランド", selectCountry: "国と言語を選択", countryMenuTitle: "国 · 言語", login: "ログイン", register: "新規登録", logout: "ログアウト", account: "アカウント" },
+    nav: { cars: "販売中の車", newCars: "新車", brands: "ブランド", dealers: "販売店", selectCountry: "国と言語を選択", countryMenuTitle: "国 · 言語", login: "ログイン", register: "新規登録", logout: "ログアウト", account: "アカウント" },
     footer: {
       tagline: "ベトナム全34省・市対応のオンライン3Dショールーム。360°確認、地域別乗り出し価格、試乗予約まで。",
       disclaimer: "乗り出し価格は各地域の登録税およびナンバープレート手数料に基づく概算です。",
@@ -324,7 +324,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   ko: {
-    nav: { cars: "판매 차량", newCars: "신차", brands: "브랜드", selectCountry: "국가 및 언어 선택", countryMenuTitle: "국가 · 언어", login: "로그인", register: "회원가입", logout: "로그아웃", account: "계정" },
+    nav: { cars: "판매 차량", newCars: "신차", brands: "브랜드", dealers: "딜러", selectCountry: "국가 및 언어 선택", countryMenuTitle: "국가 · 언어", login: "로그인", register: "회원가입", logout: "로그아웃", account: "계정" },
     footer: {
       tagline: "베트남 34개 성·시 전역 지원 3D 온라인 쇼룸. 360° 관람, 지역별 출고가 계산, 시승 예약까지.",
       disclaimer: "출고가는 각 지역의 취득세 및 번호판 등록비를 기준으로 산출된 예상가입니다.",
@@ -400,7 +400,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   zh: {
-    nav: { cars: "在售车型", newCars: "新车", brands: "品牌", selectCountry: "选择国家与语言", countryMenuTitle: "国家 · 语言", login: "登录", register: "注册", logout: "退出登录", account: "账户" },
+    nav: { cars: "在售车型", newCars: "新车", brands: "品牌", dealers: "经销商", selectCountry: "选择国家与语言", countryMenuTitle: "国家 · 语言", login: "登录", register: "注册", logout: "退出登录", account: "账户" },
     footer: {
       tagline: "覆盖越南全境34省市的在线3D汽车展厅。360°全景看车、精准落地价、全国预约试驾。",
       disclaimer: "落地价根据各省市购置税及牌照费用估算，仅供参考。",
@@ -476,7 +476,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   fr: {
-    nav: { cars: "Véhicules", newCars: "Neufs", brands: "Marques", selectCountry: "Choisir le pays et la langue", countryMenuTitle: "Pays · Langue", login: "Connexion", register: "Inscription", logout: "Déconnexion", account: "Compte" },
+    nav: { cars: "Véhicules", newCars: "Neufs", brands: "Marques", dealers: "Concessionnaires", selectCountry: "Choisir le pays et la langue", countryMenuTitle: "Pays · Langue", login: "Connexion", register: "Inscription", logout: "Déconnexion", account: "Compte" },
     footer: {
       tagline: "Showroom automobile 3D en ligne pour les 34 provinces du Vietnam. Vue 360°, prix clé en main exact et essai en concession.",
       disclaimer: "Les prix clé en main sont estimés selon la taxe d'immatriculation et les frais de plaque de chaque province.",
@@ -552,7 +552,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   de: {
-    nav: { cars: "Fahrzeuge", newCars: "Neuwagen", brands: "Marken", selectCountry: "Land & Sprache wählen", countryMenuTitle: "Land · Sprache", login: "Anmelden", register: "Registrieren", logout: "Abmelden", account: "Konto" },
+    nav: { cars: "Fahrzeuge", newCars: "Neuwagen", brands: "Marken", dealers: "Händler", selectCountry: "Land & Sprache wählen", countryMenuTitle: "Land · Sprache", login: "Anmelden", register: "Registrieren", logout: "Abmelden", account: "Konto" },
     footer: {
       tagline: "Online-3D-Autoshowroom für alle 34 Provinzen Vietnams. 360°-Ansicht, exakte Endpreise und Probefahrt-Buchung.",
       disclaimer: "Endpreise sind Schätzungen inklusive regionaler Zulassungssteuer und Kennzeichengebühr.",
@@ -628,7 +628,7 @@ const DICT: Record<Locale, Dict> = {
     },
   },
   th: {
-    nav: { cars: "รถพร้อมขาย", newCars: "รถใหม่", brands: "แบรนด์", selectCountry: "เลือกประเทศและภาษา", countryMenuTitle: "ประเทศ · ภาษา", login: "เข้าสู่ระบบ", register: "สมัครสมาชิก", logout: "ออกจากระบบ", account: "บัญชี" },
+    nav: { cars: "รถพร้อมขาย", newCars: "รถใหม่", brands: "แบรนด์", dealers: "ตัวแทนจำหน่าย", selectCountry: "เลือกประเทศและภาษา", countryMenuTitle: "ประเทศ · ภาษา", login: "เข้าสู่ระบบ", register: "สมัครสมาชิก", logout: "ออกจากระบบ", account: "บัญชี" },
     footer: {
       tagline: "โชว์รูมรถยนต์ 3D ออนไลน์ครอบคลุมทั้ง 34 จังหวัดในเวียดนาม หมุนดู 360° คำนวณราคาพร้อมขับ และจองทดลองขับ",
       disclaimer: "ราคาพร้อมขับเป็นการประมาณการตามภาษีจดทะเบียนและค่าป้ายทะเบียนของแต่ละจังหวัด",

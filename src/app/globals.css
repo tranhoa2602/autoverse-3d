@@ -784,3 +784,38 @@ label.consent .error { grid-column: 1 / -1; }
 .acct-status { font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-strong); white-space: nowrap; }
 .acct-status.is-contacted { color: var(--orange); border-color: var(--orange); }
 .acct-status.is-closed { color: var(--ink-soft); }
+
+/* Loan calculator, compare, dealers */
+.loan { display: grid; gap: 14px; margin-bottom: 16px; }
+.loan h2 { font-size: 1.2rem; margin: 0; }
+.loan-row { display: grid; gap: 8px; }
+.loan-row input[type="range"] { accent-color: var(--orange); width: 100%; }
+.loan-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.loan-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+.loan-out dt { font-size: 13px; color: var(--ink-soft); }
+.loan-out dd { margin: 2px 0 0; font-weight: 700; }
+.loan-main { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--line); }
+.loan-main dd { font-size: 1.35rem; color: var(--ink-bright); }
+.loan-main small { font-size: 14px; font-weight: 500; color: var(--ink-soft); margin-left: 2px; }
+.loan-main .muted { display: block; font-size: 13px; font-weight: 400; margin-top: 2px; }
+.loan-note { font-size: 12px; margin: 0; }
+.detail-price .btn { margin-top: 12px; }
+.compare-bar { position: fixed; left: 20px; bottom: 20px; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(12, 13, 17, .92); backdrop-filter: blur(10px); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .8); font-size: 14px; }
+.compare-clear { background: none; border: 0; color: var(--ink-soft); cursor: pointer; min-height: 40px; padding: 0 6px; text-decoration: underline; text-underline-offset: 3px; }
+.compare-wrap { overflow-x: auto; margin-top: 16px; }
+.compare { border-collapse: collapse; min-width: 640px; width: 100%; table-layout: fixed; }
+.compare th, .compare td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.compare tbody th { width: 180px; color: var(--ink-soft); font-weight: 500; font-size: 14px; }
+.compare thead th { font-weight: 400; }
+.compare thead img { width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius); background: var(--stand); }
+.compare-name { display: block; margin: 10px 0; font-weight: 700; font-size: 1.05rem; }
+.compare-dots { position: static; }
+.dealer-city { margin-top: 40px; }
+.dealer-city h2 { font-size: 1.3rem; margin-bottom: 14px; }
+.dealer-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.dealer-list li { display: grid; gap: 6px; }
+.dealer-name { font-weight: 700; font-size: 1.1rem; }
+.dealer-name:hover { color: var(--orange); }
+.dealer-contact { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+.dealer-contact a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .compare-bar { left: 12px; right: 96px; bottom: 12px; } .loan-two, .loan-out { grid-template-columns: 1fr; } }

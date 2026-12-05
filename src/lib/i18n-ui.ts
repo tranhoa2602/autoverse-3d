@@ -35,6 +35,12 @@ export type UiDict = {
     create: string; login: string; haveAccount: string; noAccount: string; registerLead: string; loginLead: string;
     google: string; orEmail: string; backHome: string; googleErrors: Record<"google" | "google_cancel" | "google_config" | "rate", string>;
   };
+  tools: {
+    loan: { title: string; down: string; term: string; rate: string; years: (n: number) => string; loanAmount: string; upfront: string; even: string; declining: string; perMonth: string; firstToLast: (a: string, b: string) => string; interest: (x: string) => string; note: string };
+    compare: { add: string; remove: string; full: string; bar: (n: number) => string; open: string; clear: string; title: string; lead: (p: string) => string; empty: string; browse: string;
+      rows: { rolling: (p: string) => string; list: string; dealer: string; model3d: string; yes: string; no: string; view: string } };
+    dealers: { title: string; lead: string; cars: (n: number) => string; viewCars: string; empty: string };
+  };
   acct: {
     title: string; profile: string; save: string; saved: string; current: string; next: string; noPassword: string; change: string; setPw: string; changed: string; wrong: string; favorites: string; noFavorites: string; history: string; noHistory: string; at: string; saveCar: string; unsaveCar: string;
     statuses: Record<"NEW" | "CONTACTED" | "CLOSED", string>; googleNote: [string, string, string, string, string];
@@ -113,6 +119,15 @@ export const UI: Record<Locale, UiDict> = {
         google: "Không đăng nhập được bằng Google, vui lòng thử lại.", google_cancel: "Bạn đã huỷ đăng nhập bằng Google.",
         google_config: "Đăng nhập bằng Google chưa được bật trên máy chủ này.", rate: "Bạn thử quá nhiều lần, vui lòng đợi vài phút.",
       },
+    },
+    tools: {
+      loan: { title: "Tính trả góp", down: "Trả trước", term: "Thời hạn vay", rate: "Lãi suất (%/năm)", years: (n) => `${n} năm`, loanAmount: "Số tiền vay", upfront: "Cần chuẩn bị",
+        even: "Góp đều mỗi tháng", declining: "Dư nợ giảm dần", perMonth: "/tháng", firstToLast: (a, b) => `Tháng đầu ${a}, tháng cuối ${b}`, interest: (x) => `Tổng lãi ${x}`,
+        note: "Ước tính trên giá lăn bánh. Ngân hàng thường cho vay 70–80% giá xe, lãi suất thực tế do ngân hàng duyệt." },
+      compare: { add: "Thêm vào so sánh", remove: "Bỏ khỏi so sánh", full: "Chỉ so sánh tối đa 3 xe", bar: (n) => `${n} xe đang so sánh`, open: "So sánh ngay", clear: "Xoá", title: "So sánh xe",
+        lead: (p) => `Giá lăn bánh tính tại ${p}.`, empty: "Chưa có xe nào để so sánh. Mở trang một chiếc xe và bấm Thêm vào so sánh.", browse: "Xem xe đang bán",
+        rows: { rolling: (p) => `Lăn bánh ${p}`, list: "Giá niêm yết", dealer: "Đại lý", model3d: "Mô hình 3D", yes: "Có", no: "Không", view: "Xem xe" } },
+      dealers: { title: "Hệ thống đại lý", lead: "Đại lý trên AutoVerse theo tỉnh, thành. Gọi trực tiếp hoặc xem xe đang bán tại từng đại lý.", cars: (n) => `${n} xe đang bán`, viewCars: "Xem xe của đại lý", empty: "Đại lý này chưa có xe đang bán." },
     },
     acct: {
       title: "Tài khoản của tôi", profile: "Hồ sơ", save: "Lưu", saved: "Đã lưu", current: "Mật khẩu hiện tại", next: "Mật khẩu mới", noPassword: "Bạn đăng nhập bằng Google. Đặt mật khẩu để đăng nhập được cả bằng email.", change: "Đổi mật khẩu", setPw: "Đặt mật khẩu", changed: "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.", wrong: "Mật khẩu hiện tại không đúng", favorites: "Xe đã lưu", noFavorites: "Bạn chưa lưu xe nào. Bấm biểu tượng trái tim trên thẻ xe để lưu.", history: "Yêu cầu đã gửi", noHistory: "Bạn chưa gửi yêu cầu lái thử hay liên hệ nào khi đã đăng nhập.", at: "Hẹn lúc", saveCar: "Lưu xe", unsaveCar: "Bỏ lưu xe",
@@ -217,6 +232,15 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Google sign-in is not enabled on this server.", rate: "Too many attempts, please wait a few minutes.",
       },
     },
+    tools: {
+      loan: { title: "Loan calculator", down: "Down payment", term: "Loan term", rate: "Interest (%/year)", years: (n) => `${n} year${n > 1 ? "s" : ""}`, loanAmount: "Loan amount", upfront: "Cash needed",
+        even: "Equal monthly payment", declining: "Declining balance", perMonth: "/month", firstToLast: (a, b) => `First month ${a}, last month ${b}`, interest: (x) => `Total interest ${x}`,
+        note: "Estimate on the on-road price. Banks usually lend 70–80% of the car price; the actual rate is set by the bank." },
+      compare: { add: "Add to compare", remove: "Remove from compare", full: "You can compare up to 3 cars", bar: (n) => `${n} car${n > 1 ? "s" : ""} to compare`, open: "Compare now", clear: "Clear", title: "Compare cars",
+        lead: (p) => `On-road prices for ${p}.`, empty: "Nothing to compare yet. Open a car and choose Add to compare.", browse: "Browse cars",
+        rows: { rolling: (p) => `On-road in ${p}`, list: "List price", dealer: "Dealer", model3d: "3D model", yes: "Yes", no: "No", view: "View car" } },
+      dealers: { title: "Dealers", lead: "AutoVerse dealers by province. Call them directly or see the cars each one has for sale.", cars: (n) => `${n} car${n === 1 ? "" : "s"} for sale`, viewCars: "See this dealer's cars", empty: "This dealer has no cars for sale right now." },
+    },
     acct: {
       title: "My account", profile: "Profile", save: "Save", saved: "Saved", current: "Current password", next: "New password", noPassword: "You sign in with Google. Set a password to also sign in with your email.", change: "Change password", setPw: "Set password", changed: "Password changed. Your other devices were signed out.", wrong: "Current password is wrong", favorites: "Saved cars", noFavorites: "No saved cars yet. Tap the heart on a car to save it.", history: "Your requests", noHistory: "You have not sent a test drive or contact request while signed in.", at: "Appointment", saveCar: "Save car", unsaveCar: "Remove from saved",
       statuses: { NEW: "Waiting", CONTACTED: "Dealer contacted you", CLOSED: "Completed" },
@@ -319,6 +343,15 @@ export const UI: Record<Locale, UiDict> = {
         google: "Googleでログインできませんでした。もう一度お試しください。", google_cancel: "Googleログインをキャンセルしました。",
         google_config: "このサーバーではGoogleログインが有効になっていません。", rate: "試行回数が多すぎます。数分お待ちください。",
       },
+    },
+    tools: {
+      loan: { title: "ローン計算", down: "頭金", term: "返済期間", rate: "金利（年%）", years: (n) => `${n}年`, loanAmount: "借入額", upfront: "必要な自己資金",
+        even: "元利均等（毎月同額）", declining: "元金均等", perMonth: "/月", firstToLast: (a, b) => `初月 ${a}、最終月 ${b}`, interest: (x) => `利息合計 ${x}`,
+        note: "乗り出し価格での概算です。銀行の融資は通常車両価格の70〜80%で、実際の金利は銀行の審査で決まります。" },
+      compare: { add: "比較に追加", remove: "比較から外す", full: "比較できるのは3台までです", bar: (n) => `${n}台を比較中`, open: "比較する", clear: "クリア", title: "車を比較",
+        lead: (p) => `乗り出し価格は${p}で計算しています。`, empty: "比較する車がありません。車のページで「比較に追加」を押してください。", browse: "販売中の車を見る",
+        rows: { rolling: (p) => `乗り出し（${p}）`, list: "表示価格", dealer: "販売店", model3d: "3Dモデル", yes: "あり", no: "なし", view: "車を見る" } },
+      dealers: { title: "販売店一覧", lead: "AutoVerseの販売店を地域別に掲載しています。直接電話するか、各店の販売車両をご覧ください。", cars: (n) => `販売中 ${n}台`, viewCars: "この販売店の車を見る", empty: "この販売店には現在販売中の車がありません。" },
     },
     acct: {
       title: "マイアカウント", profile: "プロフィール", save: "保存", saved: "保存しました", current: "現在のパスワード", next: "新しいパスワード", noPassword: "Googleでログインしています。パスワードを設定するとメールでもログインできます。", change: "パスワードを変更", setPw: "パスワードを設定", changed: "パスワードを変更しました。他の端末はログアウトされました。", wrong: "現在のパスワードが正しくありません", favorites: "保存した車", noFavorites: "保存した車はまだありません。車のハートを押すと保存できます。", history: "送信したリクエスト", noHistory: "ログイン中に送信した試乗・問い合わせはまだありません。", at: "予約日時", saveCar: "車を保存", unsaveCar: "保存を解除",
@@ -423,6 +456,15 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "이 서버에서는 Google 로그인이 켜져 있지 않습니다.", rate: "시도가 너무 많습니다. 몇 분 후 다시 시도해 주세요.",
       },
     },
+    tools: {
+      loan: { title: "할부 계산기", down: "선수금", term: "대출 기간", rate: "금리(연 %)", years: (n) => `${n}년`, loanAmount: "대출 금액", upfront: "필요한 현금",
+        even: "원리금 균등(매월 동일)", declining: "원금 균등", perMonth: "/월", firstToLast: (a, b) => `첫 달 ${a}, 마지막 달 ${b}`, interest: (x) => `총 이자 ${x}`,
+        note: "등록 후 가격 기준 추정치입니다. 은행은 보통 차량 가격의 70~80%를 대출하며 실제 금리는 은행 심사로 정해집니다." },
+      compare: { add: "비교에 추가", remove: "비교에서 제거", full: "최대 3대까지 비교할 수 있습니다", bar: (n) => `${n}대 비교 중`, open: "비교하기", clear: "지우기", title: "차량 비교",
+        lead: (p) => `등록 후 가격은 ${p} 기준입니다.`, empty: "비교할 차량이 없습니다. 차량 페이지에서 비교에 추가를 누르세요.", browse: "판매 차량 보기",
+        rows: { rolling: (p) => `등록 후 가격(${p})`, list: "표시 가격", dealer: "딜러", model3d: "3D 모델", yes: "있음", no: "없음", view: "차량 보기" } },
+      dealers: { title: "딜러 목록", lead: "지역별 AutoVerse 딜러입니다. 직접 전화하거나 딜러별 판매 차량을 확인하세요.", cars: (n) => `판매 중 ${n}대`, viewCars: "이 딜러의 차량 보기", empty: "이 딜러는 현재 판매 중인 차량이 없습니다." },
+    },
     acct: {
       title: "내 계정", profile: "프로필", save: "저장", saved: "저장됨", current: "현재 비밀번호", next: "새 비밀번호", noPassword: "Google로 로그인 중입니다. 비밀번호를 설정하면 이메일로도 로그인할 수 있습니다.", change: "비밀번호 변경", setPw: "비밀번호 설정", changed: "비밀번호를 변경했습니다. 다른 기기는 로그아웃되었습니다.", wrong: "현재 비밀번호가 올바르지 않습니다", favorites: "저장한 차량", noFavorites: "저장한 차량이 없습니다. 차량의 하트를 눌러 저장하세요.", history: "보낸 요청", noHistory: "로그인 상태로 보낸 시승·문의 요청이 없습니다.", at: "예약 시간", saveCar: "차량 저장", unsaveCar: "저장 취소",
       statuses: { NEW: "대기 중", CONTACTED: "딜러가 연락함", CLOSED: "완료" },
@@ -525,6 +567,15 @@ export const UI: Record<Locale, UiDict> = {
         google: "无法使用 Google 登录，请重试。", google_cancel: "您已取消 Google 登录。",
         google_config: "此服务器未启用 Google 登录。", rate: "尝试次数过多，请等待几分钟。",
       },
+    },
+    tools: {
+      loan: { title: "贷款计算器", down: "首付", term: "贷款期限", rate: "年利率（%）", years: (n) => `${n}年`, loanAmount: "贷款金额", upfront: "需准备的现金",
+        even: "等额本息（每月相同）", declining: "等额本金", perMonth: "/月", firstToLast: (a, b) => `首月 ${a}，末月 ${b}`, interest: (x) => `总利息 ${x}`,
+        note: "按落地价估算。银行通常贷款车价的70–80%，实际利率以银行审批为准。" },
+      compare: { add: "加入对比", remove: "移出对比", full: "最多可对比3辆车", bar: (n) => `正在对比${n}辆车`, open: "开始对比", clear: "清空", title: "车辆对比",
+        lead: (p) => `落地价按${p}计算。`, empty: "还没有要对比的车。打开车辆页面并点击加入对比。", browse: "浏览在售车辆",
+        rows: { rolling: (p) => `落地价（${p}）`, list: "标价", dealer: "经销商", model3d: "3D模型", yes: "有", no: "无", view: "查看车辆" } },
+      dealers: { title: "经销商网络", lead: "按省市列出的 AutoVerse 经销商。可直接致电，或查看各经销商的在售车辆。", cars: (n) => `在售${n}辆`, viewCars: "查看该经销商的车", empty: "该经销商目前没有在售车辆。" },
     },
     acct: {
       title: "我的账户", profile: "个人资料", save: "保存", saved: "已保存", current: "当前密码", next: "新密码", noPassword: "您使用 Google 登录。设置密码后也可用邮箱登录。", change: "修改密码", setPw: "设置密码", changed: "密码已修改，其他设备已退出登录。", wrong: "当前密码不正确", favorites: "已收藏的车", noFavorites: "还没有收藏的车。点击车辆上的爱心即可收藏。", history: "已提交的请求", noHistory: "您在登录状态下还没有提交过试驾或咨询请求。", at: "预约时间", saveCar: "收藏", unsaveCar: "取消收藏",
@@ -629,6 +680,15 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "La connexion Google n’est pas activée sur ce serveur.", rate: "Trop de tentatives, patientez quelques minutes.",
       },
     },
+    tools: {
+      loan: { title: "Simulateur de crédit", down: "Apport", term: "Durée du prêt", rate: "Taux (%/an)", years: (n) => `${n} an${n > 1 ? "s" : ""}`, loanAmount: "Montant emprunté", upfront: "Apport nécessaire",
+        even: "Mensualité constante", declining: "Capital constant", perMonth: "/mois", firstToLast: (a, b) => `1er mois ${a}, dernier mois ${b}`, interest: (x) => `Intérêts totaux ${x}`,
+        note: "Estimation sur le prix clé en main. Les banques financent en général 70 à 80 % du prix ; le taux réel est fixé par la banque." },
+      compare: { add: "Ajouter au comparateur", remove: "Retirer du comparateur", full: "3 voitures au maximum", bar: (n) => `${n} voiture${n > 1 ? "s" : ""} à comparer`, open: "Comparer", clear: "Vider", title: "Comparer des voitures",
+        lead: (p) => `Prix clé en main pour ${p}.`, empty: "Rien à comparer pour l’instant. Ouvrez une voiture et choisissez Ajouter au comparateur.", browse: "Voir les voitures",
+        rows: { rolling: (p) => `Clé en main à ${p}`, list: "Prix affiché", dealer: "Concessionnaire", model3d: "Modèle 3D", yes: "Oui", no: "Non", view: "Voir la voiture" } },
+      dealers: { title: "Concessionnaires", lead: "Les concessionnaires AutoVerse par province. Appelez-les ou consultez les voitures de chacun.", cars: (n) => `${n} voiture${n > 1 ? "s" : ""} en vente`, viewCars: "Voir ses voitures", empty: "Ce concessionnaire n’a aucune voiture en vente pour le moment." },
+    },
     acct: {
       title: "Mon compte", profile: "Profil", save: "Enregistrer", saved: "Enregistré", current: "Mot de passe actuel", next: "Nouveau mot de passe", noPassword: "Vous vous connectez avec Google. Définissez un mot de passe pour vous connecter aussi par e-mail.", change: "Changer le mot de passe", setPw: "Définir un mot de passe", changed: "Mot de passe modifié. Vos autres appareils ont été déconnectés.", wrong: "Mot de passe actuel incorrect", favorites: "Voitures enregistrées", noFavorites: "Aucune voiture enregistrée. Touchez le cœur d’une voiture pour l’enregistrer.", history: "Vos demandes", noHistory: "Vous n’avez envoyé aucune demande d’essai ou de contact en étant connecté.", at: "Rendez-vous", saveCar: "Enregistrer la voiture", unsaveCar: "Retirer des favoris",
       statuses: { NEW: "En attente", CONTACTED: "Le concessionnaire vous a contacté", CLOSED: "Terminé" },
@@ -732,6 +792,15 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Die Google-Anmeldung ist auf diesem Server nicht aktiviert.", rate: "Zu viele Versuche, bitte einige Minuten warten.",
       },
     },
+    tools: {
+      loan: { title: "Finanzierungsrechner", down: "Anzahlung", term: "Laufzeit", rate: "Zins (% p. a.)", years: (n) => `${n} Jahr${n > 1 ? "e" : ""}`, loanAmount: "Kreditbetrag", upfront: "Eigenkapital",
+        even: "Gleiche Monatsrate", declining: "Fallende Rate", perMonth: "/Monat", firstToLast: (a, b) => `Erster Monat ${a}, letzter Monat ${b}`, interest: (x) => `Zinsen gesamt ${x}`,
+        note: "Schätzung auf Basis des Gesamtpreises. Banken finanzieren meist 70–80 % des Fahrzeugpreises; den Zins legt die Bank fest." },
+      compare: { add: "Zum Vergleich", remove: "Aus dem Vergleich", full: "Höchstens 3 Autos vergleichen", bar: (n) => `${n} Auto${n > 1 ? "s" : ""} im Vergleich`, open: "Vergleichen", clear: "Leeren", title: "Autos vergleichen",
+        lead: (p) => `Gesamtpreise für ${p}.`, empty: "Noch nichts zu vergleichen. Öffne ein Auto und wähle Zum Vergleich.", browse: "Autos ansehen",
+        rows: { rolling: (p) => `Gesamtpreis in ${p}`, list: "Listenpreis", dealer: "Händler", model3d: "3D-Modell", yes: "Ja", no: "Nein", view: "Auto ansehen" } },
+      dealers: { title: "Händler", lead: "AutoVerse-Händler nach Provinz. Ruf direkt an oder sieh dir die Autos jedes Händlers an.", cars: (n) => `${n} Auto${n === 1 ? "" : "s"} im Angebot`, viewCars: "Autos des Händlers", empty: "Dieser Händler hat gerade keine Autos im Angebot." },
+    },
     acct: {
       title: "Mein Konto", profile: "Profil", save: "Speichern", saved: "Gespeichert", current: "Aktuelles Passwort", next: "Neues Passwort", noPassword: "Du meldest dich mit Google an. Lege ein Passwort fest, um dich auch per E-Mail anzumelden.", change: "Passwort ändern", setPw: "Passwort festlegen", changed: "Passwort geändert. Deine anderen Geräte wurden abgemeldet.", wrong: "Aktuelles Passwort ist falsch", favorites: "Gemerkte Autos", noFavorites: "Noch keine gemerkten Autos. Tippe auf das Herz eines Autos, um es zu merken.", history: "Deine Anfragen", noHistory: "Du hast angemeldet noch keine Probefahrt- oder Kontaktanfrage gesendet.", at: "Termin", saveCar: "Auto merken", unsaveCar: "Nicht mehr merken",
       statuses: { NEW: "Wartet", CONTACTED: "Händler hat sich gemeldet", CLOSED: "Abgeschlossen" },
@@ -834,6 +903,15 @@ export const UI: Record<Locale, UiDict> = {
         google: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ โปรดลองอีกครั้ง", google_cancel: "คุณยกเลิกการเข้าสู่ระบบด้วย Google",
         google_config: "เซิร์ฟเวอร์นี้ยังไม่เปิดใช้การเข้าสู่ระบบด้วย Google", rate: "ลองหลายครั้งเกินไป โปรดรอสักครู่",
       },
+    },
+    tools: {
+      loan: { title: "คำนวณผ่อนรถ", down: "เงินดาวน์", term: "ระยะเวลาผ่อน", rate: "ดอกเบี้ย (% ต่อปี)", years: (n) => `${n} ปี`, loanAmount: "ยอดกู้", upfront: "เงินที่ต้องเตรียม",
+        even: "ผ่อนเท่ากันทุกเดือน", declining: "ลดต้นลดดอก", perMonth: "/เดือน", firstToLast: (a, b) => `เดือนแรก ${a} เดือนสุดท้าย ${b}`, interest: (x) => `ดอกเบี้ยรวม ${x}`,
+        note: "ประมาณจากราคาพร้อมจดทะเบียน ธนาคารมักให้กู้ 70–80% ของราคารถ อัตราดอกเบี้ยจริงขึ้นกับธนาคาร" },
+      compare: { add: "เพิ่มเพื่อเปรียบเทียบ", remove: "นำออกจากการเปรียบเทียบ", full: "เปรียบเทียบได้สูงสุด 3 คัน", bar: (n) => `กำลังเปรียบเทียบ ${n} คัน`, open: "เปรียบเทียบ", clear: "ล้าง", title: "เปรียบเทียบรถ",
+        lead: (p) => `ราคาพร้อมจดทะเบียนที่ ${p}`, empty: "ยังไม่มีรถให้เปรียบเทียบ เปิดหน้ารถแล้วกดเพิ่มเพื่อเปรียบเทียบ", browse: "ดูรถที่ขาย",
+        rows: { rolling: (p) => `ราคาพร้อมจด (${p})`, list: "ราคาตั้ง", dealer: "ตัวแทนจำหน่าย", model3d: "โมเดล 3D", yes: "มี", no: "ไม่มี", view: "ดูรถ" } },
+      dealers: { title: "ตัวแทนจำหน่าย", lead: "ตัวแทนจำหน่าย AutoVerse ตามจังหวัด โทรหาโดยตรงหรือดูรถที่แต่ละแห่งขายอยู่", cars: (n) => `ขายอยู่ ${n} คัน`, viewCars: "ดูรถของตัวแทนนี้", empty: "ตัวแทนนี้ยังไม่มีรถที่ขายอยู่" },
     },
     acct: {
       title: "บัญชีของฉัน", profile: "โปรไฟล์", save: "บันทึก", saved: "บันทึกแล้ว", current: "รหัสผ่านปัจจุบัน", next: "รหัสผ่านใหม่", noPassword: "คุณเข้าสู่ระบบด้วย Google ตั้งรหัสผ่านเพื่อเข้าสู่ระบบด้วยอีเมลได้ด้วย", change: "เปลี่ยนรหัสผ่าน", setPw: "ตั้งรหัสผ่าน", changed: "เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นถูกออกจากระบบแล้ว", wrong: "รหัสผ่านปัจจุบันไม่ถูกต้อง", favorites: "รถที่บันทึกไว้", noFavorites: "ยังไม่มีรถที่บันทึกไว้ แตะหัวใจบนรถเพื่อบันทึก", history: "คำขอที่ส่งแล้ว", noHistory: "คุณยังไม่ได้ส่งคำขอทดลองขับหรือติดต่อขณะเข้าสู่ระบบ", at: "เวลานัด", saveCar: "บันทึกรถ", unsaveCar: "เลิกบันทึก",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import "lenis/dist/lenis.css";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import CompareBar from "@/components/CompareBar";
 import HeaderAuth from "@/components/HeaderAuth";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import ProvincePlate from "@/components/ProvincePlate";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/cars">{dict.nav.cars}</Link>
               <Link href="/cars?condition=NEW">{dict.nav.newCars}</Link>
               <Link href="/brands">{dict.nav.brands}</Link>
+              <Link href="/dai-ly">{dict.nav.dealers}</Link>
             </nav>
             <div className="header-right">
               <ProvincePlate provinceId={province.id} locale={locale} />
@@ -74,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/cars">{dict.nav.cars}</Link>
                 <Link href="/cars?condition=NEW">{dict.nav.newCars}</Link>
                 <Link href="/brands">{dict.nav.brands}</Link>
+                <Link href="/dai-ly">{dict.nav.dealers}</Link>
               </nav>
             </div>
             <p className="footer-mark" aria-hidden>AutoVerse</p>
@@ -83,6 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </p>
           </div>
         </footer>
+        <CompareBar />
         <ShowroomChat locale={locale} />
         </LocaleProvider>
       </body>
