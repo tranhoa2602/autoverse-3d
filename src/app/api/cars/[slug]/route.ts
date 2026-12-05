@@ -1,5 +1,4 @@
-import { db } from "@/lib/db";
-import { brandExists, getCar } from "@/lib/cars";
+import { getCar, updateCar } from "@/lib/cars";
 import { handleDbError } from "@/lib/errors";
 import { fail, invalid, isAdmin, json, PUBLIC_CACHE, readJson } from "@/lib/http";
 import { carUpdateSchema } from "@/lib/validation";
@@ -22,13 +21,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const { slug } = await params;
   const parsed = carUpdateSchema.safeParse(await readJson(req));
   if (!parsed.success) return invalid(parsed.error);
-  const { priceVnd, ...rest } = parsed.data;
   try {
-    if (rest.make && !(await brandExists(rest.make))) return fail(400, "UNKNOWN_BRAND", "Hãng xe không có trong danh mục");
-    const car = await db.car.update({
-      where: { slug },
-      data: { ...rest, ...(priceVnd != null ? { priceVnd: BigInt(priceVnd) } : {}) },
-    });
+    const car = await updateCar({ slug }, parsed.data);
+    if (!car) return fail(400, "UNKNOWN_BRAND", "Hãng xe không có trong danh mục");
     return json(car);
   } catch (err) {
     return handleDbError(err);

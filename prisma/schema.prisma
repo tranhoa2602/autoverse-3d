@@ -120,6 +120,13 @@ model Lead {
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])
 }
 
+// SALES sees and updates leads in /admin; ADMIN also manages cars and dealers.
+enum Role {
+  CUSTOMER
+  SALES
+  ADMIN
+}
+
 // Customer accounts (email + password). Email is stored lower-cased so lookups are exact.
 model Customer {
   id           String    @id @default(cuid())
@@ -128,6 +135,7 @@ model Customer {
   googleId     String?   @unique // Google "sub" claim
   name         String
   phone        String?
+  role         Role      @default(CUSTOMER)
   createdAt    DateTime  @default(now())
   sessions     Session[]
 }

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "./db";
+import type { Role } from "./validation";
 
 export { dummyHash, GOOGLE_TOKEN_URL, googleAuthUrl, googleProfile, hashPassword, pkcePair, safeNext, sameOrigin, verifyPassword } from "./auth-core";
 
@@ -29,7 +30,7 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
-export type CurrentCustomer = { id: string; name: string; email: string; phone: string | null };
+export type CurrentCustomer = { id: string; name: string; email: string; phone: string | null; role: Role };
 
 // One lookup per request, however many components ask.
 export const currentCustomer = cache(async (): Promise<CurrentCustomer | null> => {
@@ -38,7 +39,7 @@ export const currentCustomer = cache(async (): Promise<CurrentCustomer | null> =
   try {
     const s = await db.session.findUnique({
       where: { id: sha256(token) },
-      select: { expiresAt: true, customer: { select: { id: true, name: true, email: true, phone: true } } },
+      select: { expiresAt: true, customer: { select: { id: true, name: true, email: true, phone: true, role: true } } },
     });
     return s && s.expiresAt > new Date() ? s.customer : null;
   } catch (err) {

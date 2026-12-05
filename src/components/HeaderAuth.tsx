@@ -1,5 +1,6 @@
 "use client";
 
+import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
@@ -10,7 +11,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 type Labels = { login: string; register: string; logout: string; account: string };
 
 // Logged out: "Đăng nhập" + "Đăng ký". Logged in: the customer's name, opening a menu in the locale picker's style.
-export default function HeaderAuth({ customer, labels }: { customer: { name: string; email: string } | null; labels: Labels }) {
+export default function HeaderAuth({ customer, labels }: { customer: { name: string; email: string; staff?: boolean } | null; labels: Labels }) {
   const path = usePathname();
   const search = useSearchParams().toString();
   const router = useRouter();
@@ -64,6 +65,11 @@ export default function HeaderAuth({ customer, labels }: { customer: { name: str
             <strong>{customer.name}</strong>
             <span className="muted">{customer.email}</span>
           </div>
+          {customer.staff && (
+            <Link href="/admin" role="menuitem" className="account-item" onClick={() => setOpen(false)}>
+              <DashboardRoundedIcon sx={{ fontSize: 18 }} aria-hidden /> Quản trị
+            </Link>
+          )}
           <button type="button" role="menuitem" className="account-item" onClick={logout}>
             <LogoutRoundedIcon sx={{ fontSize: 18 }} aria-hidden /> {labels.logout}
           </button>

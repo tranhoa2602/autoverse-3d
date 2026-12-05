@@ -8,6 +8,8 @@ export const CONDITIONS = ["NEW", "USED"] as const;
 export const CAR_STATUSES = ["DRAFT", "PUBLISHED", "SOLD"] as const;
 export const LEAD_TYPES = ["CONTACT", "TEST_DRIVE"] as const;
 export const LEAD_STATUSES = ["NEW", "CONTACTED", "CLOSED"] as const;
+export const ROLES = ["CUSTOMER", "SALES", "ADMIN"] as const;
+export type Role = (typeof ROLES)[number];
 
 const emptyToUndefined = (v: unknown) => (v === "" || v === null ? undefined : v);
 const optional = <T extends z.ZodType>(s: T) => z.preprocess(emptyToUndefined, s.optional());
@@ -31,8 +33,8 @@ export type CarQuery = z.infer<typeof carQuerySchema>;
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Màu phải dạng #RRGGBB");
 const httpsUrl = z.url({ protocol: /^https?$/ }).max(500);
-// Model files may also be served by this app from public/models.
-const modelUrl = z.union([httpsUrl, z.string().regex(/^\/models\/(?!.*\.\.)[A-Za-z0-9._-]+\.glb$/)]);
+// Model files may also be served by this app: bundled in public/models, or uploaded in /admin (/uploads/models).
+const modelUrl = z.union([httpsUrl, z.string().regex(/^\/models\/(?!.*\.\.)[A-Za-z0-9._-]+\.glb$/), z.string().regex(/^\/uploads\/models\/[a-z0-9-]+\.glb$/)]);
 
 // No .default() here: zod applies defaults even inside .partial(), which would wipe fields on PATCH.
 const carEditable = z.object({
@@ -101,4 +103,13 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: accountEmail,
   password: z.string().min(1, "Nhập mật khẩu").max(128),
+});
+
+const vnPhone = z.string().trim().regex(/^(\+84|0)\d{9,10}$/, "Số điện thoại không hợp lệ");
+export const dealerSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Chỉ chữ thường, số và dấu gạch").max(60),
+  name: z.string().trim().min(2).max(80),
+  phone: vnPhone,
+  email: z.string().trim().toLowerCase().pipe(z.email("Email không hợp lệ").max(120)),
+  city: z.string().trim().min(2).max(60),
 });

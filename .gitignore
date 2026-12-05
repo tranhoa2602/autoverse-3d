@@ -6,3 +6,6 @@ src/generated
 next-env.d.ts
 models-raw
 .responsive
+
+# /admin model uploads (see src/lib/uploads.ts)
+/uploads
