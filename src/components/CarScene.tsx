@@ -431,7 +431,7 @@ export default function CarScene({ color, modelUrl, autoRotate = true, active = 
   const frameloop = onCapture ? "always" : !active ? "never" : spin ? "demand" : "always";
   return (
     <Canvas
-      shadows
+      shadows="percentage" // three r187 deprecates PCFSoftShadowMap (R3F's default for `shadows`) and falls back to PCF anyway
       dpr={onCapture ? 1 : dpr}
       frameloop={frameloop}
       camera={{ position: view === "front" ? [0, 0.75, 7] : [5, 2.5, 5], fov: 40 }}
@@ -455,7 +455,7 @@ export default function CarScene({ color, modelUrl, autoRotate = true, active = 
         {onReady && <Ready onReady={onReady} />}
         {onCapture && <Capture key={captureSeq} onCapture={onCapture} />}
       </Suspense>
-      {/* Wheel/pinch zoom only in "full"; .viewer carries data-lenis-prevent so that zoom stays inside the canvas. */}
+      {/* Wheel/pinch zoom only in "full"; "rotate" lets the wheel scroll the page and zooms on Ctrl+wheel. */}
       {controls === "rotate" && <CtrlZoom />}
       <OrbitControls enabled={controls !== "none"} autoRotate={autoRotate && active && !spin} autoRotateSpeed={0.8} enablePan={false}
         enableZoom={controls === "full"} enableDamping dampingFactor={0.08} zoomSpeed={0.85} minDistance={2.6} maxDistance={12} maxPolarAngle={Math.PI / 2.1} />

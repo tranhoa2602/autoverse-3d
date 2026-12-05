@@ -12,6 +12,8 @@ export const LEAD_STATUSES = ["NEW", "CONTACTED", "CLOSED"] as const;
 const emptyToUndefined = (v: unknown) => (v === "" || v === null ? undefined : v);
 const optional = <T extends z.ZodType>(s: T) => z.preprocess(emptyToUndefined, s.optional());
 
+export const SORTS = ["new", "price_asc", "price_desc", "year_desc", "km_asc"] as const;
+
 export const carQuerySchema = z.object({
   q: optional(z.string().trim().max(80)),
   make: optional(z.string().trim().max(40)),
@@ -20,6 +22,7 @@ export const carQuerySchema = z.object({
   condition: optional(z.enum(CONDITIONS)),
   minPrice: optional(z.coerce.number().int().nonnegative()),
   maxPrice: optional(z.coerce.number().int().nonnegative()),
+  sort: optional(z.enum(SORTS)),
   cursor: optional(z.string().max(40)),
   before: optional(z.string().max(40)),
   limit: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(48).default(12)),

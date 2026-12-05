@@ -8,7 +8,7 @@ import type { Dict } from "@/lib/i18n";
 import type { UiDict } from "@/lib/i18n-ui";
 import { formatPrice, formatPriceShort, localeTag } from "@/lib/money";
 import { useDict, useLocale } from "./LocaleProvider";
-import { BODY_TYPES, CONDITIONS, FUELS, type CarQuery } from "@/lib/validation";
+import { BODY_TYPES, CONDITIONS, FUELS, SORTS, type CarQuery } from "@/lib/validation";
 
 const FILTER_KEYS = ["q", "make", "bodyType", "fuel", "condition", "minPrice", "maxPrice"] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
@@ -44,6 +44,7 @@ export default function Filters({ q, makes, total }: { q: CarQuery; makes: strin
   const without = (...drop: FilterKey[]) => {
     const p = new URLSearchParams();
     for (const k of active) if (!drop.includes(k)) p.set(k, String(q[k]));
+    if (q.sort) p.set("sort", q.sort); // sorting is not a filter: removing a chip keeps it
     return p.size ? `/cars?${p}` : "/cars";
   };
   const band = `${q.minPrice ?? ""}-${q.maxPrice ?? ""}`;
@@ -94,7 +95,7 @@ export default function Filters({ q, makes, total }: { q: CarQuery; makes: strin
 
   return (
     // key: remount when the URL changes, so uncontrolled fields show what a chip just removed.
-    <form key={JSON.stringify(active.map((k) => q[k]))} className="filters" method="get" action="/cars"
+    <form key={JSON.stringify([q.sort, ...active.map((k) => q[k])])} className="filters" method="get" action="/cars"
       ref={formRef} onSubmit={onSubmit}
       data-pending={pending || undefined} aria-busy={pending}>
       <div className="filter-search">
@@ -109,6 +110,8 @@ export default function Filters({ q, makes, total }: { q: CarQuery; makes: strin
       <noscript><style>{".filter-panel { display: block !important } .filter-toggle { display: none !important }"}</style></noscript>
 
       <div className="filter-status">
+        <FilterSelect name="sort" label={t.filters.sort} value={q.sort ?? ""} onPick={pickFilter}
+          options={[{ value: "", label: t.filters.sorts.new }, ...SORTS.slice(1).map((s) => ({ value: s, label: t.filters.sorts[s] }))]} />
         <p className="muted" aria-live="polite"><strong className="count">{t.common.carsCount(total.toLocaleString(localeTag(locale)))}</strong> {pending ? t.filters.filtering : t.filters.matching}</p>
         {chips.length > 0 && (
           <ul className="chips" aria-label={t.filters.active}>
@@ -119,7 +122,7 @@ export default function Filters({ q, makes, total }: { q: CarQuery; makes: strin
                 </Link>
               </li>
             ))}
-            {chips.length > 1 && <li><Link className="chip chip-clear" href="/cars" scroll={false}>{t.filters.clearAll}</Link></li>}
+            {chips.length > 1 && <li><Link className="chip chip-clear" href={q.sort ? `/cars?sort=${q.sort}` : "/cars"} scroll={false}>{t.filters.clearAll}</Link></li>}
           </ul>
         )}
       </div>

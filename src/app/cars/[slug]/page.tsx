@@ -45,14 +45,15 @@ export default async function CarPage({ params }: { params: Params }) {
   const groups: [title: string, rows: [string, string][]][] = [
     [d.engine, [[t.filters.fuel, t.labels[car.fuel]], [d.transmission, t.labels[car.transmission]]]],
     [d.info, [[d.year, String(car.year)], [t.filters.body, t.labels[car.bodyType]], [t.filters.condition, t.labels[car.condition]], [d.mileage, formatKm(car.mileageKm, localeTag(locale))]]],
-    [d.taxTitle, [
+    // A used car's price is a resale price: the new-car import/excise breakdown doesn't describe it.
+    ...(car.condition === "USED" ? [] : [[d.taxTitle, [
       [d.msrp, money(tax.msrpVnd)],
       [d.importTax, `${tax.importTaxRate} (${d.importKinds[tax.importTaxKind]})`],
       [d.sctVat, `${tax.sctRate}${tax.sctKind ? ` (${d.sctKinds[tax.sctKind]})` : ""} + VAT 10%`],
       [d.regFees(province.name), money(rolling - tax.msrpVnd)],
       [d.rollingHcm, money(car.priceVnd)],
       [d.rollingHanoi, money(tax.showroomHanoiVnd)],
-    ]],
+    ]] as [string, [string, string][]]]),
   ];
 
   return (
@@ -86,7 +87,7 @@ export default async function CarPage({ params }: { params: Params }) {
           <h1>{car.model}</h1>
           <div className="detail-price">
             <p className="price"><PriceCount value={rolling} /></p>
-            <p className="muted">{d.priceNote(province.name)}</p>
+            <p className="muted">{(car.condition === "USED" ? d.priceNoteUsed : d.priceNote)(province.name)}</p>
           </div>
           {groups.map(([title, rows]) => (
             <section key={title} className="spec-group" aria-label={title}>

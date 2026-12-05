@@ -75,6 +75,7 @@ for (const [, all] of groups) {
   const make = BRAND[top.brand] ?? top.brand;
   const base = top.base;
   let model = top.version && top.version !== base && !/^(Tiêu chuẩn|Kèm pin)$/i.test(top.version) ? `${base} ${top.version}` : base;
+  model = model.split(" ").filter((w, i, ws) => w.toLowerCase() !== ws[i - 1]?.toLowerCase()).join(" "); // versions often repeat the line name: "Tiguan" + "Tiguan Platinum"
   if (model.length > 60) model = model.slice(0, 60).trim();
   const eng = cur.map((r) => r.engine).find((e) => !junk(e));
   const range = cur.length > 1 ? ` Có ${cur.length} phiên bản, từ ${vnd(min)}.` : "";

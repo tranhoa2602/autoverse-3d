@@ -50,16 +50,16 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
   return (
     <form className="form auth-form" onSubmit={onSubmit} noValidate>
       {register && (
-        <label><span className="auth-label">{a.name}</span><input className="input" name="name" required autoComplete="name" {...aria("name")} />{err("name")}</label>
+        <label htmlFor="auth-name"><span className="auth-label">{a.name}</span><input className="input" name="name" id="auth-name" required autoComplete="name" {...aria("name")} />{err("name")}</label>
       )}
-      <label><span className="auth-label">{a.email}</span><input className="input" name="email" type="email" required autoComplete="email" inputMode="email" {...aria("email")} />{err("email")}</label>
+      <label htmlFor="auth-email"><span className="auth-label">{a.email}</span><input className="input" name="email" id="auth-email" type="email" required autoComplete="email" inputMode="email" {...aria("email")} />{err("email")}</label>
       {register && (
-        <label><span className="auth-label">{a.phone}</span>
-          <input className="input" name="phone" type="tel" autoComplete="tel" {...aria("phone")} />{err("phone")}</label>
+        <label htmlFor="auth-phone"><span className="auth-label">{a.phone}</span>
+          <input className="input" name="phone" id="auth-phone" type="tel" autoComplete="tel" {...aria("phone")} />{err("phone")}</label>
       )}
-      <label><span className="auth-label">{a.password}</span>
+      <label htmlFor="auth-password"><span className="auth-label">{a.password}</span>
         <span className="pw-field">
-          <input className="input" name="password" type={show ? "text" : "password"} required minLength={register ? 8 : undefined}
+          <input className="input" name="password" id="auth-password" type={show ? "text" : "password"} required minLength={register ? 8 : undefined}
             autoComplete={register ? "new-password" : "current-password"} {...aria("password")} />
           <button type="button" className="pw-toggle" onClick={() => setShow((v) => !v)} aria-label={show ? a.hide : a.show} aria-pressed={show}>
             {show ? <VisibilityOffRoundedIcon sx={{ fontSize: 20 }} aria-hidden /> : <VisibilityRoundedIcon sx={{ fontSize: 20 }} aria-hidden />}

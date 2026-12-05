@@ -488,9 +488,13 @@ export default function CountUp({
           </svg>
         </>
       ) : (
-        <span key="count" ref={textRef}>
-          {initialText}
-        </span>
+        <>
+          {/* Digits change every frame; screen readers get only the final value. */}
+          <span key="count" ref={textRef} aria-hidden="true">
+            {initialText}
+          </span>
+          <span className="sr-only">{finalText}</span>
+        </>
       )}
     </span>
   );

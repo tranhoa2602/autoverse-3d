@@ -101,6 +101,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
 
   const [open, setOpen] = useState(false);
   const [fabHover, setFabHover] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [talking, setTalking] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -232,6 +233,14 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
       document.body.classList.remove("has-chat-stage");
     };
   }, [activePreview]);
+
+  // Once the visitor scrolls, the closed mascot shrinks so it stops covering buttons near the bottom-right.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (open) listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -432,7 +441,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
         {/* Standalone transparent 3D mascot — floats at bottom-right when closed, stands right beside the chatbox when open */}
         <button
           type="button"
-          className={`chat-mascot-stand${open ? " is-beside" : ""}`}
+          className={`chat-mascot-stand${open ? " is-beside" : scrolled && !fabHover ? " is-compact" : ""}`}
           onClick={() => setOpen((v) => !v)}
           onMouseEnter={() => setFabHover(true)}
           onMouseLeave={() => setFabHover(false)}

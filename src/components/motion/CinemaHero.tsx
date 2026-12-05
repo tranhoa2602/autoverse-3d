@@ -319,31 +319,24 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
     <section ref={root} className="cine" data-tier={tier ?? "pending"} data-stage-ready={stageReady || undefined} data-intro={opened ? undefined : ""} aria-label={dict.hero.intro(HERO.name)}>
       <noscript><style>{".cine-late, .cine-stage, .cine-copy, .cine-poster, .header, .chat-root { opacity: 1 !important; visibility: visible !important } .cine-gate { display: none !important }"}</style></noscript>
       {tier !== null && !entered && (
-        <div
+        <button
+          type="button"
           className="cine-gate"
-          role="button"
-          tabIndex={0}
           onClick={handleIgnite}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleIgnite();
-            }
-          }}
           aria-label={dict.hero.gate}
         >
-          <div className="cine-gate-brand">
+          <span className="cine-gate-brand">
             <span className="cine-gate-dot" aria-hidden />
             <span>AUTOVERSE</span>
-          </div>
-          <div className="cine-gate-btn" aria-hidden>
+          </span>
+          <span className="cine-gate-btn" aria-hidden>
             <span className="cine-gate-ring" />
             <PowerSettingsNewRoundedIcon sx={{ fontSize: 28, color: "var(--orange)", marginBottom: "2px" }} />
             <span className="cine-gate-label">START</span>
             <small>ENGINE</small>
-          </div>
-          <p className="cine-gate-hint">{dict.home.gateHint}</p>
-        </div>
+          </span>
+          <span className="cine-gate-hint">{dict.home.gateHint}</span>
+        </button>
       )}
       <p className="cine-name" aria-hidden>{HERO.name}</p>
 
