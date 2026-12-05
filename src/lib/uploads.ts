@@ -4,7 +4,8 @@ import path from "node:path";
 
 // Runtime uploads live outside public/ (Next only serves public files present at build time) and are
 // streamed by src/app/uploads/models/[file]/route.ts. In Docker, mount a volume on UPLOAD_DIR.
-export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "uploads");
+const defaultUploadDir = process.env.VERCEL ? "/tmp/uploads" : path.join(/* turbopackIgnore: true */ process.cwd(), "uploads");
+export const UPLOAD_DIR = process.env.UPLOAD_DIR ? path.resolve(/* turbopackIgnore: true */ process.env.UPLOAD_DIR) : defaultUploadDir;
 export const MODEL_MAX_BYTES = 50 * 1024 * 1024;
 export const MODEL_FILE = /^[a-z0-9-]+\.glb$/;
 

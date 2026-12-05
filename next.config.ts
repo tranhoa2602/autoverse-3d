@@ -7,6 +7,17 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.50.129", "192.168.50.*"],
   // /admin uploads .glb models through a Server Action (default limit 1 MB).
   experimental: { serverActions: { bodySizeLimit: "60mb" } },
+  // Keep large static assets in public/ out of serverless function bundles (served directly by CDN/Edge).
+  outputFileTracingExcludes: {
+    "*": [
+      "./public/models/**",
+      "./public/images/**",
+      "./public/frames/**",
+      "./public/audio/**",
+      "./public/character/**",
+      "./public/draco/**",
+    ],
+  },
   async headers() {
     return [
       {
