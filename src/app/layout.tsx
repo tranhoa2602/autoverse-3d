@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import "lenis/dist/lenis.css";
@@ -16,8 +16,8 @@ import { getDict } from "@/lib/i18n";
 import "./globals.css";
 
 const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
-// Condensed DIN-like face: the lettering of Vietnamese plates and road signs.
-const display = Barlow_Condensed({ subsets: ["latin", "vietnamese"], weight: ["500", "600", "700", "800"], variable: "--font-display", display: "swap" });
+// High-contrast luxury editorial serif with full Vietnamese diacritics for showroom headlines & marque wordmark.
+const display = Playfair_Display({ subsets: ["latin", "vietnamese"], weight: ["500", "600", "700", "800"], variable: "--font-display", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = getDict(await currentLocale());
