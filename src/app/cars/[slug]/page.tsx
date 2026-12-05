@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import BackButton from "@/components/BackButton";
 import CarViewer from "@/components/CarViewer";
+import CompareToggle from "@/components/CompareToggle";
 import FavButton from "@/components/FavButton";
+import LoanCalc from "@/components/LoanCalc";
 import LeadForm from "@/components/LeadForm";
 import { favoriteIds } from "@/lib/favorites";
 import { currentCustomer } from "@/lib/auth";
@@ -90,6 +92,7 @@ export default async function CarPage({ params }: { params: Params }) {
           <div className="detail-price">
             <p className="price"><PriceCount value={rolling} /></p>
             <p className="muted">{(car.condition === "USED" ? d.priceNoteUsed : d.priceNote)(province.name)}</p>
+            <CompareToggle slug={car.slug} />
           </div>
           {groups.map(([title, rows]) => (
             <section key={title} className="spec-group" aria-label={title}>
@@ -98,9 +101,10 @@ export default async function CarPage({ params }: { params: Params }) {
             </section>
           ))}
           <div className="panel dealer">
-            <div><strong>{car.dealer.name}</strong><div className="muted">{car.dealer.city}</div></div>
+            <div><Link href={`/dai-ly/${car.dealer.slug}`}><strong>{car.dealer.name}</strong></Link><div className="muted">{car.dealer.city}</div></div>
             <a className="btn btn-sm" href={`tel:${car.dealer.phone}`}>{d.call(car.dealer.phone)}</a>
           </div>
+          {car.status !== "SOLD" && <LoanCalc price={rolling} />}
           {car.status === "SOLD" ? <p className="panel">{d.sold}</p> : <div id="dat-lich"><LeadForm carId={car.id} customer={await currentCustomer()} /></div>}
         </aside>
       </div>
