@@ -8,10 +8,11 @@ export async function POST(req: Request) {
   if (!rateLimit(`lead:${clientIp(req)}`) || !rateLimit("lead:all", 60)) return fail(429, "RATE_LIMITED", "Bạn gửi quá nhanh, thử lại sau 1 phút");
   const parsed = leadCreateSchema.safeParse(await readJson(req));
   if (!parsed.success) return invalid(parsed.error);
+  const { consent: _consent, ...data } = parsed.data;
   try {
-    const car = await db.car.findUnique({ where: { id: parsed.data.carId }, select: { status: true } });
+    const car = await db.car.findUnique({ where: { id: data.carId }, select: { status: true } });
     if (!car || car.status !== "PUBLISHED") return fail(404, "NOT_FOUND", "Xe không còn nhận liên hệ");
-    const lead = await db.lead.create({ data: parsed.data, select: { id: true, createdAt: true } });
+    const lead = await db.lead.create({ data, select: { id: true, createdAt: true } });
     return json(lead, { status: 201 });
   } catch (err) {
     return handleDbError(err);

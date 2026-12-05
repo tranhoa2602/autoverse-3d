@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     return fail(429, "RATE_LIMITED", "Bạn tạo tài khoản quá nhanh, thử lại sau");
   const parsed = registerSchema.safeParse(await readJson(req, 4_000));
   if (!parsed.success) return invalid(parsed.error);
-  const { password, ...data } = parsed.data;
+  const { password, consent: _consent, ...data } = parsed.data;
   try {
     if (await db.customer.findUnique({ where: { email: data.email }, select: { id: true } }))
       return fail(409, "EMAIL_TAKEN", "Email này đã có tài khoản", { email: ["Email này đã có tài khoản, hãy đăng nhập"] });

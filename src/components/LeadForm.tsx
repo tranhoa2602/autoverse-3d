@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fieldErrorText, formErrorText, readApiError, type ApiError } from "@/lib/i18n-ui";
+import ConsentCheck from "./ConsentCheck";
 import { useDict } from "./LocaleProvider";
 
 type Prefill = { name: string; phone: string | null; email: string } | null;
@@ -59,6 +60,7 @@ export default function LeadForm({ carId, customer }: { carId: string; customer?
         <label>{l.when}<input className="input" name="preferredAt" type="datetime-local" required />{err("preferredAt")}</label>
       )}
       <label>{l.message}<textarea className="input" name="message" rows={3} />{err("message")}</label>
+      <ConsentCheck error={err("consent")} />
       {message && <p className="error" role="alert">{message}</p>}
       <button className="btn btn-primary" disabled={state === "sending"}>
         {state === "sending" ? l.sending : l.submit}

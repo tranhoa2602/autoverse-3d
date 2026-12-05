@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const car = await load((await params).slug);
   if (!car) return {};
   const title = `${car.make} ${car.model} ${car.year}`;
-  return { title, description: `${title} — ${formatPrice(car.priceVnd, await currentLocale())}`, openGraph: { images: car.imageUrl ? [car.imageUrl] : [] } };
+  return { title, description: `${title} — ${formatPrice(car.priceVnd, await currentLocale())}` }; // share image: opengraph-image.tsx
 }
 
 export default async function CarPage({ params }: { params: Params }) {

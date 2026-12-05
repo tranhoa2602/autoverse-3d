@@ -35,6 +35,7 @@ export type UiDict = {
     create: string; login: string; haveAccount: string; noAccount: string; registerLead: string; loginLead: string;
     google: string; orEmail: string; backHome: string; googleErrors: Record<"google" | "google_cancel" | "google_config" | "rate", string>;
   };
+  site: { privacy: string; terms: string; updated: string; consent: [string, string, string, string, string]; errorTitle: string; errorLead: string; retry: string };
   errors: { generic: string; network: string; codes: Record<string, string>; fields: Record<string, string> };
   brands: {
     heading: (b: number, c: number) => string; lead: (n: number) => string; search: (n: number) => string; searchLabel: string;
@@ -109,6 +110,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Đăng nhập bằng Google chưa được bật trên máy chủ này.", rate: "Bạn thử quá nhiều lần, vui lòng đợi vài phút.",
       },
     },
+    site: {
+      privacy: "Chính sách bảo mật", terms: "Điều khoản sử dụng", updated: "Cập nhật",
+      consent: ["Tôi đồng ý với ", "Điều khoản", " và ", "Chính sách bảo mật", "."],
+      errorTitle: "Trang này chưa tải được", errorLead: "Có thể máy chủ đang bận hoặc mất kết nối. Thử lại sau vài giây.", retry: "Thử lại",
+    },
     errors: {
       generic: "Không gửi được, thử lại", network: "Mất kết nối, vui lòng thử lại",
       codes: {
@@ -116,6 +122,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "Email này đã có tài khoản, hãy đăng nhập", NOT_FOUND: "Xe không còn nhận liên hệ", FORBIDDEN: "Yêu cầu không hợp lệ",
       },
       fields: {
+        consent: "Cần đồng ý điều khoản để tiếp tục",
         name: "Nhập họ tên", phone: "Số điện thoại không hợp lệ", email: "Email không hợp lệ", password: "Mật khẩu tối thiểu 8 ký tự",
         preferredAt: "Chọn thời gian lái thử trong tương lai", message: "Lời nhắn quá dài",
       },
@@ -201,6 +208,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Google sign-in is not enabled on this server.", rate: "Too many attempts, please wait a few minutes.",
       },
     },
+    site: {
+      privacy: "Privacy policy", terms: "Terms of use", updated: "Updated",
+      consent: ["I agree to the ", "Terms", " and ", "Privacy policy", "."],
+      errorTitle: "This page could not load", errorLead: "The server may be busy or your connection dropped. Try again in a few seconds.", retry: "Try again",
+    },
     errors: {
       generic: "Could not send, please try again", network: "Connection lost, please try again",
       codes: {
@@ -208,6 +220,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "This email already has an account, please log in", NOT_FOUND: "This car no longer takes requests", FORBIDDEN: "Invalid request",
       },
       fields: {
+        consent: "Accept the terms to continue",
         name: "Enter your name", phone: "Enter a Vietnamese phone number (0… or +84…)", email: "Invalid email", password: "Password needs at least 8 characters",
         preferredAt: "Pick a test drive time in the future", message: "Message is too long",
       },
@@ -293,6 +306,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "このサーバーではGoogleログインが有効になっていません。", rate: "試行回数が多すぎます。数分お待ちください。",
       },
     },
+    site: {
+      privacy: "プライバシーポリシー", terms: "利用規約", updated: "更新日",
+      consent: ["", "利用規約", "と", "プライバシーポリシー", "に同意します。"],
+      errorTitle: "このページを読み込めませんでした", errorLead: "サーバーが混雑しているか、接続が切れた可能性があります。数秒後にもう一度お試しください。", retry: "再試行",
+    },
     errors: {
       generic: "送信できませんでした。もう一度お試しください", network: "接続が切れました。もう一度お試しください",
       codes: {
@@ -300,6 +318,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "このメールは登録済みです。ログインしてください", NOT_FOUND: "この車は現在お問い合わせを受け付けていません", FORBIDDEN: "無効なリクエストです",
       },
       fields: {
+        consent: "続行するには規約への同意が必要です",
         name: "氏名を入力してください", phone: "ベトナムの電話番号を入力してください(0… または +84…)", email: "メールアドレスが無効です", password: "パスワードは8文字以上",
         preferredAt: "未来の日時を選んでください", message: "メッセージが長すぎます",
       },
@@ -385,6 +404,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "이 서버에서는 Google 로그인이 켜져 있지 않습니다.", rate: "시도가 너무 많습니다. 몇 분 후 다시 시도해 주세요.",
       },
     },
+    site: {
+      privacy: "개인정보 처리방침", terms: "이용약관", updated: "업데이트",
+      consent: ["", "이용약관", " 및 ", "개인정보 처리방침", "에 동의합니다."],
+      errorTitle: "페이지를 불러오지 못했습니다", errorLead: "서버가 바쁘거나 연결이 끊겼을 수 있습니다. 몇 초 후 다시 시도하세요.", retry: "다시 시도",
+    },
     errors: {
       generic: "보내지 못했습니다. 다시 시도해 주세요", network: "연결이 끊겼습니다. 다시 시도해 주세요",
       codes: {
@@ -392,6 +416,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "이미 가입된 이메일입니다. 로그인해 주세요", NOT_FOUND: "이 차량은 더 이상 문의를 받지 않습니다", FORBIDDEN: "잘못된 요청입니다",
       },
       fields: {
+        consent: "계속하려면 약관에 동의해야 합니다",
         name: "이름을 입력하세요", phone: "베트남 전화번호를 입력하세요(0… 또는 +84…)", email: "이메일이 올바르지 않습니다", password: "비밀번호는 8자 이상이어야 합니다",
         preferredAt: "미래의 시승 시간을 선택하세요", message: "메시지가 너무 깁니다",
       },
@@ -477,6 +502,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "此服务器未启用 Google 登录。", rate: "尝试次数过多，请等待几分钟。",
       },
     },
+    site: {
+      privacy: "隐私政策", terms: "使用条款", updated: "更新于",
+      consent: ["我同意", "使用条款", "和", "隐私政策", "。"],
+      errorTitle: "页面加载失败", errorLead: "服务器可能繁忙或网络已断开，请几秒后重试。", retry: "重试",
+    },
     errors: {
       generic: "发送失败，请重试", network: "连接中断，请重试",
       codes: {
@@ -484,6 +514,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "该邮箱已注册，请登录", NOT_FOUND: "此车已不再接受咨询", FORBIDDEN: "无效请求",
       },
       fields: {
+        consent: "请先同意条款",
         name: "请输入姓名", phone: "请输入越南电话号码（0… 或 +84…）", email: "邮箱无效", password: "密码至少 8 个字符",
         preferredAt: "请选择将来的试驾时间", message: "留言过长",
       },
@@ -569,6 +600,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "La connexion Google n’est pas activée sur ce serveur.", rate: "Trop de tentatives, patientez quelques minutes.",
       },
     },
+    site: {
+      privacy: "Politique de confidentialité", terms: "Conditions d’utilisation", updated: "Mis à jour le",
+      consent: ["J’accepte les ", "Conditions", " et la ", "Politique de confidentialité", "."],
+      errorTitle: "Cette page n’a pas pu se charger", errorLead: "Le serveur est peut-être occupé ou la connexion a été coupée. Réessayez dans quelques secondes.", retry: "Réessayer",
+    },
     errors: {
       generic: "Envoi impossible, réessayez", network: "Connexion perdue, réessayez",
       codes: {
@@ -576,6 +612,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "Cet e-mail a déjà un compte, connectez-vous", NOT_FOUND: "Cette voiture n’accepte plus de demandes", FORBIDDEN: "Requête invalide",
       },
       fields: {
+        consent: "Acceptez les conditions pour continuer",
         name: "Saisissez votre nom", phone: "Saisissez un numéro vietnamien (0… ou +84…)", email: "E-mail invalide", password: "8 caractères minimum",
         preferredAt: "Choisissez une date future", message: "Message trop long",
       },
@@ -661,6 +698,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Die Google-Anmeldung ist auf diesem Server nicht aktiviert.", rate: "Zu viele Versuche, bitte einige Minuten warten.",
       },
     },
+    site: {
+      privacy: "Datenschutzerklärung", terms: "Nutzungsbedingungen", updated: "Aktualisiert am",
+      consent: ["Ich akzeptiere die ", "Nutzungsbedingungen", " und die ", "Datenschutzerklärung", "."],
+      errorTitle: "Diese Seite konnte nicht geladen werden", errorLead: "Der Server ist vielleicht ausgelastet oder die Verbindung wurde unterbrochen. Versuche es in ein paar Sekunden erneut.", retry: "Erneut versuchen",
+    },
     errors: {
       generic: "Senden fehlgeschlagen, bitte erneut versuchen", network: "Verbindung verloren, bitte erneut versuchen",
       codes: {
@@ -668,6 +710,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "Für diese E-Mail gibt es schon ein Konto, bitte anmelden", NOT_FOUND: "Dieses Auto nimmt keine Anfragen mehr an", FORBIDDEN: "Ungültige Anfrage",
       },
       fields: {
+        consent: "Bitte akzeptiere die Bedingungen",
         name: "Bitte Namen eingeben", phone: "Bitte vietnamesische Nummer eingeben (0… oder +84…)", email: "Ungültige E-Mail", password: "Mindestens 8 Zeichen",
         preferredAt: "Bitte einen Termin in der Zukunft wählen", message: "Nachricht ist zu lang",
       },
@@ -753,6 +796,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "เซิร์ฟเวอร์นี้ยังไม่เปิดใช้การเข้าสู่ระบบด้วย Google", rate: "ลองหลายครั้งเกินไป โปรดรอสักครู่",
       },
     },
+    site: {
+      privacy: "นโยบายความเป็นส่วนตัว", terms: "ข้อกำหนดการใช้งาน", updated: "อัปเดต",
+      consent: ["ฉันยอมรับ", "ข้อกำหนด", "และ", "นโยบายความเป็นส่วนตัว", ""],
+      errorTitle: "โหลดหน้านี้ไม่สำเร็จ", errorLead: "เซิร์ฟเวอร์อาจไม่ว่างหรือการเชื่อมต่อขาดหาย ลองอีกครั้งในไม่กี่วินาที", retry: "ลองอีกครั้ง",
+    },
     errors: {
       generic: "ส่งไม่สำเร็จ โปรดลองอีกครั้ง", network: "การเชื่อมต่อขาดหาย โปรดลองอีกครั้ง",
       codes: {
@@ -760,6 +808,7 @@ export const UI: Record<Locale, UiDict> = {
         EMAIL_TAKEN: "อีเมลนี้มีบัญชีแล้ว โปรดเข้าสู่ระบบ", NOT_FOUND: "รถคันนี้ไม่รับคำขอแล้ว", FORBIDDEN: "คำขอไม่ถูกต้อง",
       },
       fields: {
+        consent: "กรุณายอมรับข้อกำหนดเพื่อดำเนินการต่อ",
         name: "กรอกชื่อของคุณ", phone: "กรอกเบอร์โทรเวียดนาม (0… หรือ +84…)", email: "อีเมลไม่ถูกต้อง", password: "รหัสผ่านอย่างน้อย 8 ตัวอักษร",
         preferredAt: "เลือกเวลาทดลองขับในอนาคต", message: "ข้อความยาวเกินไป",
       },
