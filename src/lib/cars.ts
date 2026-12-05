@@ -3,7 +3,8 @@ import { db } from "./db";
 import { mergeBrandCounts } from "./catalog";
 import { LABELS } from "./format";
 import { localCarPhoto } from "./thumbs";
-import { BODY_TYPES, type CarQuery } from "./validation";
+import type { z } from "zod";
+import { BODY_TYPES, type CarQuery, type carCreateSchema, type carUpdateSchema } from "./validation";
 
 const dealerPublic = { select: { slug: true, name: true, phone: true, city: true } } as const;
 
@@ -92,6 +93,19 @@ export async function getCatalog() {
 }
 
 export const brandExists = async (name: string) => !!(await db.brand.findUnique({ where: { name }, select: { id: true } }));
+
+// Shared by the admin API and /admin: Car.make must be a catalog brand. Returns null for an unknown brand.
+export async function createCar(data: z.infer<typeof carCreateSchema>) {
+  if (!(await brandExists(data.make))) return null;
+  return db.car.create({ data: { ...data, priceVnd: BigInt(data.priceVnd) } });
+}
+// /admin may clear these (null); the API's PATCH leaves an omitted field unchanged.
+type Clearable = "modelUrl" | "imageUrl" | "imageCredit" | "modelCredit";
+type CarUpdate = Omit<z.infer<typeof carUpdateSchema>, Clearable> & { [K in Clearable]?: string | null };
+export async function updateCar(where: Prisma.CarWhereUniqueInput, { priceVnd, ...rest }: CarUpdate) {
+  if (rest.make && !(await brandExists(rest.make))) return null;
+  return db.car.update({ where, data: { ...rest, ...(priceVnd != null ? { priceVnd: BigInt(priceVnd) } : {}) } });
+}
 
 // Cars with a 3D model for the home carousel, priciest first (supercars lead the showcase).
 export function listModelCars(take = 12) {

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false, // the dev "N" badge sits on top of the header plate
   allowedDevOrigins: ["192.168.50.129", "192.168.50.*"],
+  // /admin uploads .glb models through a Server Action (default limit 1 MB).
+  experimental: { serverActions: { bodySizeLimit: "60mb" } },
   async headers() {
     return [
       {

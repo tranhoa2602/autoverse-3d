@@ -36,7 +36,7 @@ export const config = {
   matcher: [
     {
       // Pages only: API JSON and static files (models, images, frames…) carry no scripts.
-      source: "/((?!api|_next/static|_next/image|favicon.ico|models|draco|frames|images|thumbs|audio|character).*)",
+      source: "/((?!api|_next/static|_next/image|favicon.ico|models|uploads|draco|frames|images|thumbs|audio|character).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <ProvincePlate provinceId={province.id} locale={locale} />
               <LocaleSwitcher locale={locale} />
               <Suspense fallback={null}>
-                <HeaderAuth customer={customer && { name: customer.name, email: customer.email }}
+                <HeaderAuth customer={customer && { name: customer.name, email: customer.email, staff: customer.role !== "CUSTOMER" }}
                   labels={{ login: dict.nav.login, register: dict.nav.register, logout: dict.nav.logout, account: dict.nav.account }} />
               </Suspense>
             </div>
