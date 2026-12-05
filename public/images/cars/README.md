@@ -1,7 +1,7 @@
 # Thư mục ảnh xe cục bộ (public/images/cars/)
 
 Chỉ cần lưu ảnh xe vào thư mục này với tên file đúng theo cột **Tên file** bên dưới (hỗ trợ .jpg, .jpeg, .png, .webp).
-Website sẽ **tự động ưu tiên dùng ảnh cục bộ** ngay khi bạn F5 (không cần sửa code hay re-seed; 1 ảnh dùng chung tự động cho cả bản Mới cứng và Qua sử dụng).
+Website sẽ **tự động ưu tiên dùng ảnh cục bộ** ngay khi bạn F5 (không cần sửa code hay re-seed). Bản Qua sử dụng (slug kết thúc bằng -used) dùng ảnh riêng, không lấy ảnh của bản Mới.
 
 ## Acura (1 mẫu)
 | Tên file (.jpg / .png / .webp) | Dòng xe |

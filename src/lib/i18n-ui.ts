@@ -13,7 +13,7 @@ export type UiDict = {
   };
   filters: {
     make: string; allMakes: string; body: string; allBodies: string; fuel: string; all: string; condition: string; newAndUsed: string;
-    price: string; anyPrice: string; searchPlaceholder: string; searchLabel: string; search: string; toggle: string;
+    price: string; anyPrice: string; searchPlaceholder: string; searchLabel: string; search: string; toggle: string; sort: string; sorts: Record<"new" | "price_asc" | "price_desc" | "year_desc" | "km_asc", string>;
     matching: string; filtering: string; active: string; remove: (l: string) => string; clearAll: string;
     from: (p: string) => string; to: (p: string) => string; under: (p: string) => string; range: (a: string, b: string) => string; over: (p: string) => string;
   };
@@ -21,7 +21,7 @@ export type UiDict = {
   detail: {
     engine: string; transmission: string; info: string; year: string; mileage: string; taxTitle: string; msrp: string;
     importTax: string; sctVat: string; regFees: (p: string) => string; rollingHcm: string; rollingHanoi: string;
-    model3d: string; about: string; noDesc: string; makeYear: (m: string, y: number) => string; priceNote: (p: string) => string;
+    model3d: string; about: string; noDesc: string; makeYear: (m: string, y: number) => string; priceNote: (p: string) => string; priceNoteUsed: (p: string) => string;
     call: (phone: string) => string; sold: string; breadcrumb: string;
     importKinds: Record<"local" | "asean" | "eu" | "mfn", string>;
     sctKinds: Record<"ev" | "pickup" | "hybrid" | "large", string>;
@@ -72,7 +72,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "Hãng", allMakes: "Tất cả hãng", body: "Kiểu dáng", allBodies: "Tất cả kiểu", fuel: "Nhiên liệu", all: "Tất cả",
       condition: "Tình trạng", newAndUsed: "Mới và cũ", price: "Giá niêm yết", anyPrice: "Mọi mức giá",
-      searchPlaceholder: "Tìm theo tên xe, ví dụ Camry, VF 8, Ranger", searchLabel: "Tìm xe", search: "Tìm xe", toggle: "Bộ lọc",
+      searchPlaceholder: "Tìm theo tên xe, ví dụ Camry, CX-5, Santa Fe", searchLabel: "Tìm xe", search: "Tìm xe", toggle: "Bộ lọc",
+      sort: "Sắp xếp", sorts: { new: "Mới đăng", price_asc: "Giá thấp đến cao", price_desc: "Giá cao đến thấp", year_desc: "Đời xe mới nhất", km_asc: "Ít km nhất" },
       matching: "phù hợp", filtering: "đang lọc…", active: "Bộ lọc đang bật", remove: (l) => `Bỏ lọc ${l}`, clearAll: "Xoá tất cả",
       from: (p) => `Từ ${p}`, to: (p) => `Đến ${p}`, under: (p) => `Dưới ${p}`, range: (a, b) => `${a} – ${b}`, over: (p) => `Trên ${p}`,
     },
@@ -88,6 +89,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "Thuế TTĐB & VAT", regFees: (p) => `Thuế, phí đăng ký tại ${p}`, rollingHcm: "Lăn bánh TP.HCM", rollingHanoi: "Lăn bánh Hà Nội",
       model3d: "Mô hình 3D", about: "Về chiếc xe này", noDesc: "Đại lý chưa thêm mô tả cho xe này.", makeYear: (m, y) => `${m}, đời ${y}`,
       priceNote: (p) => `Giá lăn bánh ước tính tại ${p}, đã gồm thuế nhập khẩu, TTĐB, VAT, trước bạ và biển số.`,
+      priceNoteUsed: (p) => `Giá ước tính tại ${p} cho xe đã qua sử dụng, gồm giá xe, lệ phí trước bạ sang tên và phí đăng ký.`,
       call: (phone) => `Gọi ${phone}`, sold: "Xe này đã bán.", breadcrumb: "Đường dẫn",
       importKinds: { local: "Sản xuất tại Việt Nam", asean: "CKD / Nhập ASEAN ATIGA", eu: "Nhập Châu Âu EVFTA", mfn: "Nhập nguyên chiếc MFN" },
       sctKinds: { ev: "Xe thuần điện", pickup: "Xe bán tải", hybrid: "Ưu đãi Hybrid", large: "Động cơ dung tích lớn" },
@@ -162,7 +164,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "Brand", allMakes: "All brands", body: "Body type", allBodies: "All types", fuel: "Fuel", all: "All",
       condition: "Condition", newAndUsed: "New and used", price: "List price", anyPrice: "Any price",
-      searchPlaceholder: "Search by name, e.g. Camry, VF 8, Ranger", searchLabel: "Search cars", search: "Search", toggle: "Filters",
+      searchPlaceholder: "Search by name, e.g. Camry, CX-5, Santa Fe", searchLabel: "Search cars", search: "Search", toggle: "Filters",
+      sort: "Sort", sorts: { new: "Newest listings", price_asc: "Price: low to high", price_desc: "Price: high to low", year_desc: "Newest model year", km_asc: "Lowest mileage" },
       matching: "match", filtering: "filtering…", active: "Active filters", remove: (l) => `Remove filter ${l}`, clearAll: "Clear all",
       from: (p) => `From ${p}`, to: (p) => `Up to ${p}`, under: (p) => `Under ${p}`, range: (a, b) => `${a} – ${b}`, over: (p) => `Over ${p}`,
     },
@@ -178,6 +181,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "Special consumption tax & VAT", regFees: (p) => `Registration taxes and fees in ${p}`, rollingHcm: "On the road, Ho Chi Minh City", rollingHanoi: "On the road, Hanoi",
       model3d: "3D model", about: "About this car", noDesc: "The dealer has not added a description yet.", makeYear: (m, y) => `${m}, ${y}`,
       priceNote: (p) => `Estimated on-the-road price in ${p}, including import duty, special consumption tax, VAT, registration tax and plates.`,
+      priceNoteUsed: (p) => `Estimated price in ${p} for this used car, including the car, transfer registration tax and registration fees.`,
       call: (phone) => `Call ${phone}`, sold: "This car has been sold.", breadcrumb: "Breadcrumb",
       importKinds: { local: "Made in Vietnam", asean: "CKD / ASEAN import (ATIGA)", eu: "European import (EVFTA)", mfn: "Fully imported (MFN)" },
       sctKinds: { ev: "Battery electric", pickup: "Pickup", hybrid: "Hybrid incentive", large: "Large engine" },
@@ -252,7 +256,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "ブランド", allMakes: "すべてのブランド", body: "ボディタイプ", allBodies: "すべてのタイプ", fuel: "燃料", all: "すべて",
       condition: "状態", newAndUsed: "新車と中古車", price: "本体価格", anyPrice: "すべての価格",
-      searchPlaceholder: "車名で検索 例: Camry、VF 8、Ranger", searchLabel: "車を検索", search: "検索", toggle: "絞り込み",
+      searchPlaceholder: "車名で検索 例: Camry、CX-5、Santa Fe", searchLabel: "車を検索", search: "検索", toggle: "絞り込み",
+      sort: "並び替え", sorts: { new: "新着順", price_asc: "価格の安い順", price_desc: "価格の高い順", year_desc: "年式の新しい順", km_asc: "走行距離の少ない順" },
       matching: "件が該当", filtering: "絞り込み中…", active: "適用中の条件", remove: (l) => `${l} を解除`, clearAll: "すべて解除",
       from: (p) => `${p}から`, to: (p) => `${p}まで`, under: (p) => `${p}未満`, range: (a, b) => `${a}〜${b}`, over: (p) => `${p}超`,
     },
@@ -268,6 +273,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "特別消費税・VAT", regFees: (p) => `${p}での登録税・手数料`, rollingHcm: "ホーチミン市 乗り出し価格", rollingHanoi: "ハノイ 乗り出し価格",
       model3d: "3Dモデル", about: "この車について", noDesc: "販売店はまだ説明を追加していません。", makeYear: (m, y) => `${m}・${y}年式`,
       priceNote: (p) => `${p}での乗り出し価格の目安。輸入税、特別消費税、VAT、登録税、ナンバー代を含みます。`,
+      priceNoteUsed: (p) => `${p}での中古車価格の目安。車両価格、名義変更の登録税、登録手数料を含みます。`,
       call: (phone) => `電話 ${phone}`, sold: "この車は販売済みです。", breadcrumb: "パンくずリスト",
       importKinds: { local: "ベトナム生産", asean: "CKD / ASEAN輸入(ATIGA)", eu: "欧州輸入(EVFTA)", mfn: "完成車輸入(MFN)" },
       sctKinds: { ev: "バッテリーEV", pickup: "ピックアップ", hybrid: "ハイブリッド優遇", large: "大排気量" },
@@ -342,7 +348,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "브랜드", allMakes: "모든 브랜드", body: "차체 형태", allBodies: "모든 형태", fuel: "연료", all: "전체",
       condition: "상태", newAndUsed: "신차 및 중고", price: "정가", anyPrice: "모든 가격",
-      searchPlaceholder: "차량명으로 검색, 예: Camry, VF 8, Ranger", searchLabel: "차량 검색", search: "검색", toggle: "필터",
+      searchPlaceholder: "차량명으로 검색, 예: Camry, CX-5, Santa Fe", searchLabel: "차량 검색", search: "검색", toggle: "필터",
+      sort: "정렬", sorts: { new: "최신 등록순", price_asc: "가격 낮은순", price_desc: "가격 높은순", year_desc: "최신 연식순", km_asc: "주행거리 적은순" },
       matching: "일치", filtering: "필터링 중…", active: "적용된 필터", remove: (l) => `${l} 필터 해제`, clearAll: "모두 해제",
       from: (p) => `${p} 이상`, to: (p) => `${p} 이하`, under: (p) => `${p} 미만`, range: (a, b) => `${a} – ${b}`, over: (p) => `${p} 초과`,
     },
@@ -358,6 +365,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "특별소비세 및 VAT", regFees: (p) => `${p} 등록세·수수료`, rollingHcm: "호찌민시 출고가", rollingHanoi: "하노이 출고가",
       model3d: "3D 모델", about: "이 차량에 대해", noDesc: "딜러가 아직 설명을 추가하지 않았습니다.", makeYear: (m, y) => `${m}, ${y}년식`,
       priceNote: (p) => `${p} 예상 출고가로, 수입세·특별소비세·VAT·등록세·번호판 비용이 포함됩니다.`,
+      priceNoteUsed: (p) => `${p} 중고차 예상 가격으로, 차량 가격·명의 이전 등록세·등록 수수료가 포함됩니다.`,
       call: (phone) => `전화 ${phone}`, sold: "판매가 완료된 차량입니다.", breadcrumb: "경로",
       importKinds: { local: "베트남 생산", asean: "CKD / 아세안 수입(ATIGA)", eu: "유럽 수입(EVFTA)", mfn: "완성차 수입(MFN)" },
       sctKinds: { ev: "순수 전기차", pickup: "픽업", hybrid: "하이브리드 우대", large: "대배기량" },
@@ -432,7 +440,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "品牌", allMakes: "全部品牌", body: "车型", allBodies: "全部车型", fuel: "燃料", all: "全部",
       condition: "车况", newAndUsed: "新车和二手车", price: "指导价", anyPrice: "不限价格",
-      searchPlaceholder: "按车名搜索，例如 Camry、VF 8、Ranger", searchLabel: "搜索车辆", search: "搜索", toggle: "筛选",
+      searchPlaceholder: "按车名搜索，例如 Camry、CX-5、Santa Fe", searchLabel: "搜索车辆", search: "搜索", toggle: "筛选",
+      sort: "排序", sorts: { new: "最新发布", price_asc: "价格从低到高", price_desc: "价格从高到低", year_desc: "年款最新", km_asc: "里程最少" },
       matching: "符合", filtering: "筛选中…", active: "已选筛选条件", remove: (l) => `移除筛选 ${l}`, clearAll: "全部清除",
       from: (p) => `${p} 起`, to: (p) => `${p} 以内`, under: (p) => `${p} 以下`, range: (a, b) => `${a} – ${b}`, over: (p) => `${p} 以上`,
     },
@@ -448,6 +457,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "特别消费税与增值税", regFees: (p) => `${p} 上牌税费`, rollingHcm: "胡志明市落地价", rollingHanoi: "河内落地价",
       model3d: "3D 模型", about: "关于这辆车", noDesc: "经销商尚未添加描述。", makeYear: (m, y) => `${m}，${y} 款`,
       priceNote: (p) => `${p} 的预估落地价，已含进口关税、特别消费税、增值税、购置税和牌照费。`,
+      priceNoteUsed: (p) => `${p} 二手车预估价格，含车价、过户购置税和登记费。`,
       call: (phone) => `致电 ${phone}`, sold: "此车已售出。", breadcrumb: "面包屑导航",
       importKinds: { local: "越南生产", asean: "CKD / 东盟进口（ATIGA）", eu: "欧洲进口（EVFTA）", mfn: "整车进口（MFN）" },
       sctKinds: { ev: "纯电动车", pickup: "皮卡", hybrid: "混动优惠", large: "大排量" },
@@ -522,7 +532,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "Marque", allMakes: "Toutes les marques", body: "Carrosserie", allBodies: "Tous types", fuel: "Énergie", all: "Toutes",
       condition: "État", newAndUsed: "Neuf et occasion", price: "Prix catalogue", anyPrice: "Tous les prix",
-      searchPlaceholder: "Rechercher un modèle, ex. Camry, VF 8, Ranger", searchLabel: "Rechercher", search: "Rechercher", toggle: "Filtres",
+      searchPlaceholder: "Rechercher un modèle, ex. Camry, CX-5, Santa Fe", searchLabel: "Rechercher", search: "Rechercher", toggle: "Filtres",
+      sort: "Trier", sorts: { new: "Annonces récentes", price_asc: "Prix croissant", price_desc: "Prix décroissant", year_desc: "Année la plus récente", km_asc: "Kilométrage le plus bas" },
       matching: "correspondent", filtering: "filtrage…", active: "Filtres actifs", remove: (l) => `Retirer le filtre ${l}`, clearAll: "Tout effacer",
       from: (p) => `À partir de ${p}`, to: (p) => `Jusqu’à ${p}`, under: (p) => `Moins de ${p}`, range: (a, b) => `${a} – ${b}`, over: (p) => `Plus de ${p}`,
     },
@@ -538,6 +549,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "Taxe spéciale et TVA", regFees: (p) => `Taxes et frais d’immatriculation à ${p}`, rollingHcm: "Clé en main, Hô Chi Minh-Ville", rollingHanoi: "Clé en main, Hanoï",
       model3d: "Modèle 3D", about: "À propos de cette voiture", noDesc: "Le concessionnaire n’a pas encore ajouté de description.", makeYear: (m, y) => `${m}, ${y}`,
       priceNote: (p) => `Prix clé en main estimé à ${p}, droits d’importation, taxe spéciale, TVA, taxe d’immatriculation et plaques compris.`,
+      priceNoteUsed: (p) => `Prix estimé à ${p} pour ce véhicule d’occasion, taxe de transfert d’immatriculation et frais d’enregistrement compris.`,
       call: (phone) => `Appeler ${phone}`, sold: "Cette voiture est vendue.", breadcrumb: "Fil d’Ariane",
       importKinds: { local: "Fabriqué au Vietnam", asean: "CKD / import ASEAN (ATIGA)", eu: "Import européen (EVFTA)", mfn: "Import complet (NPF)" },
       sctKinds: { ev: "100 % électrique", pickup: "Pick-up", hybrid: "Avantage hybride", large: "Grosse cylindrée" },
@@ -612,7 +624,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "Marke", allMakes: "Alle Marken", body: "Karosserie", allBodies: "Alle Typen", fuel: "Kraftstoff", all: "Alle",
       condition: "Zustand", newAndUsed: "Neu und gebraucht", price: "Listenpreis", anyPrice: "Jeder Preis",
-      searchPlaceholder: "Nach Modell suchen, z. B. Camry, VF 8, Ranger", searchLabel: "Autos suchen", search: "Suchen", toggle: "Filter",
+      searchPlaceholder: "Nach Modell suchen, z. B. Camry, CX-5, Santa Fe", searchLabel: "Autos suchen", search: "Suchen", toggle: "Filter",
+      sort: "Sortieren", sorts: { new: "Neueste Angebote", price_asc: "Preis aufsteigend", price_desc: "Preis absteigend", year_desc: "Neuestes Baujahr", km_asc: "Wenigste Kilometer" },
       matching: "passend", filtering: "filtert…", active: "Aktive Filter", remove: (l) => `Filter ${l} entfernen`, clearAll: "Alle löschen",
       from: (p) => `Ab ${p}`, to: (p) => `Bis ${p}`, under: (p) => `Unter ${p}`, range: (a, b) => `${a} – ${b}`, over: (p) => `Über ${p}`,
     },
@@ -628,6 +641,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "Sonderverbrauchsteuer & MwSt.", regFees: (p) => `Zulassungssteuern und -gebühren in ${p}`, rollingHcm: "Inkl. Zulassung, Ho-Chi-Minh-Stadt", rollingHanoi: "Inkl. Zulassung, Hanoi",
       model3d: "3D-Modell", about: "Über dieses Auto", noDesc: "Der Händler hat noch keine Beschreibung hinzugefügt.", makeYear: (m, y) => `${m}, Baujahr ${y}`,
       priceNote: (p) => `Geschätzter Preis inkl. Zulassung in ${p}, mit Einfuhrzoll, Sonderverbrauchsteuer, MwSt., Zulassungssteuer und Kennzeichen.`,
+      priceNoteUsed: (p) => `Geschätzter Gebrauchtwagenpreis in ${p}, inkl. Fahrzeugpreis, Umschreibungssteuer und Zulassungsgebühren.`,
       call: (phone) => `Anrufen ${phone}`, sold: "Dieses Auto ist verkauft.", breadcrumb: "Brotkrumen",
       importKinds: { local: "In Vietnam gebaut", asean: "CKD / ASEAN-Import (ATIGA)", eu: "EU-Import (EVFTA)", mfn: "Komplettimport (MFN)" },
       sctKinds: { ev: "Reines E-Auto", pickup: "Pick-up", hybrid: "Hybrid-Vorteil", large: "Großer Hubraum" },
@@ -702,7 +716,8 @@ export const UI: Record<Locale, UiDict> = {
     filters: {
       make: "แบรนด์", allMakes: "ทุกแบรนด์", body: "ประเภทตัวถัง", allBodies: "ทุกประเภท", fuel: "เชื้อเพลิง", all: "ทั้งหมด",
       condition: "สภาพ", newAndUsed: "ใหม่และมือสอง", price: "ราคาตั้ง", anyPrice: "ทุกราคา",
-      searchPlaceholder: "ค้นหาชื่อรถ เช่น Camry, VF 8, Ranger", searchLabel: "ค้นหารถ", search: "ค้นหา", toggle: "ตัวกรอง",
+      searchPlaceholder: "ค้นหาชื่อรถ เช่น Camry, CX-5, Santa Fe", searchLabel: "ค้นหารถ", search: "ค้นหา", toggle: "ตัวกรอง",
+      sort: "เรียงตาม", sorts: { new: "ประกาศล่าสุด", price_asc: "ราคาต่ำไปสูง", price_desc: "ราคาสูงไปต่ำ", year_desc: "ปีรถใหม่สุด", km_asc: "ไมล์น้อยสุด" },
       matching: "ตรงเงื่อนไข", filtering: "กำลังกรอง…", active: "ตัวกรองที่ใช้อยู่", remove: (l) => `ลบตัวกรอง ${l}`, clearAll: "ล้างทั้งหมด",
       from: (p) => `ตั้งแต่ ${p}`, to: (p) => `ไม่เกิน ${p}`, under: (p) => `ต่ำกว่า ${p}`, range: (a, b) => `${a} – ${b}`, over: (p) => `มากกว่า ${p}`,
     },
@@ -718,6 +733,7 @@ export const UI: Record<Locale, UiDict> = {
       sctVat: "ภาษีสรรพสามิตและ VAT", regFees: (p) => `ภาษีและค่าจดทะเบียนที่ ${p}`, rollingHcm: "ราคาออกรถ นครโฮจิมินห์", rollingHanoi: "ราคาออกรถ ฮานอย",
       model3d: "โมเดล 3D", about: "เกี่ยวกับรถคันนี้", noDesc: "ผู้แทนจำหน่ายยังไม่ได้เพิ่มคำอธิบาย", makeYear: (m, y) => `${m} ปี ${y}`,
       priceNote: (p) => `ราคาออกรถโดยประมาณที่ ${p} รวมภาษีนำเข้า ภาษีสรรพสามิต VAT ภาษีจดทะเบียน และป้ายทะเบียน`,
+      priceNoteUsed: (p) => `ราคารถมือสองโดยประมาณที่ ${p} รวมราคารถ ภาษีโอนทะเบียน และค่าจดทะเบียน`,
       call: (phone) => `โทร ${phone}`, sold: "รถคันนี้ขายแล้ว", breadcrumb: "เส้นทางนำทาง",
       importKinds: { local: "ผลิตในเวียดนาม", asean: "CKD / นำเข้าอาเซียน (ATIGA)", eu: "นำเข้ายุโรป (EVFTA)", mfn: "นำเข้าทั้งคัน (MFN)" },
       sctKinds: { ev: "รถไฟฟ้าล้วน", pickup: "กระบะ", hybrid: "สิทธิพิเศษไฮบริด", large: "เครื่องยนต์ขนาดใหญ่" },

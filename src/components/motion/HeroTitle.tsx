@@ -9,7 +9,7 @@ gsap.registerPlugin(useGSAP, SplitText);
 
 // Word-by-word rise for the hero headline; also fades in [data-hero] siblings after it.
 export default function HeroTitle({ children, play = true }: { children: string; play?: boolean }) {
-  const ref = useRef<HTMLHeadingElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   useGSAP(() => {
     if (!play) return;
     gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
@@ -20,5 +20,6 @@ export default function HeroTitle({ children, play = true }: { children: string;
       return () => split.revert();
     });
   }, { dependencies: [play] });
-  return <h1 ref={ref} className="hero-title">{children}</h1>;
+  // The intro hides the hero copy (visibility) until START; the sr-only copy stays readable to screen readers meanwhile.
+  return <h1 className="hero-title"><span className="sr-only">{children}</span><span ref={ref} aria-hidden>{children}</span></h1>;
 }

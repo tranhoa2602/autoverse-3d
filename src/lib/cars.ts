@@ -7,6 +7,15 @@ import { BODY_TYPES, type CarQuery } from "./validation";
 
 const dealerPublic = { select: { slug: true, name: true, phone: true, city: true } } as const;
 
+// id breaks ties so keyset cursors stay stable whatever the sort.
+const ORDER: Record<NonNullable<CarQuery["sort"]>, Prisma.CarOrderByWithRelationInput[]> = {
+  new: [{ createdAt: "desc" }, { id: "desc" }],
+  price_asc: [{ priceVnd: "asc" }, { id: "asc" }],
+  price_desc: [{ priceVnd: "desc" }, { id: "desc" }],
+  year_desc: [{ year: "desc" }, { id: "desc" }],
+  km_asc: [{ mileageKm: "asc" }, { id: "asc" }],
+};
+
 export async function listCars(q: CarQuery) {
   const where: Prisma.CarWhereInput = {
     status: "PUBLISHED",
@@ -31,7 +40,7 @@ export async function listCars(q: CarQuery) {
   const [rows, total] = await Promise.all([
     db.car.findMany({
       where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy: ORDER[q.sort ?? "new"],
       take: back ? -(q.limit + 1) : q.limit + 1,
       ...(at ? { cursor: { id: at }, skip: 1 } : {}),
       include: { dealer: dealerPublic },
