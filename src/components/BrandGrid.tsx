@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useDict } from "./LocaleProvider";
 
 export type CatalogBrand = { slug: string; name: string; country: string; listingCount: number };
 
 // Brands with listings first; empty query shows `limit` of them, typing searches all.
 export default function BrandGrid({ brands, limit }: { brands: CatalogBrand[]; limit?: number }) {
+  const t = useDict().brands;
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
   const sorted = [...brands].sort((a, b) => b.listingCount - a.listingCount || a.name.localeCompare(b.name));
@@ -15,20 +17,21 @@ export default function BrandGrid({ brands, limit }: { brands: CatalogBrand[]; l
   return (
     <div className="brands">
       <input className="input brand-search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
-        placeholder={`Tìm trong ${brands.length} hãng xe…`} aria-label="Tìm hãng xe" />
+        placeholder={t.search(brands.length)} aria-label={t.searchLabel} />
       <ul className="brand-grid">
         {shown.map((b) => <li key={b.slug}><BrandTile brand={b} /></li>)}
       </ul>
-      {needle && !shown.length && <p className="muted">Không có hãng nào tên “{q}”.</p>}
+      {needle && !shown.length && <p className="muted">{t.noMatch(q)}</p>}
     </div>
   );
 }
 
 export function BrandTile({ brand: b }: { brand: CatalogBrand }) {
+  const t = useDict().brands;
   const body = (
     <>
       <span className="brand-name">{b.name}</span>
-      <span className="brand-meta">{b.listingCount ? `${b.listingCount} xe đang bán` : "Sắp có"}</span>
+      <span className="brand-meta">{b.listingCount ? t.forSale(b.listingCount) : t.soon}</span>
     </>
   );
   // No logos on purpose: brand marks are registered trademarks.

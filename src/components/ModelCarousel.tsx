@@ -47,14 +47,14 @@ export default function ModelCarousel({ cars, locale = DEFAULT_LOCALE }: { cars:
   };
 
   return (
-    <div className="carousel" role="region" aria-roledescription="carousel" aria-label="Bộ sưu tập 3D"
+    <div className="carousel" role="region" aria-roledescription="carousel" aria-label={dict.common.collection3d}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>
       <div className="carousel-stage">
         <CarViewer key={car.slug} colors={car.colors} modelUrl={car.modelUrl} />
-        <button type="button" className="carousel-nav prev" onClick={() => go(-1)} aria-label="Xe trước">
+        <button type="button" className="carousel-nav prev" onClick={() => go(-1)} aria-label={dict.common.prevCar}>
           <ChevronLeftRoundedIcon sx={{ fontSize: 26 }} aria-hidden />
         </button>
-        <button type="button" className="carousel-nav next" onClick={() => go(1)} aria-label="Xe sau">
+        <button type="button" className="carousel-nav next" onClick={() => go(1)} aria-label={dict.common.nextCar}>
           <ChevronRightRoundedIcon sx={{ fontSize: 26 }} aria-hidden />
         </button>
       </div>

@@ -17,6 +17,10 @@ export type TaxBreakdown = {
   showroomHcmVnd: number;
   showroomHanoiVnd: number;
   importTaxNote: string;
+  importTaxRate: string;
+  importTaxKind: "local" | "asean" | "eu" | "mfn";
+  sctRate: string;
+  sctKind: "ev" | "pickup" | "hybrid" | "large" | null;
   sctNote: string;
   regTaxRateHcm: number;
   regTaxRateHanoi: number;
@@ -87,37 +91,33 @@ export function getVietnamTaxBreakdown(showroomPriceVnd: bigint | number, car: P
   const regTaxHanoiVnd = Math.round(msrpVnd * hanoi);
   const showroomHanoiVnd = Math.round((msrpVnd + regTaxHanoiVnd + fixedFee) / 1_000_000) * 1_000_000;
 
-  let importTaxNote: string;
-  if (car.make === "VinFast") {
-    importTaxNote = "0% (Sản xuất tại Việt Nam)";
-  } else if (ASEAN_OR_CKD_BRANDS.has(car.make)) {
-    importTaxNote = "0% – 15% (CKD / Nhập ASEAN ATIGA)";
-  } else if (EU_BRANDS.has(car.make)) {
-    importTaxNote = "21% – 30% (Nhập Châu Âu EVFTA)";
-  } else {
-    importTaxNote = "45% – 70% (Nhập nguyên chiếc MFN)";
-  }
+  // Rate + kind feed the translated detail page; the Vietnamese notes stay for the chat assistant.
+  const [importTaxRate, importTaxKind] =
+    car.make === "VinFast" ? ["0%", "local"] as const
+    : ASEAN_OR_CKD_BRANDS.has(car.make) ? ["0% – 15%", "asean"] as const
+    : EU_BRANDS.has(car.make) ? ["21% – 30%", "eu"] as const
+    : ["45% – 70%", "mfn"] as const;
+  const importTaxNote = `${importTaxRate} (${{ local: "Sản xuất tại Việt Nam", asean: "CKD / Nhập ASEAN ATIGA", eu: "Nhập Châu Âu EVFTA", mfn: "Nhập nguyên chiếc MFN" }[importTaxKind]})`;
 
-  let sctNote: string;
-  if (car.fuel === "ELECTRIC") {
-    sctNote = "3% (Xe thuần điện) + VAT 10%";
-  } else if (car.bodyType === "PICKUP") {
-    sctNote = "15% – 25% (Xe bán tải) + VAT 10%";
-  } else if (car.fuel === "HYBRID") {
-    sctNote = "35% – 70% (Ưu đãi Hybrid) + VAT 10%";
-  } else if (msrpVnd > 5_000_000_000) {
-    sctNote = "110% – 150% (Động cơ dung tích lớn) + VAT 10%";
-  } else if (msrpVnd >= 1_500_000_000) {
-    sctNote = "50% – 90% + VAT 10%";
-  } else {
-    sctNote = "35% – 45% + VAT 10%";
-  }
+  const [sctRate, sctKind] =
+    car.fuel === "ELECTRIC" ? ["3%", "ev"] as const
+    : car.bodyType === "PICKUP" ? ["15% – 25%", "pickup"] as const
+    : car.fuel === "HYBRID" ? ["35% – 70%", "hybrid"] as const
+    : msrpVnd > 5_000_000_000 ? ["110% – 150%", "large"] as const
+    : msrpVnd >= 1_500_000_000 ? ["50% – 90%", null] as const
+    : ["35% – 45%", null] as const;
+  const sctLabelVi = { ev: "Xe thuần điện", pickup: "Xe bán tải", hybrid: "Ưu đãi Hybrid", large: "Động cơ dung tích lớn" };
+  const sctNote = `${sctRate}${sctKind ? ` (${sctLabelVi[sctKind]})` : ""} + VAT 10%`;
 
   return {
     msrpVnd,
     showroomHcmVnd,
     showroomHanoiVnd,
     importTaxNote,
+    importTaxRate,
+    importTaxKind,
+    sctRate,
+    sctKind,
     sctNote,
     regTaxRateHcm: hcm,
     regTaxRateHanoi: hanoi,

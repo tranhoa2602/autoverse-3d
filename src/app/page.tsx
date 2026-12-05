@@ -8,7 +8,7 @@ import ModelCarousel from "@/components/ModelCarousel";
 import { countPublished, getCar, getCatalog, listCars, listModelCars } from "@/lib/cars";
 import { currentLocale } from "@/lib/current-locale";
 import { currentProvince } from "@/lib/current-province";
-import { formatVnd } from "@/lib/format";
+import { formatPrice } from "@/lib/money";
 import { HERO } from "@/lib/hero";
 import { getDict } from "@/lib/i18n";
 import { rollingPriceIn } from "@/lib/pricing";
@@ -24,7 +24,7 @@ export default async function Home() {
   const dict = getDict(locale);
   const heroPrices = heroCar && PROVINCES.map((p) => ({ id: p.id, name: p.name, code: p.plates[0], price: rollingPriceIn(heroCar.priceVnd, heroCar, p) }));
   const carousel = modelCars.map((c) => ({
-    slug: c.slug, title: `${c.make} ${c.model}`, price: formatVnd(rollingPriceIn(c.priceVnd, c, province)), colors: c.colors, modelUrl: c.modelUrl!,
+    slug: c.slug, title: `${c.make} ${c.model}`, price: formatPrice(rollingPriceIn(c.priceVnd, c, province), locale), colors: c.colors, modelUrl: c.modelUrl!,
   }));
 
   return (

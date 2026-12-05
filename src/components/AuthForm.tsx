@@ -5,22 +5,24 @@ import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-type Errors = Record<string, string[] | undefined>;
+import { fieldErrorText, formErrorText, readApiError, type ApiError } from "@/lib/i18n-ui";
+import { useDict } from "./LocaleProvider";
 
 export default function AuthForm({ mode, next }: { mode: "login" | "register"; next: string }) {
   const router = useRouter();
   const [sending, setSending] = useState(false);
-  const [errors, setErrors] = useState<Errors>({});
-  const [message, setMessage] = useState("");
+  const t = useDict();
+  const a = t.auth;
+  const [apiErr, setApiErr] = useState<ApiError>(null);
+  const [offline, setOffline] = useState(false);
   const [show, setShow] = useState(false);
   const register = mode === "register";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSending(true);
-    setErrors({});
-    setMessage("");
+    setApiErr(null);
+    setOffline(false);
     try {
       const res = await fetch(`/api/auth/${mode}`, {
         method: "POST",
@@ -33,46 +35,46 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
         return;
       }
       const body = await res.json().catch(() => null);
-      setErrors(body?.error?.details ?? {});
-      setMessage(body?.error?.details ? "" : (body?.error?.message ?? "Không gửi được, thử lại"));
+      setApiErr(readApiError(body));
     } catch {
-      setMessage("Mất kết nối, vui lòng thử lại");
+      setOffline(true);
     }
     setSending(false);
   }
 
-  const err = (k: string) => errors[k]?.[0] && <span className="error" id={`${k}-err`}>{errors[k]![0]}</span>;
-  const aria = (k: string) => (errors[k] ? { "aria-invalid": true, "aria-describedby": `${k}-err` } : {});
+  const err = (k: string) => { const m = fieldErrorText(t, apiErr, k); return m && <span className="error" id={`${k}-err`}>{m}</span>; };
+  const aria = (k: string) => (fieldErrorText(t, apiErr, k) ? { "aria-invalid": true, "aria-describedby": `${k}-err` } : {});
+  const message = offline ? t.errors.network : formErrorText(t, apiErr);
   const q = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
     <form className="form auth-form" onSubmit={onSubmit} noValidate>
       {register && (
-        <label><span className="auth-label">Họ tên</span><input className="input" name="name" required autoComplete="name" {...aria("name")} />{err("name")}</label>
+        <label><span className="auth-label">{a.name}</span><input className="input" name="name" required autoComplete="name" {...aria("name")} />{err("name")}</label>
       )}
-      <label><span className="auth-label">Email</span><input className="input" name="email" type="email" required autoComplete="email" inputMode="email" {...aria("email")} />{err("email")}</label>
+      <label><span className="auth-label">{a.email}</span><input className="input" name="email" type="email" required autoComplete="email" inputMode="email" {...aria("email")} />{err("email")}</label>
       {register && (
-        <label><span className="auth-label">Số điện thoại</span>
+        <label><span className="auth-label">{a.phone}</span>
           <input className="input" name="phone" type="tel" autoComplete="tel" {...aria("phone")} />{err("phone")}</label>
       )}
-      <label><span className="auth-label">Mật khẩu</span>
+      <label><span className="auth-label">{a.password}</span>
         <span className="pw-field">
           <input className="input" name="password" type={show ? "text" : "password"} required minLength={register ? 8 : undefined}
             autoComplete={register ? "new-password" : "current-password"} {...aria("password")} />
-          <button type="button" className="pw-toggle" onClick={() => setShow((v) => !v)} aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={show}>
+          <button type="button" className="pw-toggle" onClick={() => setShow((v) => !v)} aria-label={show ? a.hide : a.show} aria-pressed={show}>
             {show ? <VisibilityOffRoundedIcon sx={{ fontSize: 20 }} aria-hidden /> : <VisibilityRoundedIcon sx={{ fontSize: 20 }} aria-hidden />}
           </button>
         </span>
-        {register && !errors.password && <span className="muted hint">Tối thiểu 8 ký tự</span>}
+        {register && !fieldErrorText(t, apiErr, "password") && <span className="muted hint">{a.minHint}</span>}
         {err("password")}
       </label>
       {message && <p className="error" role="alert">{message}</p>}
       <button className="btn btn-primary" type="submit" disabled={sending}>
-        {sending ? "Đang gửi…" : register ? "Tạo tài khoản" : "Đăng nhập"}
+        {sending ? t.lead.sending : register ? a.create : a.login}
       </button>
       <p className="muted auth-switch">
-        {register ? "Đã có tài khoản? " : "Chưa có tài khoản? "}
-        <Link href={`${register ? "/dang-nhap" : "/dang-ky"}${q}`}>{register ? "Đăng nhập" : "Tạo tài khoản"}</Link>
+        {register ? a.haveAccount : a.noAccount}{" "}
+        <Link href={`${register ? "/dang-nhap" : "/dang-ky"}${q}`}>{register ? a.login : a.create}</Link>
       </p>
     </form>
   );

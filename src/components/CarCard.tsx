@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { currentProvince } from "@/lib/current-province";
-import { formatKm, LABELS, segment } from "@/lib/format";
+import { currentLocale } from "@/lib/current-locale";
+import { formatKm, segment } from "@/lib/format";
+import { getDict } from "@/lib/i18n";
+import { localeTag } from "@/lib/money";
 import { rollingPriceIn } from "@/lib/pricing";
 import { localCarPhoto, thumbFor } from "@/lib/thumbs";
 import PriceCount from "./PriceCount";
@@ -13,7 +16,8 @@ type Props = {
 };
 
 export default async function CarCard({ car }: Props) {
-  const province = await currentProvince();
+  const [province, locale] = await Promise.all([currentProvince(), currentLocale()]);
+  const t = getDict(locale);
   const title = `${car.make} ${car.model}`;
   const sold = car.status === "SOLD";
   // Local photo in public/images/cars/ first, then DB imageUrl, then 3D render thumb, then placeholder.
@@ -32,22 +36,22 @@ export default async function CarCard({ car }: Props) {
             <Silhouette type={car.bodyType} className="card-ph-car" />
           </div>
         )}
-        {sold && <span className="card-sold">{LABELS.SOLD}</span>}
-        <span className="dots" aria-label={`${car.colors.length} màu sơn`}>
+        {sold && <span className="card-sold">{t.labels.SOLD}</span>}
+        <span className="dots" aria-label={t.common.colorsCount(car.colors.length)}>
           {car.colors.slice(0, 4).map((c) => <i key={c} style={{ background: c }} />)}
         </span>
       </div>
       <div className="card-body">
         <span className="card-title"><span>{title}</span></span>
-        <ul className="card-specs" aria-label="Thông số">
-          <li>{car.condition === "NEW" ? "Mới" : "Xe cũ"}</li>
+        <ul className="card-specs" aria-label={t.common.specs}>
+          <li>{car.condition === "NEW" ? t.common.newShort : t.common.usedShort}</li>
           <li>{car.year}</li>
-          <li>{car.condition === "NEW" ? segment(car.priceVnd) : formatKm(car.mileageKm)}</li>
+          <li>{car.condition === "NEW" ? t.segments[segment(car.priceVnd)] : formatKm(car.mileageKm, localeTag(locale))}</li>
           {car.modelUrl && <li className="card-3d">360°</li>}
         </ul>
         <div className="card-price">
           <PriceCount className="price" mode="count" value={rollingPriceIn(car.priceVnd, car, province)} />
-          <span className="muted">lăn bánh {province.name}</span>
+          <span className="muted">{t.common.rollingIn(province.name)}</span>
         </div>
       </div>
     </Link>

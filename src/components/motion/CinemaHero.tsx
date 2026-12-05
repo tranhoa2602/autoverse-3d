@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Magnet from "@/components/Magnet";
 import ProvincePlate from "@/components/ProvincePlate";
 import { detectTier, type Tier } from "@/lib/device-tier";
-import { formatVnd } from "@/lib/format";
+import { formatPrice, formatPriceShort } from "@/lib/money";
 import { HERO, frameUrl, pose } from "@/lib/hero";
 import { DEFAULT_LOCALE, getDict, type Locale } from "@/lib/i18n";
 import FrameSequence from "./FrameSequence";
@@ -23,7 +23,6 @@ const CarScene = dynamic(() => import("@/components/CarScene"), { ssr: false });
 
 export type ProvincePrice = { id: string; name: string; code: string; price: number };
 
-const ty = (n: number) => `${(n / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỷ`;
 
 // Persists across Next.js client-side <Link href="/"> navigations and F5 reloads in the same tab.
 const SESSION_KEY = "autoverse_started_v1";
@@ -317,7 +316,7 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
   ) : null;
 
   return (
-    <section ref={root} className="cine" data-tier={tier ?? "pending"} data-stage-ready={stageReady || undefined} data-intro={opened ? undefined : ""} aria-label={`Giới thiệu ${HERO.name}`}>
+    <section ref={root} className="cine" data-tier={tier ?? "pending"} data-stage-ready={stageReady || undefined} data-intro={opened ? undefined : ""} aria-label={dict.hero.intro(HERO.name)}>
       <noscript><style>{".cine-late, .cine-stage, .cine-copy, .cine-poster, .header, .chat-root { opacity: 1 !important; visibility: visible !important } .cine-gate { display: none !important }"}</style></noscript>
       {tier !== null && !entered && (
         <div
@@ -331,7 +330,7 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
               handleIgnite();
             }
           }}
-          aria-label="Chạm để khởi động showroom AutoVerse 3D kèm âm thanh động cơ"
+          aria-label={dict.hero.gate}
         >
           <div className="cine-gate-brand">
             <span className="cine-gate-dot" aria-hidden />
@@ -364,16 +363,16 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
         </div>
       </div>
 
-      <ul className="cine-specs cine-late" aria-label="Thông số">
-        {HERO.specs.map((s) => <li key={s.value} className="cine-spec"><b>{s.value}</b>{s.label}</li>)}
+      <ul className="cine-specs cine-late" aria-label={dict.common.specs}>
+        {dict.hero.specs.map(([value, label]) => <li key={value} className="cine-spec"><b>{value}</b>{label}</li>)}
       </ul>
 
       <div className="cine-tools" data-on={interactive || undefined}>
         {tier === "high" ? (
           <>
-            <div className="cine-paints" role="group" aria-label="Màu sơn">
+            <div className="cine-paints" role="group" aria-label={dict.common.choosePaint}>
               {HERO.paints.map((p, i) => (
-                <button key={p.hex} type="button" className="swatch" style={{ background: p.hex }} aria-label={p.name} title={p.name} aria-pressed={i === paint} onClick={() => setPaint(i)} />
+                <button key={p.hex} type="button" className="swatch" style={{ background: p.hex }} aria-label={dict.hero.paints[i]} title={dict.hero.paints[i]} aria-pressed={i === paint} onClick={() => setPaint(i)} />
               ))}
             </div>
             <span className="cine-tools-hint">{dict.home.toolsHint}</span>
@@ -392,10 +391,10 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
             </span>
             <div>
               <p className="muted">{dict.home.rollingIn(shown.name)}</p>
-              <p className="cine-price">{formatVnd(shown.price)}</p>
+              <p className="cine-price">{formatPrice(shown.price, locale)}</p>
             </div>
           </div>
-          <p className="muted cine-range">{dict.home.dealRange(range.min.name, ty(range.min.price), range.max.name, ty(range.max.price))}</p>
+          <p className="muted cine-range">{dict.home.dealRange(range.min.name, formatPriceShort(range.min.price, locale), range.max.name, formatPriceShort(range.max.price, locale))}</p>
           <div className="cine-deal-cta">
             <Link href={`/cars/${HERO.slug}#dat-lich`} className="btn btn-primary">{dict.home.bookTestDrive(HERO.name)}</Link>
             <span className="cine-mine">{dict.home.yourProvince} <ProvincePlate provinceId={provinceId} locale={locale} /></span>

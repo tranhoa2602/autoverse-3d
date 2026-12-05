@@ -1,20 +1,12 @@
-// The showcase car of the home page's cinematic hero. Specs are the maker's published figures
-// (the DB has no power/acceleration columns), so they live here with the rest of the staging.
+// The showcase car of the home page's cinematic hero. Its specs are the maker's published figures
+// (the DB has no power/acceleration columns), kept with the translations in i18n-ui.ts.
 export const HERO = {
   slug: "lamborghini-revuelto-2024",
   name: "Revuelto",
   modelUrl: "/models/lamborghini-revuelto-2024.glb",
   startupAudioUrl: "/audio/lamborghini-startup.mp3",
-  paints: [
-    { hex: "#ff8a00", name: "Cam Arancio" },
-    { hex: "#e6e6e6", name: "Trắng Bianco" },
-    { hex: "#151515", name: "Đen Nero" },
-    { hex: "#2f7d32", name: "Xanh Verde" },
-  ],
-  specs: [
-    { value: "1.015 mã lực", label: "V12 6.5L + 3 mô-tơ điện" },
-    { value: "2,5 giây", label: "0–100 km/h" },
-  ],
+  // Names and specs are translated in the dictionary (hero.paints, hero.specs), in this order.
+  paints: [{ hex: "#ff8a00" }, { hex: "#e6e6e6" }, { hex: "#151515" }, { hex: "#2f7d32" }],
   // Pre-rendered intro (pose(0) → pose(1)) for devices that get frames instead of live 3D (/dev/frames).
   frames: { count: 24, width: 1280, height: 720, dir: "/frames/lamborghini-revuelto-2024" },
 } as const;

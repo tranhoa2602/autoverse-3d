@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/motion/SmoothScroll";
 import HeaderAuth from "@/components/HeaderAuth";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import ProvincePlate from "@/components/ProvincePlate";
+import { LocaleProvider } from "@/components/LocaleProvider";
 import ShowroomChat from "@/components/ShowroomChat";
 import { currentCustomer } from "@/lib/auth";
 import { currentLocale } from "@/lib/current-locale";
@@ -18,10 +19,10 @@ const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", 
 // Condensed DIN-like face: the lettering of Vietnamese plates and road signs.
 const display = Barlow_Condensed({ subsets: ["latin", "vietnamese"], weight: ["500", "600", "700", "800"], variable: "--font-display", display: "swap" });
 
-export const metadata: Metadata = {
-  title: { default: "AutoVerse 3D — Mua xe toàn quốc, xem 3D", template: "%s | AutoVerse 3D" },
-  description: "Xem xe 360°, đổi màu sơn, biết giá lăn bánh tại tỉnh của bạn và đặt lịch lái thử.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = getDict(await currentLocale());
+  return { title: { default: meta.title, template: "%s | AutoVerse 3D" }, description: meta.description };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [province, locale, customer] = await Promise.all([currentProvince(), currentLocale(), currentCustomer()]);
@@ -29,10 +30,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className={`dark ${sans.variable} ${display.variable}`}>
       <body suppressHydrationWarning>
+        <LocaleProvider locale={locale}>
         <SmoothScroll />
         <header className="header">
           <div className="container header-inner">
-            <Link href="/" className="logo-link" aria-label="AutoVerse — trang chủ">
+            <Link href="/" className="logo-link" aria-label={dict.common.home}>
               <svg className="logo-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden>
                 <defs>
                   <linearGradient id="av-gold" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
@@ -47,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </svg>
               <span className="logo">AutoVerse</span>
             </Link>
-            <nav className="nav" aria-label="Chính">
+            <nav className="nav" aria-label={dict.common.mainNav}>
               <Link href="/cars">{dict.nav.cars}</Link>
               <Link href="/cars?condition=NEW">{dict.nav.newCars}</Link>
               <Link href="/brands">{dict.nav.brands}</Link>
@@ -67,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="container">
             <div className="footer-top">
               <p className="footer-tagline">{dict.footer.tagline}</p>
-              <nav className="footer-nav" aria-label="Chân trang">
+              <nav className="footer-nav" aria-label={dict.common.footerNav}>
                 <Link href="/cars">{dict.nav.cars}</Link>
                 <Link href="/cars?condition=NEW">{dict.nav.newCars}</Link>
                 <Link href="/brands">{dict.nav.brands}</Link>
@@ -78,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </footer>
         <ShowroomChat locale={locale} />
+        </LocaleProvider>
       </body>
     </html>
   );

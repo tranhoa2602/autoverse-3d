@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useDict } from "./LocaleProvider";
 
 type Nav = { currentEntry?: { index: number }; entries?: () => { url: string | null }[] };
 
@@ -19,11 +20,12 @@ function cameFromSite(): boolean {
 // search engine → plain link to the listing. Without JS it is just that link.
 export default function BackButton({ fallback = "/cars" }: { fallback?: string }) {
   const router = useRouter();
+  const t = useDict();
   return (
     <a href={fallback} className="btn btn-sm back-btn" onClick={(e) => {
       if (cameFromSite()) { e.preventDefault(); router.back(); }
     }}>
-      <span className="arrow back" aria-hidden>←</span> Quay lại
+      <span className="arrow back" aria-hidden>←</span> {t.common.back}
     </a>
   );
 }

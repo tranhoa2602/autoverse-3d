@@ -51,18 +51,18 @@ const WELCOME_MSG: Msg = {
   text: "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse**.\n\nAnh/chị có thể hỏi tìm xe theo nhu cầu, hoặc **gửi / dán ảnh chiếc xe bất kỳ** (nếu không nhớ tên) để em nhận diện và mở mô hình 3D cho mình ngắm trực tiếp ạ!",
 };
 
-async function compressCarImage(file: File): Promise<PendingImage> {
+async function compressCarImage(file: File, msg: { readErr: string; notImage: string; noCanvas: string }): Promise<PendingImage> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+    reader.onerror = () => reject(new Error(msg.readErr));
     reader.readAsDataURL(file);
   });
 
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
     el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error("File không phải hình ảnh hợp lệ."));
+    el.onerror = () => reject(new Error(msg.notImage));
     el.src = dataUrl;
   });
 
@@ -74,7 +74,7 @@ async function compressCarImage(file: File): Promise<PendingImage> {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Trình duyệt không hỗ trợ xử lý ảnh.");
+  if (!ctx) throw new Error(msg.noCanvas);
   ctx.drawImage(img, 0, 0, w, h);
 
   const outUrl = canvas.toDataURL("image/jpeg", 0.82);
@@ -87,6 +87,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
   const currentSlug = pathname?.startsWith("/cars/") ? pathname.replace("/cars/", "").split("/")[0] : undefined;
   const [activeLocale, setActiveLocale] = useState<Locale>(locale);
   const dict = getDict(activeLocale).chat;
+  const ui = getDict(activeLocale).chatUi;
 
   useEffect(() => { setActiveLocale(locale); }, [locale]);
   useEffect(() => {
@@ -175,7 +176,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
   async function handleImageFile(file: File | null | undefined) {
     if (!file || !file.type.startsWith("image/")) return;
     try {
-      const compressed = await compressCarImage(file);
+      const compressed = await compressCarImage(file, ui);
       setPendingImg(compressed);
       setTimeout(() => inputRef.current?.focus(), 0);
     } catch (err) {
@@ -184,7 +185,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
         {
           id: `e-${Date.now()}`,
           role: "assistant",
-          text: err instanceof Error ? err.message : "Dạ em không đọc được ảnh này, anh/chị chọn ảnh JPG/PNG khác giúp em nhé!",
+          text: err instanceof Error ? err.message : ui.imgFallback,
         },
       ]);
     }
@@ -291,7 +292,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
       });
       // A proxy/platform error page is HTML, not JSON; never show the parse error to the customer.
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || typeof data.reply !== "string") throw new Error(data.error || "Không thể kết nối tư vấn viên AI.");
+      if (!res.ok || typeof data.reply !== "string") throw new Error(data.error || ui.connectFail);
       if (data.chatId) setChatId(data.chatId);
       if (data.provider) setProvider(data.provider);
       setTalking(true);
@@ -318,7 +319,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
         {
           id: `e-${Date.now()}`,
           role: "assistant",
-          text: err instanceof Error ? err.message : "Dạ mạng hơi chậm, anh/chị nhắn lại giúp em nhé!",
+          text: err instanceof Error ? err.message : ui.slow,
         },
       ]);
     } finally {
@@ -339,7 +340,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
 
       {/* Center 3D Showroom Preview Window — lets customers inspect AI-suggested 3D models while chatting */}
       {activePreview && (
-        <aside className="chat-stage-modal" aria-label={`Xem mô hình 3D ${activePreview.title}`} data-lenis-prevent>
+        <aside className="chat-stage-modal" aria-label={ui.view3d(activePreview.title)} data-lenis-prevent>
           <div className="chat-stage-head">
             <div>
               <span className="chat-stage-eyebrow">
@@ -351,7 +352,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
               type="button"
               className="chat-close"
               onClick={() => setPreviewCars([])}
-              aria-label="Đóng cửa sổ 3D"
+              aria-label={ui.close3d}
             >
               <CloseRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
             </button>
@@ -368,7 +369,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                 <button
                   type="button"
                   className="chat-stage-nav prev"
-                  aria-label="Xe trước"
+                  aria-label={getDict(activeLocale).common.prevCar}
                   onClick={() => setPreviewIdx((i) => (i - 1 + previewCars.length) % previewCars.length)}
                 >
                   <ChevronLeftRoundedIcon sx={{ fontSize: 22 }} aria-hidden />
@@ -376,7 +377,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                 <button
                   type="button"
                   className="chat-stage-nav next"
-                  aria-label="Xe sau"
+                  aria-label={getDict(activeLocale).common.nextCar}
                   onClick={() => setPreviewIdx((i) => (i + 1) % previewCars.length)}
                 >
                   <ChevronRightRoundedIcon sx={{ fontSize: 22 }} aria-hidden />
@@ -409,7 +410,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                   if (typeof window !== "undefined" && window.innerWidth <= 980) {
                     setPreviewCars([]);
                   }
-                  send(`Tư vấn chi tiết chiếc ${activePreview.title}`);
+                  send(ui.consult(activePreview.title));
                 }}
               >
                 {dict.consultThisCar}
@@ -438,8 +439,8 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
           onDragOver={(e) => { if (hasImageDrag(e.dataTransfer)) { e.preventDefault(); } }}
           onDrop={handleDropFiles}
           aria-expanded={open}
-          aria-label={open ? "Thu gọn chat tư vấn AutoVerse" : "Mở chat tư vấn showroom AutoVerse"}
-          title={open ? "Thu gọn chat" : "Bấm để trò chuyện với Minh Anh (hoặc kéo thả ảnh xe vào đây)"}
+          aria-label={open ? ui.collapse : ui.open}
+          title={open ? ui.collapseTitle : ui.openTitle}
         >
           <ChibiMascot3D mood={open ? mood : "idle"} hovered={fabHover} framing="full" />
         </button>
@@ -447,7 +448,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
         {open && (
           <section
             className={`chat-panel${dragging ? " is-dragging" : ""}`}
-            aria-label="Tư vấn viên AutoVerse"
+            aria-label={ui.agent}
             data-lenis-prevent
             onDragEnter={(e) => {
               if (!hasImageDrag(e.dataTransfer)) return;
@@ -503,7 +504,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                     <RestartAltRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
                   </button>
                 )}
-                <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Đóng chat">
+                <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label={ui.closeChat}>
                   <CloseRoundedIcon sx={{ fontSize: 18 }} aria-hidden />
                 </button>
               </div>
@@ -514,7 +515,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                 <div key={m.id} className={`chat-row ${m.role}`}>
                   <div className={`chat-bubble ${m.role}`}>
                     {m.imageUrl && (
-                      <img src={m.imageUrl} alt="Ảnh xe khách gửi" className="chat-user-img" />
+                      <img src={m.imageUrl} alt={ui.userImg} className="chat-user-img" />
                     )}
                     <p>{renderText(m.text)}</p>
                     {m.cars && m.cars.length > 0 && (
@@ -554,12 +555,12 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
 
             {pendingImg && (
               <div className="chat-pending-img">
-                <img src={pendingImg.previewUrl} alt="Ảnh xe chuẩn bị gửi" />
+                <img src={pendingImg.previewUrl} alt={ui.pendingImg} />
                 <span>{dict.imgReady}</span>
                 <button
                   type="button"
                   onClick={() => setPendingImg(null)}
-                  aria-label="Gỡ ảnh đã chọn"
+                  aria-label={ui.removeImg}
                 >
                   <CloseRoundedIcon sx={{ fontSize: 14 }} aria-hidden />
                 </button>
@@ -589,8 +590,8 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                 className="chat-img-btn"
                 onClick={() => fileRef.current?.click()}
                 disabled={loading}
-                title="Gửi ảnh xe để AI nhận diện (hoặc Ctrl+V dán ảnh)"
-                aria-label="Gửi ảnh xe"
+                title={ui.sendImgTitle}
+                aria-label={ui.sendImg}
               >
                 <PhotoCameraRoundedIcon sx={{ fontSize: 19 }} aria-hidden />
               </button>
