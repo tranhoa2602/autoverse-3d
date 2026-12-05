@@ -11,7 +11,8 @@ import LoanCalc from "@/components/LoanCalc";
 import LeadForm from "@/components/LeadForm";
 import { favoriteIds } from "@/lib/favorites";
 import { currentCustomer } from "@/lib/auth";
-import { getCar } from "@/lib/cars";
+import CarCard from "@/components/CarCard";
+import { getCar, listCars } from "@/lib/cars";
 import { currentLocale } from "@/lib/current-locale";
 import { formatKm } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
@@ -60,6 +61,12 @@ export default async function CarPage({ params }: { params: Params }) {
     ]] as [string, [string, string][]]]),
   ];
 
+  // Fills the left column beside the long aside: same body style, closest price first.
+  const similar = (await listCars({ bodyType: car.bodyType, limit: 24 })).items
+    .filter((c) => c.id !== car.id)
+    .sort((a, b) => Math.abs(Number(a.priceVnd - car.priceVnd)) - Math.abs(Number(b.priceVnd - car.priceVnd)))
+    .slice(0, 4);
+
   return (
     <div className="container">
       <div className="detail-top">
@@ -107,6 +114,12 @@ export default async function CarPage({ params }: { params: Params }) {
           {car.status !== "SOLD" && <LoanCalc price={rolling} />}
           {car.status === "SOLD" ? <p className="panel">{d.sold}</p> : <div id="dat-lich"><LeadForm carId={car.id} customer={await currentCustomer()} /></div>}
         </aside>
+        {similar.length > 0 && (
+          <section className="similar">
+            <h2>{t.tools.similar}</h2>
+            <div className="similar-grid">{similar.map((c) => <CarCard key={c.id} car={c} />)}</div>
+          </section>
+        )}
       </div>
     </div>
   );

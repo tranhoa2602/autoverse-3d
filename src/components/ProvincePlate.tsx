@@ -89,6 +89,7 @@ export default function ProvincePlate({ provinceId, size = "sm", serial, locale 
               <input
                 ref={searchRef}
                 type="text"
+                name="province"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={dict.province.searchPlaceholder}

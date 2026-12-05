@@ -8,6 +8,7 @@ import { localeTag } from "@/lib/money";
 import { rollingPriceIn } from "@/lib/pricing";
 import { localCarPhoto, thumbFor } from "@/lib/thumbs";
 import { favoriteIds } from "@/lib/favorites";
+import CompareToggle from "./CompareToggle";
 import FavButton from "./FavButton";
 import PriceCount from "./PriceCount";
 import Silhouette from "./Silhouette";
@@ -17,7 +18,8 @@ type Props = {
     condition: string; status: string; bodyType: string; fuel: string; imageUrl: string | null; modelUrl: string | null; dealer: { city: string } };
 };
 
-export default async function CarCard({ car }: Props) {
+// eager: cards in the first row of a list page, where the first photo is the LCP.
+export default async function CarCard({ car, eager = false }: Props & { eager?: boolean }) {
   const [province, locale, favs] = await Promise.all([currentProvince(), currentLocale(), favoriteIds()]);
   const t = getDict(locale);
   const title = `${car.make} ${car.model}`;
@@ -33,7 +35,7 @@ export default async function CarCard({ car }: Props) {
         {image ? (
           // Local files get resized WebP per screen; remote (Wikimedia) URLs pass through untouched.
           <Image src={image} alt={`${title} ${car.year}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px"
-            unoptimized={!image.startsWith("/")} className={localPhoto || car.imageUrl ? "" : "is-render"} />
+            unoptimized={!image.startsWith("/")} loading={eager ? "eager" : undefined} className={localPhoto || car.imageUrl ? "" : "is-render"} />
         ) : (
           // No photo/render yet: body-style silhouette lit in the car’s first paint colour.
           <div className="card-ph" style={{ "--tone": car.colors[0] } as React.CSSProperties} aria-hidden>
@@ -59,7 +61,10 @@ export default async function CarCard({ car }: Props) {
         </div>
       </div>
     </Link>
-    <FavButton carId={car.id} saved={favs.has(car.id)} className="fav-on-card" />
+    <div className="card-actions">
+      <CompareToggle slug={car.slug} iconOnly className="fav-btn compare-on-card" />
+      <FavButton carId={car.id} saved={favs.has(car.id)} />
+    </div>
     </div>
   );
 }

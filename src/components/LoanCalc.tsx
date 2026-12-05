@@ -22,16 +22,16 @@ export default function LoanCalc({ price }: { price: number }) {
       <h2 id="loan-title">{t.title}</h2>
       <label className="loan-row">
         <span>{t.down} <strong>{down}%</strong></span>
-        <input type="range" min={10} max={90} step={5} value={down} onChange={(e) => setDown(+e.target.value)} />
+        <input type="range" name="down" min={10} max={90} step={5} value={down} onChange={(e) => setDown(+e.target.value)} />
       </label>
       <div className="loan-two">
         <label>{t.term}
-          <select className="input" value={years} onChange={(e) => setYears(+e.target.value)}>
+          <select className="input" name="years" value={years} onChange={(e) => setYears(+e.target.value)}>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{t.years(n)}</option>)}
           </select>
         </label>
         <label>{t.rate}
-          <input className="input" type="number" inputMode="decimal" min={0} max={30} step={0.1} value={rate} onChange={(e) => setRate(e.target.valueAsNumber)} />
+          <input className="input" type="number" name="rate" inputMode="decimal" min={0} max={30} step={0.1} value={rate} onChange={(e) => setRate(e.target.valueAsNumber)} />
         </label>
       </div>
       <dl className="loan-out" aria-live="polite">

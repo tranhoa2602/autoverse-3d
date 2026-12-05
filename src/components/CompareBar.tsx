@@ -16,7 +16,7 @@ export default function CompareBar() {
   return (
     <div className="compare-bar" role="region" aria-label={t.title}>
       <span>{t.bar(list.length)}</span>
-      <Link className="btn btn-primary btn-sm" href={compareHref(list)}>{t.open}</Link>
+      <Link className="btn btn-primary btn-sm" href={compareHref(list)}>{t.open} ({list.length})</Link>
       <button type="button" className="compare-clear" onClick={() => writeCompare([])}>{t.clear}</button>
     </div>
   );

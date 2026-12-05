@@ -43,7 +43,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
       </header>
       <Filters q={q} makes={makes} total={total} />
       {items.length ? (
-        <div className="grid">{items.map((c) => <CarCard key={c.id} car={c} />)}</div>
+        <div className="grid">{items.map((c, i) => <CarCard key={c.id} car={c} eager={i < 3} />)}</div>
       ) : (
         <div className="empty">
           <h2>{t.emptyTitle}</h2>
