@@ -1,6 +1,6 @@
 // Privacy policy and terms. Vietnamese is the binding text; other languages read the English copy.
 // OWNER: replace OPERATOR with the real legal entity, address and contact before publishing Google sign-in.
-export const OPERATOR = { name: "AutoVerse 3D", email: "privacy@autoverse.example", updated: "2026-12-05" };
+export const OPERATOR = { name: "AutoVerse 3D", email: "tranhoa29022@gmail.com", updated: "2026-12-05" };
 
 export type LegalDoc = { title: string; intro: string; sections: { h: string; items: string[] }[] };
 type Docs = Record<"privacy" | "terms", LegalDoc>;

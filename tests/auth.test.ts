@@ -59,3 +59,11 @@ test("google: ID token accepted only for this app, from Google, unexpired, verif
   assert.equal(googleProfile("not-a-jwt", "cid", 1_000), null);
   assert.equal(googleProfile(undefined, "cid", 1_000), null);
 });
+
+test("account schemas: phone optional but valid, new password 8+", async () => {
+  const { passwordSchema, profileSchema } = await import("../src/lib/validation.ts");
+  assert.equal(profileSchema.parse({ name: " An ", phone: "" }).phone, undefined);
+  assert.equal(profileSchema.safeParse({ name: "An", phone: "12" }).success, false);
+  assert.equal(passwordSchema.safeParse({ password: "short" }).success, false);
+  assert.equal(passwordSchema.parse({ current: "", password: "12345678" }).current, undefined);
+});

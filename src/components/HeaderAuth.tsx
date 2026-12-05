@@ -8,7 +8,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-type Labels = { login: string; register: string; logout: string; account: string };
+type Labels = { login: string; register: string; logout: string; account: string; myAccount: string };
 
 // Logged out: "Đăng nhập" + "Đăng ký". Logged in: the customer's name, opening a menu in the locale picker's style.
 export default function HeaderAuth({ customer, labels }: { customer: { name: string; email: string; staff?: boolean } | null; labels: Labels }) {
@@ -65,6 +65,9 @@ export default function HeaderAuth({ customer, labels }: { customer: { name: str
             <strong>{customer.name}</strong>
             <span className="muted">{customer.email}</span>
           </div>
+          <Link href="/tai-khoan" role="menuitem" className="account-item" onClick={() => setOpen(false)}>
+            <PersonOutlineRoundedIcon sx={{ fontSize: 18 }} aria-hidden /> {labels.myAccount}
+          </Link>
           {customer.staff && (
             <Link href="/admin" role="menuitem" className="account-item" onClick={() => setOpen(false)}>
               <DashboardRoundedIcon sx={{ fontSize: 18 }} aria-hidden /> Quản trị

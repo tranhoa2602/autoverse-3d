@@ -35,6 +35,10 @@ export type UiDict = {
     create: string; login: string; haveAccount: string; noAccount: string; registerLead: string; loginLead: string;
     google: string; orEmail: string; backHome: string; googleErrors: Record<"google" | "google_cancel" | "google_config" | "rate", string>;
   };
+  acct: {
+    title: string; profile: string; save: string; saved: string; current: string; next: string; noPassword: string; change: string; setPw: string; changed: string; wrong: string; favorites: string; noFavorites: string; history: string; noHistory: string; at: string; saveCar: string; unsaveCar: string;
+    statuses: Record<"NEW" | "CONTACTED" | "CLOSED", string>; googleNote: [string, string, string, string, string];
+  };
   site: { privacy: string; terms: string; updated: string; consent: [string, string, string, string, string]; errorTitle: string; errorLead: string; retry: string };
   errors: { generic: string; network: string; codes: Record<string, string>; fields: Record<string, string> };
   brands: {
@@ -109,6 +113,11 @@ export const UI: Record<Locale, UiDict> = {
         google: "Không đăng nhập được bằng Google, vui lòng thử lại.", google_cancel: "Bạn đã huỷ đăng nhập bằng Google.",
         google_config: "Đăng nhập bằng Google chưa được bật trên máy chủ này.", rate: "Bạn thử quá nhiều lần, vui lòng đợi vài phút.",
       },
+    },
+    acct: {
+      title: "Tài khoản của tôi", profile: "Hồ sơ", save: "Lưu", saved: "Đã lưu", current: "Mật khẩu hiện tại", next: "Mật khẩu mới", noPassword: "Bạn đăng nhập bằng Google. Đặt mật khẩu để đăng nhập được cả bằng email.", change: "Đổi mật khẩu", setPw: "Đặt mật khẩu", changed: "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.", wrong: "Mật khẩu hiện tại không đúng", favorites: "Xe đã lưu", noFavorites: "Bạn chưa lưu xe nào. Bấm biểu tượng trái tim trên thẻ xe để lưu.", history: "Yêu cầu đã gửi", noHistory: "Bạn chưa gửi yêu cầu lái thử hay liên hệ nào khi đã đăng nhập.", at: "Hẹn lúc", saveCar: "Lưu xe", unsaveCar: "Bỏ lưu xe",
+      statuses: { NEW: "Đang chờ", CONTACTED: "Đại lý đã liên hệ", CLOSED: "Đã hoàn tất" },
+      googleNote: ["Khi tiếp tục với Google, bạn đồng ý với ", "Điều khoản", " và ", "Chính sách bảo mật", "."],
     },
     site: {
       privacy: "Chính sách bảo mật", terms: "Điều khoản sử dụng", updated: "Cập nhật",
@@ -208,6 +217,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Google sign-in is not enabled on this server.", rate: "Too many attempts, please wait a few minutes.",
       },
     },
+    acct: {
+      title: "My account", profile: "Profile", save: "Save", saved: "Saved", current: "Current password", next: "New password", noPassword: "You sign in with Google. Set a password to also sign in with your email.", change: "Change password", setPw: "Set password", changed: "Password changed. Your other devices were signed out.", wrong: "Current password is wrong", favorites: "Saved cars", noFavorites: "No saved cars yet. Tap the heart on a car to save it.", history: "Your requests", noHistory: "You have not sent a test drive or contact request while signed in.", at: "Appointment", saveCar: "Save car", unsaveCar: "Remove from saved",
+      statuses: { NEW: "Waiting", CONTACTED: "Dealer contacted you", CLOSED: "Completed" },
+      googleNote: ["By continuing with Google you agree to the ", "Terms", " and ", "Privacy policy", "."],
+    },
     site: {
       privacy: "Privacy policy", terms: "Terms of use", updated: "Updated",
       consent: ["I agree to the ", "Terms", " and ", "Privacy policy", "."],
@@ -305,6 +319,11 @@ export const UI: Record<Locale, UiDict> = {
         google: "Googleでログインできませんでした。もう一度お試しください。", google_cancel: "Googleログインをキャンセルしました。",
         google_config: "このサーバーではGoogleログインが有効になっていません。", rate: "試行回数が多すぎます。数分お待ちください。",
       },
+    },
+    acct: {
+      title: "マイアカウント", profile: "プロフィール", save: "保存", saved: "保存しました", current: "現在のパスワード", next: "新しいパスワード", noPassword: "Googleでログインしています。パスワードを設定するとメールでもログインできます。", change: "パスワードを変更", setPw: "パスワードを設定", changed: "パスワードを変更しました。他の端末はログアウトされました。", wrong: "現在のパスワードが正しくありません", favorites: "保存した車", noFavorites: "保存した車はまだありません。車のハートを押すと保存できます。", history: "送信したリクエスト", noHistory: "ログイン中に送信した試乗・問い合わせはまだありません。", at: "予約日時", saveCar: "車を保存", unsaveCar: "保存を解除",
+      statuses: { NEW: "対応待ち", CONTACTED: "販売店から連絡済み", CLOSED: "完了" },
+      googleNote: ["Googleで続行すると、", "利用規約", "と", "プライバシーポリシー", "に同意したものとみなされます。"],
     },
     site: {
       privacy: "プライバシーポリシー", terms: "利用規約", updated: "更新日",
@@ -404,6 +423,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "이 서버에서는 Google 로그인이 켜져 있지 않습니다.", rate: "시도가 너무 많습니다. 몇 분 후 다시 시도해 주세요.",
       },
     },
+    acct: {
+      title: "내 계정", profile: "프로필", save: "저장", saved: "저장됨", current: "현재 비밀번호", next: "새 비밀번호", noPassword: "Google로 로그인 중입니다. 비밀번호를 설정하면 이메일로도 로그인할 수 있습니다.", change: "비밀번호 변경", setPw: "비밀번호 설정", changed: "비밀번호를 변경했습니다. 다른 기기는 로그아웃되었습니다.", wrong: "현재 비밀번호가 올바르지 않습니다", favorites: "저장한 차량", noFavorites: "저장한 차량이 없습니다. 차량의 하트를 눌러 저장하세요.", history: "보낸 요청", noHistory: "로그인 상태로 보낸 시승·문의 요청이 없습니다.", at: "예약 시간", saveCar: "차량 저장", unsaveCar: "저장 취소",
+      statuses: { NEW: "대기 중", CONTACTED: "딜러가 연락함", CLOSED: "완료" },
+      googleNote: ["Google로 계속하면 ", "이용약관", " 및 ", "개인정보 처리방침", "에 동의하게 됩니다."],
+    },
     site: {
       privacy: "개인정보 처리방침", terms: "이용약관", updated: "업데이트",
       consent: ["", "이용약관", " 및 ", "개인정보 처리방침", "에 동의합니다."],
@@ -501,6 +525,11 @@ export const UI: Record<Locale, UiDict> = {
         google: "无法使用 Google 登录，请重试。", google_cancel: "您已取消 Google 登录。",
         google_config: "此服务器未启用 Google 登录。", rate: "尝试次数过多，请等待几分钟。",
       },
+    },
+    acct: {
+      title: "我的账户", profile: "个人资料", save: "保存", saved: "已保存", current: "当前密码", next: "新密码", noPassword: "您使用 Google 登录。设置密码后也可用邮箱登录。", change: "修改密码", setPw: "设置密码", changed: "密码已修改，其他设备已退出登录。", wrong: "当前密码不正确", favorites: "已收藏的车", noFavorites: "还没有收藏的车。点击车辆上的爱心即可收藏。", history: "已提交的请求", noHistory: "您在登录状态下还没有提交过试驾或咨询请求。", at: "预约时间", saveCar: "收藏", unsaveCar: "取消收藏",
+      statuses: { NEW: "等待中", CONTACTED: "经销商已联系", CLOSED: "已完成" },
+      googleNote: ["继续使用 Google 即表示您同意", "使用条款", "和", "隐私政策", "。"],
     },
     site: {
       privacy: "隐私政策", terms: "使用条款", updated: "更新于",
@@ -600,6 +629,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "La connexion Google n’est pas activée sur ce serveur.", rate: "Trop de tentatives, patientez quelques minutes.",
       },
     },
+    acct: {
+      title: "Mon compte", profile: "Profil", save: "Enregistrer", saved: "Enregistré", current: "Mot de passe actuel", next: "Nouveau mot de passe", noPassword: "Vous vous connectez avec Google. Définissez un mot de passe pour vous connecter aussi par e-mail.", change: "Changer le mot de passe", setPw: "Définir un mot de passe", changed: "Mot de passe modifié. Vos autres appareils ont été déconnectés.", wrong: "Mot de passe actuel incorrect", favorites: "Voitures enregistrées", noFavorites: "Aucune voiture enregistrée. Touchez le cœur d’une voiture pour l’enregistrer.", history: "Vos demandes", noHistory: "Vous n’avez envoyé aucune demande d’essai ou de contact en étant connecté.", at: "Rendez-vous", saveCar: "Enregistrer la voiture", unsaveCar: "Retirer des favoris",
+      statuses: { NEW: "En attente", CONTACTED: "Le concessionnaire vous a contacté", CLOSED: "Terminé" },
+      googleNote: ["En continuant avec Google, vous acceptez les ", "Conditions", " et la ", "Politique de confidentialité", "."],
+    },
     site: {
       privacy: "Politique de confidentialité", terms: "Conditions d’utilisation", updated: "Mis à jour le",
       consent: ["J’accepte les ", "Conditions", " et la ", "Politique de confidentialité", "."],
@@ -698,6 +732,11 @@ export const UI: Record<Locale, UiDict> = {
         google_config: "Die Google-Anmeldung ist auf diesem Server nicht aktiviert.", rate: "Zu viele Versuche, bitte einige Minuten warten.",
       },
     },
+    acct: {
+      title: "Mein Konto", profile: "Profil", save: "Speichern", saved: "Gespeichert", current: "Aktuelles Passwort", next: "Neues Passwort", noPassword: "Du meldest dich mit Google an. Lege ein Passwort fest, um dich auch per E-Mail anzumelden.", change: "Passwort ändern", setPw: "Passwort festlegen", changed: "Passwort geändert. Deine anderen Geräte wurden abgemeldet.", wrong: "Aktuelles Passwort ist falsch", favorites: "Gemerkte Autos", noFavorites: "Noch keine gemerkten Autos. Tippe auf das Herz eines Autos, um es zu merken.", history: "Deine Anfragen", noHistory: "Du hast angemeldet noch keine Probefahrt- oder Kontaktanfrage gesendet.", at: "Termin", saveCar: "Auto merken", unsaveCar: "Nicht mehr merken",
+      statuses: { NEW: "Wartet", CONTACTED: "Händler hat sich gemeldet", CLOSED: "Abgeschlossen" },
+      googleNote: ["Wenn du mit Google fortfährst, akzeptierst du die ", "Nutzungsbedingungen", " und die ", "Datenschutzerklärung", "."],
+    },
     site: {
       privacy: "Datenschutzerklärung", terms: "Nutzungsbedingungen", updated: "Aktualisiert am",
       consent: ["Ich akzeptiere die ", "Nutzungsbedingungen", " und die ", "Datenschutzerklärung", "."],
@@ -795,6 +834,11 @@ export const UI: Record<Locale, UiDict> = {
         google: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ โปรดลองอีกครั้ง", google_cancel: "คุณยกเลิกการเข้าสู่ระบบด้วย Google",
         google_config: "เซิร์ฟเวอร์นี้ยังไม่เปิดใช้การเข้าสู่ระบบด้วย Google", rate: "ลองหลายครั้งเกินไป โปรดรอสักครู่",
       },
+    },
+    acct: {
+      title: "บัญชีของฉัน", profile: "โปรไฟล์", save: "บันทึก", saved: "บันทึกแล้ว", current: "รหัสผ่านปัจจุบัน", next: "รหัสผ่านใหม่", noPassword: "คุณเข้าสู่ระบบด้วย Google ตั้งรหัสผ่านเพื่อเข้าสู่ระบบด้วยอีเมลได้ด้วย", change: "เปลี่ยนรหัสผ่าน", setPw: "ตั้งรหัสผ่าน", changed: "เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นถูกออกจากระบบแล้ว", wrong: "รหัสผ่านปัจจุบันไม่ถูกต้อง", favorites: "รถที่บันทึกไว้", noFavorites: "ยังไม่มีรถที่บันทึกไว้ แตะหัวใจบนรถเพื่อบันทึก", history: "คำขอที่ส่งแล้ว", noHistory: "คุณยังไม่ได้ส่งคำขอทดลองขับหรือติดต่อขณะเข้าสู่ระบบ", at: "เวลานัด", saveCar: "บันทึกรถ", unsaveCar: "เลิกบันทึก",
+      statuses: { NEW: "รอดำเนินการ", CONTACTED: "ตัวแทนติดต่อแล้ว", CLOSED: "เสร็จสิ้น" },
+      googleNote: ["เมื่อดำเนินการต่อด้วย Google แสดงว่าคุณยอมรับ", "ข้อกำหนด", "และ", "นโยบายความเป็นส่วนตัว", ""],
     },
     site: {
       privacy: "นโยบายความเป็นส่วนตัว", terms: "ข้อกำหนดการใช้งาน", updated: "อัปเดต",

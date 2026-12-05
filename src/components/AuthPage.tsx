@@ -13,7 +13,9 @@ export default async function AuthPage({ mode, next: rawNext, error }: { mode: "
   const next = safeNext(rawNext);
   if (await currentCustomer()) redirect(next);
   const register = mode === "register";
-  const a = getDict(await currentLocale()).auth;
+  const dict = getDict(await currentLocale());
+  const a = dict.auth;
+  const g = dict.acct.googleNote; // Google can create an account, so it carries the consent line the email form has as a checkbox
   const googleError = typeof error === "string" && error in a.googleErrors ? a.googleErrors[error as keyof typeof a.googleErrors] : null;
   return (
     <div className="auth-page">
@@ -39,8 +41,8 @@ export default async function AuthPage({ mode, next: rawNext, error }: { mode: "
           <p className="auth-lead">
             {register ? a.registerLead : a.loginLead}
           </p>
-          {/* Login page only. Shown in dev without keys so the design can be checked; hidden in production until configured. */}
-          {!register && (googleConfig() || process.env.NODE_ENV !== "production") && (
+          {/* Shown in dev without keys so the design can be checked; hidden in production until configured. */}
+          {(googleConfig() || process.env.NODE_ENV !== "production") && (
             <>
               <a className="google-btn" href={`/api/auth/google${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}>
                 <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
@@ -51,6 +53,7 @@ export default async function AuthPage({ mode, next: rawNext, error }: { mode: "
                 </svg>
                 {a.google}
               </a>
+              <p className="muted auth-google-note">{g[0]}<Link href="/dieu-khoan">{g[1]}</Link>{g[2]}<Link href="/chinh-sach">{g[3]}</Link>{g[4]}</p>
               <p className="auth-or"><span>{a.orEmail}</span></p>
             </>
           )}

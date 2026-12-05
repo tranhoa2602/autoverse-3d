@@ -1,3 +1,4 @@
+import { currentCustomer } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { handleDbError } from "@/lib/errors";
 import { clientIp, fail, invalid, isAdmin, json, rateLimit, readJson } from "@/lib/http";
@@ -12,7 +13,8 @@ export async function POST(req: Request) {
   try {
     const car = await db.car.findUnique({ where: { id: data.carId }, select: { status: true } });
     if (!car || car.status !== "PUBLISHED") return fail(404, "NOT_FOUND", "Xe không còn nhận liên hệ");
-    const lead = await db.lead.create({ data, select: { id: true, createdAt: true } });
+    // Signed in: the request also shows up in the customer's /tai-khoan history.
+    const lead = await db.lead.create({ data: { ...data, customerId: (await currentCustomer())?.id }, select: { id: true, createdAt: true } });
     return json(lead, { status: 201 });
   } catch (err) {
     return handleDbError(err);
