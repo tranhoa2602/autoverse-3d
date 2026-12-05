@@ -26,12 +26,13 @@ test("sameOrigin: needs an Origin matching the host", () => {
 });
 
 test("register/login schemas: email lower-cased, weak password and bad phone refused", () => {
-  const ok = registerSchema.parse({ name: " An Nguyễn ", email: " An@Mail.VN ", phone: "", password: "12345678" });
+  const ok = registerSchema.parse({ name: " An Nguyễn ", email: " An@Mail.VN ", phone: "", password: "12345678", consent: "true" });
   assert.equal(ok.email, "an@mail.vn");
   assert.equal(ok.name, "An Nguyễn");
   assert.equal(ok.phone, undefined);
   assert.equal(registerSchema.safeParse({ name: "An", email: "a@b.vn", password: "short" }).success, false);
   assert.equal(registerSchema.safeParse({ name: "An", email: "a@b.vn", phone: "123", password: "12345678" }).success, false);
+  assert.equal(registerSchema.safeParse({ name: "An", email: "a@b.vn", password: "12345678" }).success, false, "consent required");
   assert.equal(loginSchema.safeParse({ email: "a@b.vn", password: "x".repeat(129) }).success, false);
 });
 

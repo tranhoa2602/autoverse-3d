@@ -12,11 +12,12 @@ test("car query: empty strings from GET forms become undefined, limit defaults a
 });
 
 test("lead: valid VN phone required, test drive needs a future time", () => {
-  const base = { carId: "c1", name: "Nguyễn An", phone: "0901234567" };
+  const base = { carId: "c1", name: "Nguyễn An", phone: "0901234567", consent: "true" };
   assert.equal(leadCreateSchema.safeParse({ ...base, type: "CONTACT", email: "" }).success, true);
   assert.equal(leadCreateSchema.safeParse({ ...base, type: "CONTACT", phone: "12345" }).success, false);
   assert.equal(leadCreateSchema.safeParse({ ...base, type: "TEST_DRIVE" }).success, false);
   assert.equal(leadCreateSchema.safeParse({ ...base, type: "TEST_DRIVE", preferredAt: "2000-01-01T00:00:00Z" }).success, false);
+  assert.equal(leadCreateSchema.safeParse({ ...base, type: "CONTACT", consent: undefined }).success, false, "consent required");
   const future = new Date(Date.now() + 86_400_000).toISOString();
   assert.equal(leadCreateSchema.safeParse({ ...base, type: "TEST_DRIVE", preferredAt: future }).success, true);
 });

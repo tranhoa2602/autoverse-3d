@@ -64,6 +64,9 @@ export const carCreateSchema = carEditable.extend({
 // dealerId and slug are identity: not editable via PATCH.
 export const carUpdateSchema = carEditable.partial().strict();
 
+// The terms/privacy checkbox; only "true" passes. Not stored: the form cannot be sent without it.
+const CONSENT = z.literal("true", "Cần đồng ý điều khoản");
+
 export const leadCreateSchema = z
   .object({
     carId: z.string().min(1).max(40),
@@ -73,6 +76,7 @@ export const leadCreateSchema = z
     email: optional(z.email().max(120)),
     message: optional(z.string().trim().max(1000)),
     preferredAt: optional(z.coerce.date()),
+    consent: CONSENT,
   })
   .refine((l) => l.type !== "TEST_DRIVE" || (l.preferredAt && l.preferredAt.getTime() > Date.now()), {
     message: "Chọn thời gian lái thử trong tương lai",
@@ -92,6 +96,7 @@ export const registerSchema = z.object({
   email: accountEmail,
   phone: optional(z.string().trim().regex(/^(\+84|0)\d{9,10}$/, "Số điện thoại không hợp lệ")),
   password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự").max(128, "Mật khẩu tối đa 128 ký tự"),
+  consent: CONSENT,
 });
 export const loginSchema = z.object({
   email: accountEmail,

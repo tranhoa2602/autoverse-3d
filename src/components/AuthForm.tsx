@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fieldErrorText, formErrorText, readApiError, type ApiError } from "@/lib/i18n-ui";
+import ConsentCheck from "./ConsentCheck";
 import { useDict } from "./LocaleProvider";
 
 export default function AuthForm({ mode, next }: { mode: "login" | "register"; next: string }) {
@@ -68,6 +69,7 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
         {register && !fieldErrorText(t, apiErr, "password") && <span className="muted hint">{a.minHint}</span>}
         {err("password")}
       </label>
+      {register && <ConsentCheck error={err("consent")} />}
       {message && <p className="error" role="alert">{message}</p>}
       <button className="btn btn-primary" type="submit" disabled={sending}>
         {sending ? t.lead.sending : register ? a.create : a.login}

@@ -13,6 +13,7 @@ import { currentCustomer } from "@/lib/auth";
 import { currentLocale } from "@/lib/current-locale";
 import { currentProvince } from "@/lib/current-province";
 import { getDict } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
@@ -21,7 +22,7 @@ const display = Playfair_Display({ subsets: ["latin", "vietnamese"], weight: ["5
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = getDict(await currentLocale());
-  return { title: { default: meta.title, template: "%s | AutoVerse 3D" }, description: meta.description };
+  return { metadataBase: new URL(SITE_URL), title: { default: meta.title, template: "%s | AutoVerse 3D" }, description: meta.description };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -76,7 +77,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </nav>
             </div>
             <p className="footer-mark" aria-hidden>AutoVerse</p>
-            <p className="muted footer-legal">{dict.footer.disclaimer} © {new Date().getFullYear()} AutoVerse</p>
+            <p className="muted footer-legal">
+              {dict.footer.disclaimer} © {new Date().getFullYear()} AutoVerse
+              <span className="footer-links"><Link href="/chinh-sach">{dict.site.privacy}</Link><Link href="/dieu-khoan">{dict.site.terms}</Link></span>
+            </p>
           </div>
         </footer>
         <ShowroomChat locale={locale} />

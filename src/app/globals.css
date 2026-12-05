@@ -711,3 +711,22 @@ body:has(.cine[data-intro]) :is(.header, .chat-root),
 .google-btn:focus-visible { outline: 2px solid #ffc670; outline-offset: 2px; }
 .auth-or { display: flex; align-items: center; gap: 14px; margin: 6px 0 2px; color: var(--ink-soft); font-size: 13px; }
 .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .16); }
+
+/* Legal pages, consent checkbox, loading skeleton, error state */
+.footer-links { display: inline-flex; flex-wrap: wrap; gap: 4px 20px; margin-left: 16px; }
+.footer-links a { text-decoration: underline; text-underline-offset: 3px; }
+.footer-links a:hover { color: var(--orange); }
+.legal { max-width: 76ch; }
+.legal .page-head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.legal h2 { margin: 40px 0 12px; font-size: 1.35rem; }
+.legal p, .legal li { line-height: 1.7; color: var(--ink-soft); }
+.legal ul { padding-left: 1.2em; display: grid; gap: 8px; }
+label.consent { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 4px 10px; font-weight: 400; }
+label.consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--orange); }
+label.consent a { color: var(--ink-bright); text-decoration: underline; text-underline-offset: 3px; }
+label.consent .error { grid-column: 1 / -1; }
+.skel { background: linear-gradient(90deg, var(--stand) 0%, rgba(255, 255, 255, .06) 50%, var(--stand) 100%) 0 0 / 200% 100%; border-radius: var(--radius); animation: skel 1.4s linear infinite; }
+@keyframes skel { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+.skel-line { height: 18px; margin-top: 14px; width: 70%; }
+.skel-line.short { width: 40%; }
