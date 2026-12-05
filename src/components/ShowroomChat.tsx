@@ -587,6 +587,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
               <input
                 ref={fileRef}
                 type="file"
+                name="photo"
                 accept="image/jpeg,image/png,image/webp"
                 className="chat-file-input"
                 onChange={(e) => {
@@ -607,6 +608,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
               </button>
               <textarea
                 ref={inputRef}
+                name="message"
                 rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

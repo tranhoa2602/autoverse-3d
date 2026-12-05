@@ -17,6 +17,13 @@ const ORDER: Record<NonNullable<CarQuery["sort"]>, Prisma.CarOrderByWithRelation
   km_asc: [{ mileageKm: "asc" }, { id: "asc" }],
 };
 
+// Home "new listings": the newest published car of each make, newest first.
+// shortcut: Prisma's distinct runs in memory over every published car; fine for a few thousand, use DISTINCT ON past that.
+export async function latestByMake(n: number) {
+  const rows = await db.car.findMany({ where: { status: "PUBLISHED" }, orderBy: ORDER.new, distinct: ["make"], include: { dealer: dealerPublic } });
+  return rows.slice(0, n);
+}
+
 export async function listCars(q: CarQuery) {
   const where: Prisma.CarWhereInput = {
     status: "PUBLISHED",

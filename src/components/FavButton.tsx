@@ -2,7 +2,7 @@
 
 import FavoriteBorderRoundedIcon from "@mui/icons-material/FavoriteBorderRounded";
 import FavoriteRoundedIcon from "@mui/icons-material/FavoriteRounded";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { toggleFavorite } from "@/app/tai-khoan/actions";
 import { useDict } from "./LocaleProvider";
@@ -11,7 +11,6 @@ import { useDict } from "./LocaleProvider";
 export default function FavButton({ carId, saved, className = "" }: { carId: string; saved: boolean; className?: string }) {
   const t = useDict().acct;
   const router = useRouter();
-  const path = usePathname();
   const [on, setOn] = useOptimistic(saved);
   const [, start] = useTransition();
   const click = (e: React.MouseEvent) => {
@@ -19,7 +18,7 @@ export default function FavButton({ carId, saved, className = "" }: { carId: str
     start(async () => {
       setOn(!on);
       const res = await toggleFavorite(carId);
-      if (res === null) router.push(`/dang-nhap?next=${encodeURIComponent(path)}`);
+      if (res === null) router.push(`/dang-nhap?next=${encodeURIComponent(location.pathname + location.search)}`) // keep ?sort=… etc.;
       else router.refresh();
     });
   };

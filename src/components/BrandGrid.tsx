@@ -16,7 +16,7 @@ export default function BrandGrid({ brands, limit }: { brands: CatalogBrand[]; l
 
   return (
     <div className="brands">
-      <input className="input brand-search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+      <input className="input brand-search" type="search" name="brand" value={q} onChange={(e) => setQ(e.target.value)}
         placeholder={t.search(brands.length)} aria-label={t.searchLabel} />
       <ul className="brand-grid">
         {shown.map((b) => <li key={b.slug}><BrandTile brand={b} /></li>)}

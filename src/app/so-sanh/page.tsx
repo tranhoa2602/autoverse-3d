@@ -40,6 +40,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
     [c.rows.model3d, (car) => (car.modelUrl ? c.rows.yes : c.rows.no)],
   ];
 
+  const room = cars.length < 3; // an extra column that leads back to the list to pick another car
   return (
     <div className="container">
       <header className="page-head">
@@ -48,7 +49,8 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
       </header>
       {cars.length ? (
         <div className="compare-wrap">
-          <table className="compare">
+          <table className="compare" style={{ "--cols": cars.length + (room ? 1 : 0) } as React.CSSProperties}>
+            <colgroup><col className="compare-label-col" />{cars.map((car) => <col key={car.id} />)}{room && <col />}</colgroup>
             <thead>
               <tr>
                 <td />
@@ -62,11 +64,12 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
                     </th>
                   );
                 })}
+                {room && <th scope="col"><Link href="/cars" className="compare-more">{c.more}</Link></th>}
               </tr>
             </thead>
             <tbody>
               {rows.map(([label, cell]) => (
-                <tr key={label}><th scope="row">{label}</th>{cars.map((car) => <td key={car.id}>{cell(car)}</td>)}</tr>
+                <tr key={label}><th scope="row">{label}</th>{cars.map((car) => <td key={car.id}>{cell(car)}</td>)}{room && <td />}</tr>
               ))}
             </tbody>
           </table>

@@ -5,7 +5,7 @@ import CinemaHero from "@/components/motion/CinemaHero";
 import BodyTypeStrip from "@/components/BodyTypeStrip";
 import BrandGrid from "@/components/BrandGrid";
 import ModelCarousel from "@/components/ModelCarousel";
-import { countPublished, getCar, getCatalog, listCars, listModelCars } from "@/lib/cars";
+import { countPublished, getCar, getCatalog, latestByMake, listModelCars } from "@/lib/cars";
 import { currentLocale } from "@/lib/current-locale";
 import { currentProvince } from "@/lib/current-province";
 import { formatPrice } from "@/lib/money";
@@ -18,8 +18,8 @@ import { PROVINCES } from "@/lib/provinces";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [{ items }, catalog, total, modelCars, province, heroCar, locale] = await Promise.all([
-    listCars({ limit: 6 }), getCatalog(), countPublished(), listModelCars(12), currentProvince(), getCar(HERO.slug), currentLocale(),
+  const [items, catalog, total, modelCars, province, heroCar, locale] = await Promise.all([
+    latestByMake(8), getCatalog(), countPublished(), listModelCars(12), currentProvince(), getCar(HERO.slug), currentLocale(),
   ]);
   const dict = getDict(locale);
   const heroPrices = heroCar && PROVINCES.map((p) => ({ id: p.id, name: p.name, code: p.plates[0], price: rollingPriceIn(heroCar.priceVnd, heroCar, p) }));
