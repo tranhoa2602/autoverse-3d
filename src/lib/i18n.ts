@@ -1,3 +1,5 @@
+import { UI, type UiDict } from "./i18n-ui.ts";
+
 export type Locale = "vi" | "en" | "ja" | "ko" | "zh" | "fr" | "de" | "th";
 
 export type LocaleOption = {
@@ -703,6 +705,10 @@ const DICT: Record<Locale, Dict> = {
   },
 };
 
-export function getDict(locale: Locale): Dict {
-  return DICT[locale] ?? DICT[DEFAULT_LOCALE];
+const MERGED = Object.fromEntries(
+  LOCALES.map(({ code }) => [code, { ...DICT[code], ...UI[code] }]),
+) as Record<Locale, Dict & UiDict>;
+
+export function getDict(locale: Locale): Dict & UiDict {
+  return MERGED[locale] ?? MERGED[DEFAULT_LOCALE];
 }

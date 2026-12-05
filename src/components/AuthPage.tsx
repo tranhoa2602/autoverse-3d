@@ -2,20 +2,18 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import AuthForm from "./AuthForm";
 import { currentCustomer, googleConfig, safeNext } from "@/lib/auth";
+import { currentLocale } from "@/lib/current-locale";
 import { frameUrl, HERO } from "@/lib/hero";
+import { getDict } from "@/lib/i18n";
 
 // Shared shell for /dang-nhap and /dang-ky: the hero car lit on a dark stage, the form beside it.
-const GOOGLE_ERRORS: Record<string, string> = {
-  google: "Không đăng nhập được bằng Google, vui lòng thử lại.",
-  google_cancel: "Bạn đã huỷ đăng nhập bằng Google.",
-  google_config: "Đăng nhập bằng Google chưa được bật trên máy chủ này.",
-  rate: "Bạn thử quá nhiều lần, vui lòng đợi vài phút.",
-};
 
 export default async function AuthPage({ mode, next: rawNext, error }: { mode: "login" | "register"; next: unknown; error?: unknown }) {
   const next = safeNext(rawNext);
   if (await currentCustomer()) redirect(next);
   const register = mode === "register";
+  const a = getDict(await currentLocale()).auth;
+  const googleError = typeof error === "string" && error in a.googleErrors ? a.googleErrors[error as keyof typeof a.googleErrors] : null;
   return (
     <div className="auth-page">
       <div className="auth-stage" aria-hidden>
@@ -29,11 +27,9 @@ export default async function AuthPage({ mode, next: rawNext, error }: { mode: "
       </div>
       <section className="auth-panel" aria-labelledby="auth-title">
         <div className="auth-card">
-          <h1 id="auth-title">{register ? "Tạo tài khoản" : "Đăng nhập"}</h1>
+          <h1 id="auth-title">{register ? a.create : a.login}</h1>
           <p className="auth-lead">
-            {register
-              ? "Lưu họ tên và số điện thoại một lần, các lần đặt lái thử sau được điền sẵn."
-              : "Chào mừng trở lại. Họ tên và số điện thoại của bạn sẽ được điền sẵn khi đặt lái thử."}
+            {register ? a.registerLead : a.loginLead}
           </p>
           {/* Login page only. Shown in dev without keys so the design can be checked; hidden in production until configured. */}
           {!register && (googleConfig() || process.env.NODE_ENV !== "production") && (
@@ -45,12 +41,12 @@ export default async function AuthPage({ mode, next: rawNext, error }: { mode: "
                   <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
                   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
                 </svg>
-                Đăng nhập bằng Google
+                {a.google}
               </a>
-              <p className="auth-or"><span>hoặc dùng email</span></p>
+              <p className="auth-or"><span>{a.orEmail}</span></p>
             </>
           )}
-          {typeof error === "string" && GOOGLE_ERRORS[error] && <p className="error" role="alert">{GOOGLE_ERRORS[error]}</p>}
+          {googleError && <p className="error" role="alert">{googleError}</p>}
           <AuthForm mode={mode} next={next} />
         </div>
       </section>

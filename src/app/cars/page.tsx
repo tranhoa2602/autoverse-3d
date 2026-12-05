@@ -3,9 +3,13 @@ import Link from "next/link";
 import CarCard from "@/components/CarCard";
 import Filters from "@/components/Filters";
 import { listBrandNames, listCars } from "@/lib/cars";
+import { currentLocale } from "@/lib/current-locale";
+import { getDict } from "@/lib/i18n";
 import { carQuerySchema } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Danh sách xe" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDict(await currentLocale()).meta.cars };
+}
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -20,7 +24,8 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   }
   const parsed = carQuerySchema.safeParse(raw);
   const q = parsed.success ? parsed.data : carQuerySchema.parse({});
-  const [{ items, total, nextCursor, prevCursor }, makes] = await Promise.all([listCars(q), listBrandNames()]);
+  const [{ items, total, nextCursor, prevCursor }, makes, locale] = await Promise.all([listCars(q), listBrandNames(), currentLocale()]);
+  const t = getDict(locale).cars;
 
   // Keep the active filters, swap only the paging param.
   const pageHref = (key: "cursor" | "before", id: string) => {
@@ -33,27 +38,27 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   return (
     <div className="container">
       <header className="page-head">
-        <h1>Xe đang bán</h1>
-        <p className="muted">Xe có dấu 360° xoay được bằng mô hình 3D thật. Giá lọc theo giá niêm yết, thẻ xe hiện giá lăn bánh tại tỉnh bạn.</p>
+        <h1>{t.heading}</h1>
+        <p className="muted">{t.lead}</p>
       </header>
       <Filters q={q} makes={makes} total={total} />
       {items.length ? (
         <div className="grid">{items.map((c) => <CarCard key={c.id} car={c} />)}</div>
       ) : (
         <div className="empty">
-          <h2>Không có xe khớp bộ lọc này</h2>
-          <p className="muted">Nới khoảng giá hoặc bỏ bớt bộ lọc để xem thêm xe.</p>
-          <Link href="/cars" className="btn">Xoá bộ lọc</Link>
+          <h2>{t.emptyTitle}</h2>
+          <p className="muted">{t.emptyLead}</p>
+          <Link href="/cars" className="btn">{t.clear}</Link>
         </div>
       )}
       {(prevCursor || nextCursor) && (
-        <nav className="pager" aria-label="Phân trang">
+        <nav className="pager" aria-label={t.pager}>
           {prevCursor
-            ? <Link className="btn" href={pageHref("before", prevCursor)} rel="prev">Trang trước</Link>
-            : <span className="btn" aria-disabled="true">Trang trước</span>}
+            ? <Link className="btn" href={pageHref("before", prevCursor)} rel="prev">{t.prev}</Link>
+            : <span className="btn" aria-disabled="true">{t.prev}</span>}
           {nextCursor
-            ? <Link className="btn btn-primary" href={pageHref("cursor", nextCursor)} rel="next">Trang tiếp</Link>
-            : <span className="btn" aria-disabled="true">Trang tiếp</span>}
+            ? <Link className="btn btn-primary" href={pageHref("cursor", nextCursor)} rel="next">{t.next}</Link>
+            : <span className="btn" aria-disabled="true">{t.next}</span>}
         </nav>
       )}
     </div>

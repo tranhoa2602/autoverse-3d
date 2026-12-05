@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { HERO, frameUrl } from "@/lib/hero";
+import { useDict } from "../LocaleProvider";
 
 const { count } = HERO.frames;
 
@@ -11,6 +12,7 @@ export default function FrameSequence({ progress, active, onReady }: {
   progress: RefObject<number>; active: boolean; onReady?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const label = useDict().hero.canvas(HERO.name);
   const imgs = useRef<HTMLImageElement[]>([]);
   const last = useRef("");
 
@@ -55,5 +57,5 @@ export default function FrameSequence({ progress, active, onReady }: {
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [active, progress]);
 
-  return <canvas ref={canvasRef} className="cine-canvas" role="img" aria-label={`${HERO.name}, đèn pha tắt dần khi cuộn`} />;
+  return <canvas ref={canvasRef} className="cine-canvas" role="img" aria-label={label} />;
 }

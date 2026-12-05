@@ -70,7 +70,7 @@ export default function ProvincePlate({ provinceId, size = "sm", serial, locale 
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Tỉnh, thành nơi đăng ký xe: ${province.name}. Bấm để đổi tỉnh`}
+        aria-label={dict.common.provinceAria(province.name)}
       >
         <span className="plate-face">
           <b>{province.plates[0]}</b>
@@ -96,7 +96,7 @@ export default function ProvincePlate({ provinceId, size = "sm", serial, locale 
               />
             </div>
           </div>
-          <ul className="plate-list" role="listbox" aria-label="34 tỉnh thành">
+          <ul className="plate-list" role="listbox" aria-label={dict.common.provinceList}>
             {filtered.map((p) => {
               const active = p.id === province.id;
               return (
