@@ -109,11 +109,17 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
     if (!el || el.paused) return;
     if (fadeIntervalRef.current !== null) window.clearInterval(fadeIntervalRef.current);
     const steps = Math.max(1, Math.round(durationMs / 40));
-    const stepDrop = el.volume / steps;
+    const startVol = el.volume || 1;
+    let step = 0;
     fadeIntervalRef.current = window.setInterval(() => {
-      const nextVol = Math.max(0, el.volume - stepDrop);
-      el.volume = nextVol;
-      if (nextVol <= 0.01) stopStartupSound();
+      step += 1;
+      const nextVol = Math.max(0, startVol * (1 - step / steps));
+      try { el.volume = nextVol; } catch {}
+      // On iOS/mobile browsers HTMLAudioElement.volume is read-only (stays 1), so always stop by step count.
+      if (step >= steps || nextVol <= 0.01) {
+        el.muted = true;
+        stopStartupSound();
+      }
     }, 40);
   }, [stopStartupSound]);
 
