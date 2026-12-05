@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import BackButton from "@/components/BackButton";
 import CarViewer from "@/components/CarViewer";
+import FavButton from "@/components/FavButton";
 import LeadForm from "@/components/LeadForm";
+import { favoriteIds } from "@/lib/favorites";
 import { currentCustomer } from "@/lib/auth";
 import { getCar } from "@/lib/cars";
 import { currentLocale } from "@/lib/current-locale";
@@ -84,7 +86,7 @@ export default async function CarPage({ params }: { params: Params }) {
         </div>
         <aside className="detail-aside">
           <p className="detail-make">{d.makeYear(car.make, car.year)}</p>
-          <h1>{car.model}</h1>
+          <div className="detail-title"><h1>{car.model}</h1><FavButton carId={car.id} saved={(await favoriteIds()).has(car.id)} /></div>
           <div className="detail-price">
             <p className="price"><PriceCount value={rolling} /></p>
             <p className="muted">{(car.condition === "USED" ? d.priceNoteUsed : d.priceNote)(province.name)}</p>

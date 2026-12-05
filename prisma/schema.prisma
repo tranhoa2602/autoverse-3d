@@ -96,6 +96,7 @@ model Car {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   leads        Lead[]
+  favorites    Favorite[]
 
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])
   @@index([status, make])
@@ -107,6 +108,9 @@ model Lead {
   id          String     @id @default(cuid())
   carId       String
   car         Car        @relation(fields: [carId], references: [id], onDelete: Cascade)
+  // Set when a signed-in customer sends the request; deleting the account keeps the lead for the dealer.
+  customerId  String?
+  customer    Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
   type        LeadType
   name        String
   phone       String
@@ -118,6 +122,7 @@ model Lead {
 
   @@index([carId, createdAt])
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([customerId, createdAt(sort: Desc)])
 }
 
 // SALES sees and updates leads in /admin; ADMIN also manages cars and dealers.
@@ -138,6 +143,21 @@ model Customer {
   role         Role      @default(CUSTOMER)
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  leads        Lead[]
+  favorites    Favorite[]
+}
+
+// Saved cars. One row per (customer, car); listed newest first on /tai-khoan.
+model Favorite {
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  carId      String
+  car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([customerId, carId])
+  @@index([customerId, createdAt(sort: Desc)])
+  @@index([carId])
 }
 
 // Only the SHA-256 of the cookie token is stored, so a DB leak does not hand out live sessions.

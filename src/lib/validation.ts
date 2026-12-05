@@ -113,3 +113,13 @@ export const dealerSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Email không hợp lệ").max(120)),
   city: z.string().trim().min(2).max(60),
 });
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Nhập họ tên").max(80),
+  phone: optional(vnPhone),
+});
+// current is required only when the account already has a password (checked in the action).
+export const passwordSchema = z.object({
+  current: optional(z.string().max(128)),
+  password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự").max(128, "Mật khẩu tối đa 128 ký tự"),
+});

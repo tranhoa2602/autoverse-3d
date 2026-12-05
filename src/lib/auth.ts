@@ -30,6 +30,12 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
+// After a password change: keep this browser signed in, sign out every other device.
+export async function endOtherSessions(customerId: string) {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  await db.session.deleteMany({ where: { customerId, ...(token ? { id: { not: sha256(token) } } : {}) } });
+}
+
 export type CurrentCustomer = { id: string; name: string; email: string; phone: string | null; role: Role };
 
 // One lookup per request, however many components ask.

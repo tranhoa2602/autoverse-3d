@@ -7,16 +7,18 @@ import { getDict } from "@/lib/i18n";
 import { localeTag } from "@/lib/money";
 import { rollingPriceIn } from "@/lib/pricing";
 import { localCarPhoto, thumbFor } from "@/lib/thumbs";
+import { favoriteIds } from "@/lib/favorites";
+import FavButton from "./FavButton";
 import PriceCount from "./PriceCount";
 import Silhouette from "./Silhouette";
 
 type Props = {
-  car: { slug: string; make: string; model: string; year: number; priceVnd: bigint; mileageKm: number; colors: string[];
+  car: { id: string; slug: string; make: string; model: string; year: number; priceVnd: bigint; mileageKm: number; colors: string[];
     condition: string; status: string; bodyType: string; fuel: string; imageUrl: string | null; modelUrl: string | null; dealer: { city: string } };
 };
 
 export default async function CarCard({ car }: Props) {
-  const [province, locale] = await Promise.all([currentProvince(), currentLocale()]);
+  const [province, locale, favs] = await Promise.all([currentProvince(), currentLocale(), favoriteIds()]);
   const t = getDict(locale);
   const title = `${car.make} ${car.model}`;
   const sold = car.status === "SOLD";
@@ -24,6 +26,8 @@ export default async function CarCard({ car }: Props) {
   const localPhoto = localCarPhoto(car.slug);
   const image = localPhoto ?? car.imageUrl ?? thumbFor(car.slug);
   return (
+    // The heart is a sibling of the link: a button inside <a> is invalid HTML.
+    <div className="card-wrap">
     <Link href={`/cars/${car.slug}`} className="card-link card">
       <div className="card-media">
         {image ? (
@@ -55,5 +59,7 @@ export default async function CarCard({ car }: Props) {
         </div>
       </div>
     </Link>
+    <FavButton carId={car.id} saved={favs.has(car.id)} className="fav-on-card" />
+    </div>
   );
 }
