@@ -34,7 +34,8 @@ export default function DealerForm({ dealer, carCount = 0 }: { dealer?: Dealer; 
         </div>
       </form>
       {dealer && (
-        <form action={del} className="admin-actions admin-danger">
+        <form action={del} className="admin-actions admin-danger"
+          onSubmit={(e) => { if (!confirm(`Xoá đại lý ${dealer.name}? Không hoàn tác được.`)) e.preventDefault(); }}>
           <input type="hidden" name="id" value={dealer.id} />
           <button className="btn btn-sm" disabled={deleting || carCount > 0}>Xoá đại lý</button>
           <p role="status" className={delState.error ? "error" : "muted"}>
