@@ -33,7 +33,7 @@ export type UiDict = {
   auth: {
     name: string; email: string; phone: string; password: string; show: string; hide: string; minHint: string;
     create: string; login: string; haveAccount: string; noAccount: string; registerLead: string; loginLead: string;
-    google: string; orEmail: string; googleErrors: Record<"google" | "google_cancel" | "google_config" | "rate", string>;
+    google: string; orEmail: string; backHome: string; googleErrors: Record<"google" | "google_cancel" | "google_config" | "rate", string>;
   };
   errors: { generic: string; network: string; codes: Record<string, string>; fields: Record<string, string> };
   brands: {
@@ -103,7 +103,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "Tối thiểu 8 ký tự", create: "Tạo tài khoản", login: "Đăng nhập", haveAccount: "Đã có tài khoản?", noAccount: "Chưa có tài khoản?",
       registerLead: "Lưu họ tên và số điện thoại một lần, các lần đặt lái thử sau được điền sẵn.",
       loginLead: "Chào mừng trở lại. Họ tên và số điện thoại của bạn sẽ được điền sẵn khi đặt lái thử.",
-      google: "Đăng nhập bằng Google", orEmail: "hoặc dùng email",
+      google: "Đăng nhập bằng Google", orEmail: "hoặc dùng email", backHome: "Quay lại trang chủ",
       googleErrors: {
         google: "Không đăng nhập được bằng Google, vui lòng thử lại.", google_cancel: "Bạn đã huỷ đăng nhập bằng Google.",
         google_config: "Đăng nhập bằng Google chưa được bật trên máy chủ này.", rate: "Bạn thử quá nhiều lần, vui lòng đợi vài phút.",
@@ -195,7 +195,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "At least 8 characters", create: "Create account", login: "Log in", haveAccount: "Already have an account?", noAccount: "No account yet?",
       registerLead: "Save your name and phone once; your next test drive bookings are filled in for you.",
       loginLead: "Welcome back. Your name and phone are filled in when you book a test drive.",
-      google: "Sign in with Google", orEmail: "or use email",
+      google: "Sign in with Google", orEmail: "or use email", backHome: "Back to home",
       googleErrors: {
         google: "Could not sign in with Google, please try again.", google_cancel: "You cancelled Google sign-in.",
         google_config: "Google sign-in is not enabled on this server.", rate: "Too many attempts, please wait a few minutes.",
@@ -287,7 +287,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "8文字以上", create: "アカウント作成", login: "ログイン", haveAccount: "アカウントをお持ちですか?", noAccount: "アカウントをお持ちでない方",
       registerLead: "氏名と電話番号を一度保存すれば、次回からの試乗予約に自動入力されます。",
       loginLead: "おかえりなさい。試乗予約の際に氏名と電話番号が自動入力されます。",
-      google: "Googleでログイン", orEmail: "またはメールで",
+      google: "Googleでログイン", orEmail: "またはメールで", backHome: "ホームに戻る",
       googleErrors: {
         google: "Googleでログインできませんでした。もう一度お試しください。", google_cancel: "Googleログインをキャンセルしました。",
         google_config: "このサーバーではGoogleログインが有効になっていません。", rate: "試行回数が多すぎます。数分お待ちください。",
@@ -379,7 +379,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "8자 이상", create: "계정 만들기", login: "로그인", haveAccount: "이미 계정이 있으신가요?", noAccount: "계정이 없으신가요?",
       registerLead: "이름과 전화번호를 한 번 저장하면 다음 시승 예약에 자동으로 입력됩니다.",
       loginLead: "다시 오신 것을 환영합니다. 시승 예약 시 이름과 전화번호가 자동으로 입력됩니다.",
-      google: "Google로 로그인", orEmail: "또는 이메일로",
+      google: "Google로 로그인", orEmail: "또는 이메일로", backHome: "홈으로 돌아가기",
       googleErrors: {
         google: "Google로 로그인하지 못했습니다. 다시 시도해 주세요.", google_cancel: "Google 로그인을 취소했습니다.",
         google_config: "이 서버에서는 Google 로그인이 켜져 있지 않습니다.", rate: "시도가 너무 많습니다. 몇 분 후 다시 시도해 주세요.",
@@ -471,7 +471,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "至少 8 个字符", create: "创建账户", login: "登录", haveAccount: "已有账户？", noAccount: "还没有账户？",
       registerLead: "保存一次姓名和电话，之后预约试驾会自动填写。",
       loginLead: "欢迎回来。预约试驾时会自动填写您的姓名和电话。",
-      google: "使用 Google 登录", orEmail: "或使用邮箱",
+      google: "使用 Google 登录", orEmail: "或使用邮箱", backHome: "返回首页",
       googleErrors: {
         google: "无法使用 Google 登录，请重试。", google_cancel: "您已取消 Google 登录。",
         google_config: "此服务器未启用 Google 登录。", rate: "尝试次数过多，请等待几分钟。",
@@ -563,7 +563,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "8 caractères minimum", create: "Créer un compte", login: "Se connecter", haveAccount: "Déjà un compte ?", noAccount: "Pas encore de compte ?",
       registerLead: "Enregistrez nom et téléphone une fois : vos prochains essais seront pré-remplis.",
       loginLead: "Bon retour. Votre nom et votre téléphone sont pré-remplis lors d’une réservation d’essai.",
-      google: "Se connecter avec Google", orEmail: "ou par e-mail",
+      google: "Se connecter avec Google", orEmail: "ou par e-mail", backHome: "Retour à l’accueil",
       googleErrors: {
         google: "Connexion Google impossible, veuillez réessayer.", google_cancel: "Vous avez annulé la connexion Google.",
         google_config: "La connexion Google n’est pas activée sur ce serveur.", rate: "Trop de tentatives, patientez quelques minutes.",
@@ -655,7 +655,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "Mindestens 8 Zeichen", create: "Konto erstellen", login: "Anmelden", haveAccount: "Schon ein Konto?", noAccount: "Noch kein Konto?",
       registerLead: "Name und Telefon einmal speichern, künftige Probefahrten werden vorausgefüllt.",
       loginLead: "Willkommen zurück. Name und Telefon werden bei der Probefahrt-Buchung vorausgefüllt.",
-      google: "Mit Google anmelden", orEmail: "oder mit E-Mail",
+      google: "Mit Google anmelden", orEmail: "oder mit E-Mail", backHome: "Zurück zur Startseite",
       googleErrors: {
         google: "Anmeldung mit Google fehlgeschlagen, bitte erneut versuchen.", google_cancel: "Sie haben die Google-Anmeldung abgebrochen.",
         google_config: "Die Google-Anmeldung ist auf diesem Server nicht aktiviert.", rate: "Zu viele Versuche, bitte einige Minuten warten.",
@@ -747,7 +747,7 @@ export const UI: Record<Locale, UiDict> = {
       minHint: "อย่างน้อย 8 ตัวอักษร", create: "สร้างบัญชี", login: "เข้าสู่ระบบ", haveAccount: "มีบัญชีอยู่แล้ว?", noAccount: "ยังไม่มีบัญชี?",
       registerLead: "บันทึกชื่อและเบอร์โทรครั้งเดียว การจองทดลองขับครั้งต่อไปจะกรอกให้อัตโนมัติ",
       loginLead: "ยินดีต้อนรับกลับ ชื่อและเบอร์โทรของคุณจะถูกกรอกให้เมื่อจองทดลองขับ",
-      google: "เข้าสู่ระบบด้วย Google", orEmail: "หรือใช้อีเมล",
+      google: "เข้าสู่ระบบด้วย Google", orEmail: "หรือใช้อีเมล", backHome: "กลับหน้าแรก",
       googleErrors: {
         google: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ โปรดลองอีกครั้ง", google_cancel: "คุณยกเลิกการเข้าสู่ระบบด้วย Google",
         google_config: "เซิร์ฟเวอร์นี้ยังไม่เปิดใช้การเข้าสู่ระบบด้วย Google", rate: "ลองหลายครั้งเกินไป โปรดรอสักครู่",

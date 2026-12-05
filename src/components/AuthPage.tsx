@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthForm from "./AuthForm";
 import { currentCustomer, googleConfig, safeNext } from "@/lib/auth";
@@ -27,6 +28,13 @@ export default async function AuthPage({ mode, next: rawNext, error }: { mode: "
       </div>
       <section className="auth-panel" aria-labelledby="auth-title">
         <div className="auth-card">
+          <Link href="/" className="auth-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            {a.backHome}
+          </Link>
           <h1 id="auth-title">{register ? a.create : a.login}</h1>
           <p className="auth-lead">
             {register ? a.registerLead : a.loginLead}

@@ -50,11 +50,12 @@ export const currentCustomer = cache(async (): Promise<CurrentCustomer | null> =
 
 // Google sign-in is on only when both keys are set (Google Cloud Console > Credentials > OAuth client ID).
 export function googleConfig() {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
 // Must match an "Authorized redirect URI" in the Google client exactly. APP_URL pins it behind a proxy.
-export const googleRedirectUri = (req: Request) => `${process.env.APP_URL ?? new URL(req.url).origin}/api/auth/google/callback`;
+export const googleRedirectUri = (req: Request) =>
+  `${(process.env.APP_URL?.trim() || new URL(req.url).origin).replace(/\/$/, "")}/api/auth/google/callback`;
 export const OAUTH_COOKIE = "av_oauth";

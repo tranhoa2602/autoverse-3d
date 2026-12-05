@@ -8,7 +8,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Magnet from "@/components/Magnet";
 import ProvincePlate from "@/components/ProvincePlate";
 import { detectTier, type Tier } from "@/lib/device-tier";
 import { formatPrice, formatPriceShort } from "@/lib/money";
@@ -290,7 +289,12 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
       tl.to(q(".cine-progress"), { scaleX: 1, duration: 2 }, 0)
         // 1 → 2: lamps out, car shrinks and turns; the headline leaves, the name rises behind.
         .to(proxy, { t: 1, duration: 1.2, onUpdate: setPose }, 0)
-        .to(q(".cine-stage"), { scale: wide ? 0.66 : 0.85, xPercent: wide ? 12 : 10, yPercent: wide ? -20 : -26, duration: 1.2 }, 0)
+        .fromTo(
+          q(".cine-stage"),
+          { scale: 1, xPercent: 0, yPercent: 0 },
+          { scale: wide ? 0.66 : 0.85, xPercent: wide ? 12 : 10, yPercent: wide ? -20 : -26, duration: 1.2 },
+          0
+        )
         .to(q(".cine-copy"), { autoAlpha: 0, y: -50, duration: 0.35 }, 0.1)
         .to(q(".cine-hint"), { autoAlpha: 0, duration: 0.1 }, 0)
         .fromTo(q(".cine-name"), { autoAlpha: 0, yPercent: 20 }, { autoAlpha: 1, yPercent: 0, duration: 0.5 }, 0.45)
@@ -350,9 +354,7 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
         <HeroTitle key={locale} play={opened}>{dict.home.heroTitle}</HeroTitle>
         <p className="hero-lead" data-hero>{dict.home.heroLead(total)}</p>
         <div className="hero-cta" data-hero>
-          <Magnet padding={60} magnetStrength={4} maxOffset={14} disabled={tier !== "high"}>
-            <Link href="/cars" className="btn btn-primary">{dict.home.heroCta(total)}</Link>
-          </Magnet>
+          <Link href="/cars" className="btn btn-primary hero-cta-btn">{dict.home.heroCta(total)}</Link>
         </div>
       </div>
 

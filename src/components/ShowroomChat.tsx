@@ -290,6 +290,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(45_000),
         body: JSON.stringify({
           message: trimmed,
           chatId,
@@ -441,7 +442,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
         {/* Standalone transparent 3D mascot — floats at bottom-right when closed, stands right beside the chatbox when open */}
         <button
           type="button"
-          className={`chat-mascot-stand${open ? " is-beside" : scrolled && !fabHover ? " is-compact" : ""}`}
+          className={`chat-mascot-stand${open ? " is-beside" : scrolled ? " is-compact" : ""}`}
           onClick={() => setOpen((v) => !v)}
           onMouseEnter={() => setFabHover(true)}
           onMouseLeave={() => setFabHover(false)}

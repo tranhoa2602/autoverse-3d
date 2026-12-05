@@ -434,6 +434,7 @@ export default function CarScene({ color, modelUrl, autoRotate = true, active = 
       shadows="percentage" // three r187 deprecates PCFSoftShadowMap (R3F's default for `shadows`) and falls back to PCF anyway
       dpr={onCapture ? 1 : dpr}
       frameloop={frameloop}
+      resize={{ offsetSize: true }}
       camera={{ position: view === "front" ? [0, 0.75, 7] : [5, 2.5, 5], fov: 40 }}
       aria-label="Mô hình xe 3D"
       gl={{ preserveDrawingBuffer: !!onCapture, powerPreference: "high-performance" }}

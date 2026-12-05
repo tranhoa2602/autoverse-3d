@@ -1333,13 +1333,15 @@ async function askGeminiSales(params: {
   ];
 
   const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
-  const modelChain = Array.from(new Set([primaryModel, "gemini-3.1-flash-lite", "gemini-3.5-flash"]));
+  const modelChain = Array.from(
+    new Set([primaryModel, "gemini-2.5-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite"])
+  );
   const payload = JSON.stringify({
     system_instruction: { parts: [{ text: systemInstruction }] },
     contents,
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 700,
+      maxOutputTokens: 1400,
       responseMimeType: "application/json",
       responseSchema: {
         type: "OBJECT",
@@ -1352,31 +1354,40 @@ async function askGeminiSales(params: {
     },
   });
 
-  let data: { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null = null;
+  const RETRYABLE_STATUSES = new Set([404, 408, 429, 500, 502, 503, 504]);
+  let rawText = "";
   for (const model of modelChain) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        // Key in a header, not the URL, so it never lands in proxy/access logs.
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: payload,
-        // A timeout throws; the caller falls back to OpenRAG / the rule-based engine.
-        signal: AbortSignal.timeout(20_000),
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          // Key in a header, not the URL, so it never lands in proxy/access logs.
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: payload,
+          // Per-model timeout so a stalled model falls through to the next one in modelChain.
+          signal: AbortSignal.timeout(15_000),
+        }
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? "";
+        if (candidateText) {
+          rawText = candidateText;
+          break;
+        }
+        console.warn(`[chat] Gemini (${model}) returned empty candidate, trying next model`);
+        continue;
       }
-    );
-    if (res.ok) {
-      data = await res.json();
-      break;
-    }
-    const errText = (await res.text()).slice(0, 200);
-    console.warn(`[chat] Gemini (${model}) error:`, res.status, errText);
-    if (res.status !== 503 && res.status !== 429 && res.status !== 404) {
-      break;
+      const errText = (await res.text()).slice(0, 200);
+      console.warn(`[chat] Gemini (${model}) error:`, res.status, errText);
+      if (!RETRYABLE_STATUSES.has(res.status)) {
+        break;
+      }
+    } catch (err) {
+      console.warn(`[chat] Gemini (${model}) request failed, trying next model:`, err instanceof Error ? err.message : err);
     }
   }
-  if (!data) return null;
-  const rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
   if (!rawText) return null;
 
   let reply = rawText;
@@ -1388,10 +1399,10 @@ async function askGeminiSales(params: {
       slugs = parsed.showSlugs.filter((s: unknown): s is string => typeof s === "string").slice(0, 3);
     }
   } catch {
-    // Resilient fallback if an unescaped quote broke JSON.parse
-    const replyMatch = rawText.match(/"reply"\s*:\s*"([\s\S]*?)"\s*,\s*"showSlugs"/);
+    // Resilient fallback if an unescaped quote or token cap broke JSON.parse
+    const replyMatch = rawText.match(/"reply"\s*:\s*"([\s\S]*?)(?:"\s*,\s*"showSlugs"|"\s*\}|$)/);
     if (replyMatch?.[1]) {
-      reply = replyMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"');
+      reply = replyMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\+$/, "");
     }
     const slugsBlock = rawText.match(/"showSlugs"\s*:\s*\[([\s\S]*?)\]/);
     if (slugsBlock?.[1]) {
