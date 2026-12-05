@@ -302,7 +302,7 @@ export default function CinemaHero({ prices, provinceId, total, locale = DEFAULT
         // 2 → 3: specs and name make way; the car grows into the left two-thirds for hands-on viewing,
         // the price panel slides in on the right and the plate flips through provinces.
         .to(q(".cine-spec, .cine-name"), { autoAlpha: 0, duration: 0.25 }, 1.3)
-        .to(q(".cine-stage"), wide ? { scale: 0.85, xPercent: -2, yPercent: -28, duration: 0.4 } : { scale: 0.9, xPercent: 4, yPercent: -30, duration: 0.4 }, 1.3)
+        .to(q(".cine-stage"), wide ? { scale: 0.82, xPercent: -14, yPercent: -28, duration: 0.4 } : { scale: 0.9, xPercent: 4, yPercent: -30, duration: 0.4 }, 1.3)
         .fromTo(q(".cine-deal"), { autoAlpha: 0, x: wide ? 50 : 0, y: wide ? 0 : 40 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.35 }, 1.4)
         .fromTo(q(".cine-tools"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 1.5)
         .to(proxy, { flip: flips.length - 1, duration: 0.3, onUpdate: () => setFlip(Math.round(proxy.flip)) }, 1.45);
