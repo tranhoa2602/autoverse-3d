@@ -35,8 +35,8 @@ export default function CarViewer({ colors, modelUrl, autoRotate, spin }: {
   }, []);
 
   return (
-    <div ref={wrapRef} className="viewer">
-      {seen ? <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} active={inView} spin={spin} controls="rotate" />
+    <div ref={wrapRef} className="viewer" data-lenis-prevent>
+      {seen ? <CarScene color={color} modelUrl={modelUrl} autoRotate={autoRotate} active={inView} spin={spin} controls="full" />
         : <Loading3d />}
       {colors.length > 1 && (
         <div className="viewer-overlay" role="group" aria-label={t.choosePaint}>
