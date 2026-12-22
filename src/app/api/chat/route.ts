@@ -1514,7 +1514,8 @@ async function handleChat(req: Request) {
     }
   }
 
-  if (image) {
+  // A phone number must still reach the lead step below, photo or not.
+  if (image && !phone) {
     return NextResponse.json({
       reply: applyPronoun(
         "Dạ hiện hệ thống nhận diện hình ảnh AI đang bận nhẹ trong giây lát. Anh/chị thử gửi lại ảnh sau vài giây hoặc mô tả nhanh hãng/kiểu dáng xe giúp em nhé!",
@@ -1558,7 +1559,8 @@ async function handleChat(req: Request) {
     }
   }
 
-  const fb = await salesConsultantReply(message, currentCar, history, phone);
+  // The photo is not stored and may show another car, so tell the staff to ask about it.
+  const fb = await salesConsultantReply(image ? `[Khách gửi kèm ảnh] ${message}` : message, currentCar, history, phone);
   return NextResponse.json({
     reply: applyPronoun(fb.reply, pronoun),
     chatId,
