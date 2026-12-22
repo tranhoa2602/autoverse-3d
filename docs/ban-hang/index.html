@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web xem xe 3D cho showroom</title>
+<meta name="claude:search" content="Trang giới thiệu dịch vụ làm web xem xe 3D cho showroom và đại lý ô tô. Có ảnh xe đổi màu bấm thử được, ảnh chụp công cụ tính trả góp và trang quản trị, ba gói giá và câu hỏi thường gặp. Nền trắng, mảng đỏ sơn xe. Còn gọi là báo giá, hồ sơ năng lực, brochure.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141112);--ink:light-dark(#1b1516,#f4eeee);--soft:light-dark(#5c5051,#bdb0b1);--line:light-dark(#ddd3d3,#3b3132);--red:#8e1620;--pick:light-dark(#f7e9e9,#2b191b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,6vw,80px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1,h2,h3,p,ul,figure,dl,dd{margin:0}h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,38px);margin-bottom:.8em}h3{font-size:21px;line-height:1.25;margin-bottom:6px}
+p{max-width:62ch}.soft{color:var(--soft)}small{font-size:14px}img{display:block;width:100%;height:auto}
+.top{background:var(--red);color:#fff}.top .in,.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top p{margin:18px 0 24px}.top figure{background:#0e1015}.top figcaption{font-size:14px;padding:10px 14px;color:#cfc8c8}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:#fff;color:#5e0c14;font-weight:600;text-decoration:none}
+.paint{display:flex;gap:10px;padding:0 14px 4px}.paint button{min-height:44px;padding:0 16px;font:600 16px/1 inherit;font-family:inherit;background:none;color:#fff;border:1px solid #6b6466;cursor:pointer}.paint button[aria-pressed=true]{background:#fff;color:#111}
+:focus-visible{outline:3px solid #e8a13a;outline-offset:3px}
+.jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+.two+.two{margin-top:clamp(36px,5vw,64px)}.two.r{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.two.r>:first-child{order:2}.two img{border:1px solid var(--line)}.two .loan{max-width:380px;justify-self:center}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}.packs>div{padding:28px 24px}.packs>div+div{border-left:1px solid var(--line)}.packs .pick{background:var(--pick)}
+.price{font-size:34px;font-weight:800;line-height:1.1;margin:10px 0 12px}.packs ul{padding-left:1.1em;margin-top:14px}.packs li{margin:7px 0}
+.dark{background:#1b1516;color:#f4eeee}dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px}dt{font-weight:600;margin-bottom:4px}dd{color:#cdc2c3}
+.end{background:var(--red);color:#fff}.end h2{margin-bottom:.4em}
+@media(max-width:820px){.top .in,.two,.two.r,.jobs,.packs,dl{grid-template-columns:minmax(0,1fr)}.two.r>:first-child{order:0}.packs>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="band top"><div class="in"><div><h1>Khách xoay xem xe của bạn ngay trên điện thoại</h1>
+<p>Mình làm web cho showroom và đại lý ô tô: xe 3D xoay được và đổi được màu sơn, giá lăn bánh theo tỉnh, tính trả góp, đặt lịch lái thử.</p>
+<a class="btn" href="#gia">Xem ba gói giá</a></div>
+<figure><img id="xe" src="camry-trang.jpg" alt="Toyota Camry màu trắng dựng 3D trong bản demo" width="1100" height="623"><div class="paint" role="group" aria-label="Chọn màu sơn"><button id="mau-trang" aria-pressed="true">Trắng</button><button id="mau-do" aria-pressed="false">Đỏ</button></div>
+<figcaption>Ảnh chụp từ bản demo AutoVerse. Trên web thật, khách xoay xe bằng tay.</figcaption></figure></div></header>
+
+<section class="band"><div class="in"><h2>Khách tự trả lời được ba câu trước khi nhắn bạn</h2><div class="jobs">
+<div><h3>Xe trông thế nào?</h3><p class="soft">Xoay đủ góc, đổi màu sơn. Không phải chờ bạn gửi thêm ảnh.</p></div>
+<div><h3>Lăn bánh bao nhiêu?</h3><p class="soft">Giá ước tính theo tỉnh khách đăng ký, đủ 34 tỉnh, thành.</p></div>
+<div><h3>Mỗi tháng góp bao nhiêu?</h3><p class="soft">Khách kéo mức trả trước, chọn số năm và lãi suất, thấy ngay con số.</p></div></div></div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<div class="two"><div><h3>Tính trả góp ngay trên trang xe</h3><p class="soft">Có cả góp đều và dư nợ giảm dần. Con số là ước tính, lãi suất cuối cùng do ngân hàng duyệt, và trang ghi rõ điều đó.</p></div><img class="loan" src="tra-gop.jpg" alt="Công cụ tính trả góp: trả trước 30%, vay 5 năm, lãi 9% một năm" loading="lazy"></div>
+<div class="two r"><div><h3>Bạn tự sửa giá, thêm xe</h3><p class="soft">Trang quản trị có danh sách xe, trạng thái còn hay đã bán, và danh sách khách để lại số điện thoại. Không cần gọi mình mỗi lần đổi giá.</p></div><img src="quan-tri.jpg" alt="Trang quản trị với danh sách xe, giá niêm yết và trạng thái" loading="lazy"></div>
+<p class="soft" style="margin-top:28px"><small>Xe, giá và đại lý trong ảnh là dữ liệu mẫu, không phải chào bán.</small></p></div></section>
+
+<section class="band" id="gia" style="padding-top:0"><div class="in"><h2>Ba gói, trả một lần</h2><div class="packs">
+<div><h3>Một mẫu xe</h3><p class="price">5 triệu đồng</p><p class="soft">Khi bạn đang đẩy một mẫu và cần trang để chạy quảng cáo.</p><ul><li>1 trang xe, 1 mô hình 3D đổi màu</li><li>Giá lăn bánh theo tỉnh, tính trả góp</li><li>Form đặt lái thử, nút gọi và Zalo</li></ul></div>
+<div class="pick"><h3>Showroom online</h3><p class="price">12 triệu đồng</p><p class="soft">Khi bạn cần một nơi gửi khách xem toàn bộ xe đang có.</p><ul><li>Nhập sẵn tối đa 20 xe, 3 xe có 3D</li><li>Tìm, lọc và so sánh xe</li><li>Trang quản trị xe và khách liên hệ</li><li>Mọi thứ trong gói Một mẫu xe</li></ul></div>
+<div><h3>Showroom và trợ lý AI</h3><p class="price">20 triệu đồng</p><p class="soft">Khi khách hay hỏi ngoài giờ và bạn trả lời không kịp.</p><ul><li>Trợ lý trả lời theo xe và giá trên web của bạn</li><li>Tự giới thiệu là AI, xin số để bạn gọi lại</li><li>5 xe có 3D, thêm giao diện tiếng Anh</li><li>Mọi thứ trong gói Showroom online</li></ul></div></div>
+<p class="soft" style="margin-top:20px">Chưa gồm tên miền, máy chủ và phí dùng AI. Bạn trả thẳng cho nhà cung cấp bằng tài khoản của bạn, mình báo mức dự kiến trước khi ký.</p></div></section>
+
+<section class="band dark"><div class="in"><h2>Những điều nên biết trước</h2><dl>
+<div><dt>Xe nào cũng có 3D được không?</dt><dd>Không. Mình chỉ dùng mô hình có giấy phép thương mại. Mẫu nào phải mua hoặc dựng mới, mình báo giá riêng trước. Xe còn lại dùng ảnh của bạn.</dd></div>
+<div><dt>Web và dữ liệu khách của ai?</dt><dd>Của bạn. Tên miền, máy chủ và dữ liệu nằm trong tài khoản của bạn từ đầu.</dd></div>
+<div><dt>Trợ lý AI có báo sai không?</dt><dd>Có thể. Vì vậy giá cuối và lịch hẹn luôn do bạn xác nhận lại với khách.</dd></div>
+<div><dt>Có cam kết tăng doanh số không?</dt><dd>Không. Mình cam kết phần việc ghi trong báo giá. Bạn đo hiệu quả bằng số khách để lại liên hệ.</dd></div>
+<div><dt>Thanh toán thế nào?</dt><dd>40% khi bắt đầu, 30% khi bạn xem bản chạy thử, 30% khi bàn giao. Gồm hai vòng chỉnh sửa.</dd></div>
+<div><dt>Sau bàn giao thì sao?</dt><dd>Mình sửa lỗi miễn phí trong 30 ngày. Ngày giao cụ thể ghi trong báo giá.</dd></div></dl></div></section>
+
+<footer class="band end"><div class="in"><h2>Gửi mình tên một mẫu xe bạn đang bán</h2><p>Trả lời ngay tin nhắn có đường dẫn này. Mình kiểm tra mẫu đó có mô hình 3D dùng được không rồi báo lại.</p>
+<p style="margin-top:28px"><small>Mô hình 3D trong ảnh: “Toyota Camry 2020”, tác giả ItsDiyor, <a style="color:inherit" href="https://sketchfab.com/3d-models/236a5a6e2fa6420fbdf641f4800cd544">Sketchfab</a>, giấy phép CC BY 4.0, đã nén và đổi màu. Tên hãng xe thuộc chủ sở hữu; trang này không đại diện cho hãng nào.</small></p></div></footer>
+<script>{const i=document.getElementById('xe'),b={trang:['mau-trang','trắng'],do:['mau-do','đỏ']};new Image().src='camry-do.jpg';
+for(const k in b)document.getElementById(b[k][0]).onclick=()=>{i.src=`camry-${k}.jpg`;i.alt=`Toyota Camry màu ${b[k][1]} dựng 3D trong bản demo`;for(const j in b)document.getElementById(b[j][0]).setAttribute('aria-pressed',j===k)}}</script>
+</body></html>
