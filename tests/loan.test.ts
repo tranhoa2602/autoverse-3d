@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loanPlan } from "../src/lib/loan.ts";
+import { loanPlan, loanTable } from "../src/lib/loan.ts";
 
 const near = (a: number, b: number, tol = 1) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
 
@@ -18,4 +18,10 @@ test("loan: zero interest splits evenly", () => {
   near(p.even, 50e6);
   near(p.first, 50e6);
   near(p.evenInterest, 0);
+});
+
+test("loanTable: 1.623 tỷ, 30% down over 5 years", () => {
+  const line = loanTable(1_623_000_000).split("\n").find((l) => l.startsWith("Trả trước 30%")) ?? "";
+  assert.match(line, /^Trả trước 30% = 486,9tr, vay 1136,1tr/);
+  assert.match(line, /5 năm: góp đều 23,3tr\/tháng, hoặc giảm dần từ 27,0tr tháng đầu/);
 });
