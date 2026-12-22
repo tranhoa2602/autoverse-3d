@@ -90,6 +90,8 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
   const ui = getDict(activeLocale).chatUi;
 
   useEffect(() => { setActiveLocale(locale); }, [locale]);
+  // Opening a car page is a newer choice than anything picked in the chat before it.
+  useEffect(() => { if (currentSlug) setChosenSlug(undefined); }, [currentSlug]);
   useEffect(() => {
     const onLocale = (e: Event) => {
       const next = normalizeLocale((e as CustomEvent<string>).detail);
@@ -109,6 +111,8 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
   const [provider, setProvider] = useState<"gemini" | "openrag" | "showroom-db" | null>(null);
   const [previewCars, setPreviewCars] = useState<SuggestedCar[]>([]);
   const [previewIdx, setPreviewIdx] = useState(0);
+  // The car the customer chose themselves; a 3D view the chat opened on its own does not count.
+  const [chosenSlug, setChosenSlug] = useState<string | undefined>(undefined);
   const [pendingImg, setPendingImg] = useState<PendingImage | null>(null);
   const [dragging, setDragging] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -167,6 +171,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
     setChatId(undefined);
     setPendingImg(null);
     setPreviewCars([]);
+    setChosenSlug(undefined);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -253,13 +258,18 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
     setPreviewIdx(Math.max(0, with3d.findIndex((c) => c.slug === slug)));
   }
 
+  function showPreview(idx: number) {
+    setPreviewIdx(idx);
+    setChosenSlug(previewCars[idx].slug);
+  }
+
   function renderText(text: string) {
     const parts = text.split(/(\*\*[^*]+\*\*|\/cars\/[a-z0-9-]+)/g);
     return parts.map((p, idx) => {
       if (p.startsWith("**") && p.endsWith("**")) return <strong key={idx}>{p.slice(2, -2)}</strong>;
       if (p.startsWith("/cars/")) {
         return (
-          <Link key={idx} href={p} className="chat-inline-link" onClick={() => { setOpen(false); setPreviewCars([]); }}>
+          <Link key={idx} href={p} className="chat-inline-link" onClick={() => { setChosenSlug(p.slice("/cars/".length)); setOpen(false); setPreviewCars([]); }}>
             {dict.viewCarInline}
           </Link>
         );
@@ -275,6 +285,9 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
     setInput("");
     setPendingImg(null);
     const displayText = trimmed || dict.imgDefaultPrompt;
+    // One suggested car leaves nothing to guess; with several, the server asks which one.
+    const lastCars = messages.findLast((m) => m.cars?.length)?.cars;
+    const onlyCar = lastCars?.length === 1 ? lastCars[0].slug : undefined;
     const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 500) }));
     setMessages((prev) => [
       ...prev,
@@ -295,6 +308,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
           message: trimmed,
           chatId,
           currentSlug: activePreview?.slug ?? currentSlug,
+          leadSlug: chosenSlug ?? currentSlug ?? onlyCar,
           locale: activeLocale,
           history,
           image: imgToSend ? { mimeType: imgToSend.mimeType, data: imgToSend.data } : undefined,
@@ -305,6 +319,8 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
       if (!res.ok || typeof data.reply !== "string") throw new Error(data.error || ui.connectFail);
       if (data.chatId) setChatId(data.chatId);
       if (data.provider) setProvider(data.provider);
+      // "Leave your number to book this car": answering with a number is choosing it.
+      if (typeof data.offeredSlug === "string") setChosenSlug(data.offeredSlug);
       setTalking(true);
       setTimeout(() => setTalking(false), 2600);
 
@@ -380,7 +396,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                   type="button"
                   className="chat-stage-nav prev"
                   aria-label={getDict(activeLocale).common.prevCar}
-                  onClick={() => setPreviewIdx((i) => (i - 1 + previewCars.length) % previewCars.length)}
+                  onClick={() => showPreview((previewIdx - 1 + previewCars.length) % previewCars.length)}
                 >
                   <ChevronLeftRoundedIcon sx={{ fontSize: 22 }} aria-hidden />
                 </button>
@@ -388,7 +404,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                   type="button"
                   className="chat-stage-nav next"
                   aria-label={getDict(activeLocale).common.nextCar}
-                  onClick={() => setPreviewIdx((i) => (i + 1) % previewCars.length)}
+                  onClick={() => showPreview((previewIdx + 1) % previewCars.length)}
                 >
                   <ChevronRightRoundedIcon sx={{ fontSize: 22 }} aria-hidden />
                 </button>
@@ -404,7 +420,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                     key={c.slug}
                     type="button"
                     className={idx === previewIdx ? "is-active" : ""}
-                    onClick={() => setPreviewIdx(idx)}
+                    onClick={() => showPreview(idx)}
                   >
                     {c.title.replace(/\s*\(\d{4}\)$/, "")}
                   </button>
@@ -416,6 +432,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={() => {
+                  setChosenSlug(activePreview.slug);
                   setOpen(true);
                   if (typeof window !== "undefined" && window.innerWidth <= 980) {
                     setPreviewCars([]);
@@ -428,7 +445,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
               <Link
                 href={`/cars/${activePreview.slug}`}
                 className="chat-stage-link"
-                onClick={() => { setPreviewCars([]); setOpen(false); }}
+                onClick={() => { setChosenSlug(activePreview.slug); setPreviewCars([]); setOpen(false); }}
               >
                 <span>{dict.openCarPage.replace(/\s*→$/, "")}</span>
                 <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} aria-hidden />
@@ -537,7 +554,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                               key={c.slug}
                               type="button"
                               className="chat-preview-chip"
-                              onClick={() => openPreview(m.cars!, c.slug)}
+                              onClick={() => { setChosenSlug(c.slug); openPreview(m.cars!, c.slug); }}
                             >
                               <span className="chat-preview-chip-inner">
                                 <ViewInArRoundedIcon sx={{ fontSize: 15 }} aria-hidden />
@@ -549,7 +566,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                               key={c.slug}
                               href={`/cars/${c.slug}`}
                               className="chat-preview-chip"
-                              onClick={() => { setOpen(false); setPreviewCars([]); }}
+                              onClick={() => { setChosenSlug(c.slug); setOpen(false); setPreviewCars([]); }}
                             >
                               <span className="chat-preview-chip-inner">
                                 {title}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { OpenRAGClient } from "openrag-sdk";
 import { z } from "zod";
 import { dropPromised3d } from "@/lib/chat-3d";
+import { extractVnPhone, wantsTestDrive } from "@/lib/chat-lead";
 import { db } from "@/lib/db";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 import { clientIp, rateLimit, readJson } from "@/lib/http";
@@ -13,7 +14,8 @@ const chatBody = z
   .object({
     message: z.string().trim().max(1000).default(""),
     chatId: z.string().max(120).optional(),
-    currentSlug: z.string().max(100).optional(),
+    currentSlug: z.string().max(100).optional(), // the car on screen, for "xe này" questions
+    leadSlug: z.string().max(100).optional(), // the car the customer chose, for phone-number leads
     locale: z.enum(["vi", "en", "ja", "ko", "zh", "fr", "de", "th"]).optional(),
     history: z
       .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(600) }))
@@ -237,19 +239,18 @@ function detectMake(q: string): string | undefined {
 async function salesConsultantReply(
   message: string,
   currentCar: CarRow | null,
-  history: { role: "user" | "assistant"; text: string }[] = []
-): Promise<{ reply: string; cars: SuggestedCar[]; bookedLead?: boolean }> {
+  history: { role: "user" | "assistant"; text: string }[] = [],
+  phone: string | null = null
+): Promise<{ reply: string; cars: SuggestedCar[]; bookedLead?: boolean; offeredSlug?: string }> {
   const q = message.toLowerCase().normalize("NFC");
 
   // 1. Capture phone number / test-drive booking directly in chat!
-  const phoneMatch = message.match(/(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/);
-  if (phoneMatch) {
-    const phone = phoneMatch[0].replace(/^\+?84/, "0");
-    // Only book against the car the customer is actually viewing; never guess one.
+  if (phone) {
+    // Only book against the car the customer chose; never guess one.
     if (!currentCar) {
       return {
         reply:
-          "Dạ cảm ơn anh/chị! Để em đặt lịch đúng xe, anh/chị mở trang chiếc xe mình quan tâm rồi nhắn lại số điện thoại giúp em nhé!",
+          "Dạ cảm ơn anh/chị! Để em đặt lịch đúng xe, anh/chị bấm vào chiếc xe mình quan tâm trong khung chat (hoặc mở trang xe) rồi nhắn lại số điện thoại giúp em nhé!",
         cars: [],
       };
     }
@@ -257,7 +258,7 @@ async function salesConsultantReply(
     await db.lead.create({
       data: {
         carId: targetCar.id,
-        type: /lái thử|xem xe|showroom|lịch/.test(q + " " + history.map((h) => h.text).join(" ")) ? "TEST_DRIVE" : "CONTACT",
+        type: wantsTestDrive([...history.filter((h) => h.role === "user").map((h) => h.text), message]) ? "TEST_DRIVE" : "CONTACT",
         name: "Khách tư vấn AI Chat",
         phone,
         message: `Đặt qua AI Chatbox: ${message.slice(0, 300)}`,
@@ -1215,6 +1216,7 @@ async function salesConsultantReply(
     return {
       reply: formatDetailedCarPitch(primary),
       cars: cars.slice(0, 3),
+      offeredSlug: primary.slug, // the pitch asks for a phone number to book this one car
     };
   }
 
@@ -1464,12 +1466,14 @@ async function handleChat(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." }, { status: 400 });
   }
 
-  const { message, chatId, currentSlug, locale: rawLocale, history, image } = parsed.data;
+  const { message, chatId, currentSlug, leadSlug, locale: rawLocale, history, image } = parsed.data;
   const locale = normalizeLocale(rawLocale);
   const effectiveMessage =
     message || (image ? "Please identify the car in this photo and show matching 3D models." : "");
-  const currentCar = currentSlug
-    ? await db.car.findFirst({ where: { slug: currentSlug, status: "PUBLISHED" }, select: CAR_SELECT })
+  const phone = extractVnPhone(effectiveMessage);
+  const carSlug = phone ? leadSlug : currentSlug;
+  const currentCar = carSlug
+    ? await db.car.findFirst({ where: { slug: carSlug, status: "PUBLISHED" }, select: CAR_SELECT })
     : null;
 
   const openragUrl = (process.env.OPENRAG_URL || "http://localhost:3001").replace(/\/$/, "");
@@ -1479,15 +1483,14 @@ async function handleChat(req: Request) {
   const pronoun = detectCustomerPronoun(userTexts);
 
   // 1. Always capture phone-number test-drive bookings into PostgreSQL Lead table first
-  const hasVnPhone = /(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b/.test(effectiveMessage);
   // Same bucket as POST /api/leads so the chat cannot be used to bypass the lead limit.
-  if (hasVnPhone && (!rateLimit(`lead:${clientIp(req)}`) || !rateLimit("lead:all", 60))) {
+  if (phone && (!rateLimit(`lead:${clientIp(req)}`) || !rateLimit("lead:all", 60))) {
     return NextResponse.json({ error: "Anh/chị gửi số điện thoại hơi nhiều lần, vui lòng đợi 1 phút rồi thử lại giúp em nhé." }, { status: 429 });
   }
 
   // 2. Primary real LLM: Google Gemini API (supports text + Vision car image recognition)
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
-  if (geminiKey && !hasVnPhone) {
+  if (geminiKey && !phone) {
     try {
       const gem = await askGeminiSales({
         apiKey: geminiKey,
@@ -1511,7 +1514,8 @@ async function handleChat(req: Request) {
     }
   }
 
-  if (image) {
+  // A phone number must still reach the lead step below, photo or not.
+  if (image && !phone) {
     return NextResponse.json({
       reply: applyPronoun(
         "Dạ hiện hệ thống nhận diện hình ảnh AI đang bận nhẹ trong giây lát. Anh/chị thử gửi lại ảnh sau vài giây hoặc mô tả nhanh hãng/kiểu dáng xe giúp em nhé!",
@@ -1524,7 +1528,7 @@ async function handleChat(req: Request) {
   }
 
   // 3. Secondary LLM: OpenRAG (when OPENRAG_API_KEY is configured)
-  if (openragKey && !hasVnPhone) {
+  if (openragKey && !phone) {
     try {
       const client = new OpenRAGClient({ apiKey: openragKey, baseUrl: openragUrl });
       const pronounHint = pronoun !== "anh/chị" ? `\n[Xưng hô: Khách tự xưng là "${pronoun}", hãy gọi khách là "${pronoun}" xuyên suốt, KHÔNG dùng "anh/chị".]` : "";
@@ -1555,11 +1559,13 @@ async function handleChat(req: Request) {
     }
   }
 
-  const fb = await salesConsultantReply(message, currentCar, history);
+  // The photo is not stored and may show another car, so tell the staff to ask about it.
+  const fb = await salesConsultantReply(image ? `[Khách gửi kèm ảnh] ${message}` : message, currentCar, history, phone);
   return NextResponse.json({
     reply: applyPronoun(fb.reply, pronoun),
     chatId,
     provider: "showroom-db",
     cars: fb.cars,
+    offeredSlug: fb.offeredSlug,
   });
 }
