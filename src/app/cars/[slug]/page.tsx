@@ -79,11 +79,11 @@ export default async function CarPage({ params }: { params: Params }) {
       </div>
       <div className="detail">
         <div>
-          <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />
+          {(car.modelUrl || !photoUrl) && <CarViewer colors={car.colors} modelUrl={car.modelUrl} autoRotate={false} />}
           {car.modelCredit && <p className="credit">{d.model3d}: {car.modelCredit}</p>}
           {photoUrl && (
             <figure className="photo">
-              <Image src={photoUrl} alt={`${car.make} ${car.model}`} width={1280} height={720}
+              <Image src={photoUrl} alt={`${car.make} ${car.model}`} width={1280} height={720} loading={car.modelUrl ? undefined : "eager"}
                 sizes="(max-width: 1000px) 100vw, 60vw" unoptimized={!photoUrl.startsWith("/")} />
               {!photoUrl.startsWith("/images/cars/") && car.imageCredit && <figcaption className="credit">{car.imageCredit}</figcaption>}
             </figure>

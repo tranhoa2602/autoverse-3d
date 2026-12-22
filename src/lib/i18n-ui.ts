@@ -164,7 +164,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `Xem mô hình 3D ${t}`, close3d: "Đóng cửa sổ 3D", collapse: "Thu gọn chat tư vấn AutoVerse", open: "Mở chat tư vấn showroom AutoVerse",
-      collapseTitle: "Thu gọn chat", openTitle: "Bấm để trò chuyện với Minh Anh (hoặc kéo thả ảnh xe vào đây)", agent: "Tư vấn viên AutoVerse",
+      collapseTitle: "Thu gọn chat", openTitle: "Bấm để trò chuyện với Minh Anh (hoặc kéo thả ảnh xe vào đây)", agent: "Trợ lý AI AutoVerse",
       closeChat: "Đóng chat", userImg: "Ảnh xe khách gửi", pendingImg: "Ảnh xe chuẩn bị gửi", removeImg: "Gỡ ảnh đã chọn",
       sendImgTitle: "Gửi ảnh xe để AI nhận diện (hoặc Ctrl+V dán ảnh)", sendImg: "Gửi ảnh xe", consult: (t) => `Tư vấn chi tiết chiếc ${t}`,
       readErr: "Không đọc được file ảnh.", notImage: "File không phải hình ảnh hợp lệ.", noCanvas: "Trình duyệt không hỗ trợ xử lý ảnh.",
@@ -276,7 +276,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `View 3D model of ${t}`, close3d: "Close 3D view", collapse: "Collapse AutoVerse chat", open: "Open the AutoVerse showroom chat",
-      collapseTitle: "Collapse chat", openTitle: "Chat with Minh Anh (or drop a car photo here)", agent: "AutoVerse advisor",
+      collapseTitle: "Collapse chat", openTitle: "Chat with Minh Anh (or drop a car photo here)", agent: "AutoVerse AI assistant",
       closeChat: "Close chat", userImg: "Car photo you sent", pendingImg: "Car photo ready to send", removeImg: "Remove selected photo",
       sendImgTitle: "Send a car photo for the AI to identify (or paste with Ctrl+V)", sendImg: "Send car photo", consult: (t) => `Tell me more about the ${t}`,
       readErr: "Could not read the image file.", notImage: "This file is not a valid image.", noCanvas: "Your browser cannot process images.",
@@ -388,7 +388,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `${t} の3Dモデルを見る`, close3d: "3D表示を閉じる", collapse: "AutoVerse チャットを閉じる", open: "AutoVerse ショールームのチャットを開く",
-      collapseTitle: "チャットを閉じる", openTitle: "Minh Anh とチャット(車の写真をドロップも可)", agent: "AutoVerse アドバイザー",
+      collapseTitle: "チャットを閉じる", openTitle: "Minh Anh とチャット(車の写真をドロップも可)", agent: "AutoVerse AIアシスタント",
       closeChat: "チャットを閉じる", userImg: "送信した車の写真", pendingImg: "送信予定の車の写真", removeImg: "選択した写真を外す",
       sendImgTitle: "車の写真を送ってAIに識別させる(Ctrl+Vで貼り付け可)", sendImg: "車の写真を送る", consult: (t) => `${t} について詳しく教えて`,
       readErr: "画像ファイルを読み込めません。", notImage: "有効な画像ファイルではありません。", noCanvas: "このブラウザは画像処理に対応していません。",
@@ -500,7 +500,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `${t} 3D 모델 보기`, close3d: "3D 창 닫기", collapse: "AutoVerse 상담 채팅 접기", open: "AutoVerse 쇼룸 상담 채팅 열기",
-      collapseTitle: "채팅 접기", openTitle: "Minh Anh와 대화하기(차량 사진을 끌어다 놓아도 됩니다)", agent: "AutoVerse 상담원",
+      collapseTitle: "채팅 접기", openTitle: "Minh Anh와 대화하기(차량 사진을 끌어다 놓아도 됩니다)", agent: "AutoVerse AI 어시스턴트",
       closeChat: "채팅 닫기", userImg: "보낸 차량 사진", pendingImg: "보낼 차량 사진", removeImg: "선택한 사진 제거",
       sendImgTitle: "AI가 식별하도록 차량 사진 보내기(Ctrl+V로 붙여넣기 가능)", sendImg: "차량 사진 보내기", consult: (t) => `${t} 자세히 상담해 주세요`,
       readErr: "이미지 파일을 읽을 수 없습니다.", notImage: "올바른 이미지 파일이 아닙니다.", noCanvas: "이 브라우저는 이미지 처리를 지원하지 않습니다.",
@@ -612,7 +612,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `查看 ${t} 的 3D 模型`, close3d: "关闭 3D 窗口", collapse: "收起 AutoVerse 咨询", open: "打开 AutoVerse 展厅咨询",
-      collapseTitle: "收起聊天", openTitle: "与 Minh Anh 聊天（或把车辆照片拖到这里）", agent: "AutoVerse 顾问",
+      collapseTitle: "收起聊天", openTitle: "与 Minh Anh 聊天（或把车辆照片拖到这里）", agent: "AutoVerse AI 助手",
       closeChat: "关闭聊天", userImg: "您发送的车辆照片", pendingImg: "待发送的车辆照片", removeImg: "移除所选照片",
       sendImgTitle: "发送车辆照片让 AI 识别（或按 Ctrl+V 粘贴）", sendImg: "发送车辆照片", consult: (t) => `详细介绍一下 ${t}`,
       readErr: "无法读取图片文件。", notImage: "这不是有效的图片文件。", noCanvas: "您的浏览器不支持图片处理。",
@@ -724,7 +724,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `Voir le modèle 3D de ${t}`, close3d: "Fermer la vue 3D", collapse: "Réduire le chat AutoVerse", open: "Ouvrir le chat du showroom AutoVerse",
-      collapseTitle: "Réduire le chat", openTitle: "Discuter avec Minh Anh (ou déposer une photo de voiture ici)", agent: "Conseiller AutoVerse",
+      collapseTitle: "Réduire le chat", openTitle: "Discuter avec Minh Anh (ou déposer une photo de voiture ici)", agent: "Assistante IA AutoVerse",
       closeChat: "Fermer le chat", userImg: "Photo de voiture envoyée", pendingImg: "Photo prête à l’envoi", removeImg: "Retirer la photo",
       sendImgTitle: "Envoyer une photo pour que l’IA reconnaisse la voiture (ou coller avec Ctrl+V)", sendImg: "Envoyer une photo", consult: (t) => `Parlez-moi en détail de la ${t}`,
       readErr: "Impossible de lire l’image.", notImage: "Ce fichier n’est pas une image valide.", noCanvas: "Votre navigateur ne peut pas traiter les images.",
@@ -836,7 +836,7 @@ export const UI: Record<Locale, UiDict> = {
     },
     chatUi: {
       view3d: (t) => `3D-Modell von ${t} ansehen`, close3d: "3D-Ansicht schließen", collapse: "AutoVerse-Chat einklappen", open: "AutoVerse-Showroom-Chat öffnen",
-      collapseTitle: "Chat einklappen", openTitle: "Mit Minh Anh chatten (oder ein Autofoto hier ablegen)", agent: "AutoVerse-Berater",
+      collapseTitle: "Chat einklappen", openTitle: "Mit Minh Anh chatten (oder ein Autofoto hier ablegen)", agent: "AutoVerse KI-Assistentin",
       closeChat: "Chat schließen", userImg: "Gesendetes Autofoto", pendingImg: "Autofoto bereit zum Senden", removeImg: "Ausgewähltes Foto entfernen",
       sendImgTitle: "Autofoto senden, damit die KI es erkennt (oder mit Strg+V einfügen)", sendImg: "Autofoto senden", consult: (t) => `Erzähl mir mehr über den ${t}`,
       readErr: "Bilddatei kann nicht gelesen werden.", notImage: "Diese Datei ist kein gültiges Bild.", noCanvas: "Ihr Browser kann keine Bilder verarbeiten.",

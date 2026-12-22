@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { BRANDS } from "../prisma/data/brands.ts";
 import { ALL_CARS, CARS, type CarSeed } from "../prisma/data/cars.ts";
+import modelCredits from "../prisma/data/model-credits.json" with { type: "json" };
+import modelLicenses from "../prisma/data/model-licenses.json" with { type: "json" };
 import { validateCarSeeds } from "../prisma/data/validate.ts";
 
 const brandNames = BRANDS.map(([n]) => n);
@@ -29,4 +32,14 @@ test("car-images.ts: every slug exists (catches typos that would silently drop a
 test("validateCarSeeds: a photo without credit is rejected", () => {
   const car = { ...CARS[0], imageUrl: "https://images.unsplash.com/photo-1", imageCredit: "" };
   assert.match(validateCarSeeds([car], brandNames).join("\n"), /thiếu imageCredit/);
+});
+
+test("published 3D models are CC BY with a credit, and only those files ship", () => {
+  const licensed = Object.keys(modelLicenses);
+  const auto = Object.keys(modelCredits).map((s) => `/models/${s}.glb`);
+  for (const c of CARS) if (c.modelUrl) assert.match(c.modelCredit ?? "", /sketchfab\.com.*CC-BY-4\.0/, c.slug);
+  for (const file of [".vercelignore", ".dockerignore"]) {
+    const shipped = readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.startsWith("!public")).map((l) => l.slice("!public".length));
+    assert.deepEqual(shipped.sort(), [...licensed, ...auto].sort(), file);
+  }
 });

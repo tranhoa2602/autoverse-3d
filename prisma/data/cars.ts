@@ -25,6 +25,7 @@ import { CAR_IMAGES } from "./car-images.ts";
 import { CARS_VN } from "./cars-vn.ts";
 import { CARS_3D, MODEL_URL_BY_EXISTING_SLUG } from "./cars-3d.ts";
 import modelCredits from "./model-credits.json" with { type: "json" };
+import modelLicenses from "./model-licenses.json" with { type: "json" };
 
 const unsplash = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=75&auto=format&fit=crop`;
 
@@ -83,4 +84,11 @@ export const ALL_CARS: CarSeed[] = merged.map((c) => {
 // Currently only publish cars that already have a 3D model ready; non-3D entries stay in cars-vn.ts
 // and car-images.ts so they can be re-enabled automatically once their .glb model is added.
 const AUTO_MODEL_SLUGS = new Set(Object.keys(modelCredits));
-export const CARS: CarSeed[] = ALL_CARS.filter((c) => Boolean(c.modelUrl) || AUTO_MODEL_SLUGS.has(c.slug));
+// Most .glb files in public/models are CC BY-NC: a commercial site may only use the CC BY ones listed in
+// model-licenses.json, with their author credited. The other listings stay, with their photo and no 3D.
+const CC_BY: Record<string, string> = modelLicenses;
+export const CARS: CarSeed[] = ALL_CARS.filter((c) => Boolean(c.modelUrl) || AUTO_MODEL_SLUGS.has(c.slug)).map((c) => {
+  if (!c.modelUrl) return c;
+  const modelCredit = CC_BY[c.modelUrl];
+  return { ...c, modelUrl: modelCredit ? c.modelUrl : undefined, modelCredit };
+});

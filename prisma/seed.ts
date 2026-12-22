@@ -26,7 +26,7 @@ for (const [name, country] of BRANDS) {
 const dealer = await db.dealer.upsert({
   where: { slug: "autoverse-hcm" },
   update: {},
-  create: { slug: "autoverse-hcm", name: "AutoVerse Sài Gòn", phone: "0901234567", email: "sales@example.com", city: "TP.HCM" },
+  create: { slug: "autoverse-hcm", name: "AutoVerse Sài Gòn (đại lý mẫu)", phone: "0000 000 000", email: "sales@example.com", city: "TP.HCM" },
 });
 
 let withModel = 0;

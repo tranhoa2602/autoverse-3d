@@ -103,7 +103,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "Chọn xe như đang đứng giữa showroom.",
-      heroLead: (n) => `${n} mẫu xe xoay 360°, giá lăn bánh tính đúng tỉnh bạn đăng ký, lái thử tại đại lý trên cả nước.`,
+      heroLead: (n) => `${n} mẫu xe, nhiều xe xoay được 360°, giá lăn bánh tính đúng tỉnh bạn đăng ký, lái thử tại đại lý trên cả nước.`,
       heroCta: (n) => `Xem ${n} xe đang bán`,
       gateHint: "Chạm để khởi động Showroom 3D",
       scrollDown: "Cuộn xuống",
@@ -138,12 +138,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "Giá lăn bánh tại",
     },
     chat: {
-      agentTitle: "Minh Anh · Sale AutoVerse",
+      agentTitle: "Minh Anh · Trợ lý AI AutoVerse",
       thinking: "Đang suy nghĩ tư vấn…",
       onlineGemini: "Gemini AI · Đang trực tuyến",
       onlineOpenrag: "OpenRAG AI · Đang trực tuyến",
-      onlineDefault: "Đang trực tuyến · 206 xe 3D",
-      welcome: "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse**.\n\nAnh/chị có thể hỏi tìm xe theo nhu cầu, hoặc **gửi / dán ảnh chiếc xe bất kỳ** (nếu không nhớ tên) để em nhận diện và mở mô hình 3D cho mình ngắm trực tiếp ạ!",
+      onlineDefault: "Đang trực tuyến · 206 xe",
+      welcome: "Dạ em chào anh/chị! Em là **Minh Anh** — trợ lý AI của showroom **AutoVerse**.\n\nAnh/chị có thể hỏi tìm xe theo nhu cầu, hoặc **gửi / dán ảnh chiếc xe bất kỳ** (nếu không nhớ tên) để em nhận diện và mở mô hình 3D cho mình ngắm trực tiếp ạ!",
       quickHome: [
         "Tư vấn xe gia đình tầm 1–2 tỷ",
         "Xe đi phố tiết kiệm Hybrid/Điện",
@@ -179,7 +179,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "Explore cars like standing in the showroom.",
-      heroLead: (n) => `${n} interactive 360° 3D models, exact on-road pricing by province, and nationwide dealership test drives.`,
+      heroLead: (n) => `${n} cars, many with an interactive 360° 3D model, exact on-road pricing by province, and nationwide dealership test drives.`,
       heroCta: (n) => `Browse ${n} cars`,
       gateHint: "Tap to start the 3D Showroom",
       scrollDown: "Scroll down",
@@ -214,12 +214,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "On-road price in",
     },
     chat: {
-      agentTitle: "Minh Anh · AutoVerse Sales",
+      agentTitle: "Minh Anh · AutoVerse AI assistant",
       thinking: "Thinking…",
       onlineGemini: "Gemini AI · Online",
       onlineOpenrag: "OpenRAG AI · Online",
-      onlineDefault: "Online · 206 3D cars",
-      welcome: "Hello! I'm **Minh Anh** — your personal car consultant at **AutoVerse Showroom**.\n\nTell me what you're looking for, or **upload / paste any car photo** and I'll identify it and open its 3D model right on your screen!",
+      onlineDefault: "Online · 206 cars",
+      welcome: "Hello! I'm **Minh Anh** — the AI car assistant at **AutoVerse Showroom**.\n\nTell me what you're looking for, or **upload / paste any car photo** and I'll identify it and open its 3D model right on your screen!",
       quickHome: [
         "Family SUV around 1–2B VND",
         "Fuel-efficient Hybrid / EV for city",
@@ -255,7 +255,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "ショールームにいるような車選び。",
-      heroLead: (n) => `${n}台の360° 3Dモデル、地域別の正確な乗り出し価格、全国ディーラーでの試乗予約。`,
+      heroLead: (n) => `${n}台を掲載、一部は360° 3Dモデル対応、地域別の正確な乗り出し価格、全国ディーラーでの試乗予約。`,
       heroCta: (n) => `${n}台の在庫を見る`,
       gateHint: "タップして3Dショールームを起動",
       scrollDown: "下にスクロール",
@@ -290,12 +290,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "乗り出し価格:",
     },
     chat: {
-      agentTitle: "Minh Anh · AutoVerse担当",
+      agentTitle: "Minh Anh · AutoVerse AIアシスタント",
       thinking: "回答を作成中…",
       onlineGemini: "Gemini AI · オンライン",
       onlineOpenrag: "OpenRAG AI · オンライン",
-      onlineDefault: "オンライン · 206台の3D車両",
-      welcome: "こんにちは！**AutoVerseショールーム**の専任コンシェルジュ、**Minh Anh**です。\n\nご希望の条件をお聞かせいただくか、**車の写真を送信・貼り付け**いただければ、車種を特定して3Dモデルを表示いたします！",
+      onlineDefault: "オンライン · 206台",
+      welcome: "こんにちは！**AutoVerseショールーム**のAIアシスタント、**Minh Anh**です。\n\nご希望の条件をお聞かせいただくか、**車の写真を送信・貼り付け**いただければ、車種を特定して3Dモデルを表示いたします！",
       quickHome: [
         "10〜20億VNDのファミリーSUV",
         "街乗り向けのハイブリッド/EV",
@@ -331,7 +331,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "쇼룸 한가운데서 고르듯 생생하게.",
-      heroLead: (n) => `${n}종 360° 3D 모델, 등록 지역별 정확한 출고가, 전국 딜러 시승 예약.`,
+      heroLead: (n) => `차량 ${n}종, 일부는 360° 3D 모델 제공, 등록 지역별 정확한 출고가, 전국 딜러 시승 예약.`,
       heroCta: (n) => `${n}대 차량 보기`,
       gateHint: "터치하여 3D 쇼룸 시동 걸기",
       scrollDown: "아래로 스크롤",
@@ -366,12 +366,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "출고가 기준:",
     },
     chat: {
-      agentTitle: "Minh Anh · AutoVerse 상담사",
+      agentTitle: "Minh Anh · AutoVerse AI 어시스턴트",
       thinking: "답변 준비 중…",
       onlineGemini: "Gemini AI · 온라인",
       onlineOpenrag: "OpenRAG AI · 온라인",
-      onlineDefault: "온라인 · 206대 3D 차량",
-      welcome: "안녕하세요! **AutoVerse 쇼룸** 전담 컨설턴트 **Minh Anh**입니다.\n\n원하시는 조건을 말씀해 주시거나 **차량 사진을 첨부/붙여넣기**하시면 차종을 인식해 3D 모델로 바로 열어드립니다!",
+      onlineDefault: "온라인 · 차량 206대",
+      welcome: "안녕하세요! **AutoVerse 쇼룸** AI 어시스턴트 **Minh Anh**입니다.\n\n원하시는 조건을 말씀해 주시거나 **차량 사진을 첨부/붙여넣기**하시면 차종을 인식해 3D 모델로 바로 열어드립니다!",
       quickHome: [
         "10~20억 VND 패밀리 SUV 추천",
         "도심 주행용 하이브리드/전기차",
@@ -407,7 +407,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "宛如置身展厅的选车体验。",
-      heroLead: (n) => `${n}款360° 3D实车模型，按上牌省份精准计算落地价，全国经销商预约试驾。`,
+      heroLead: (n) => `${n}款车型，部分支持360° 3D查看，按上牌省份精准计算落地价，全国经销商预约试驾。`,
       heroCta: (n) => `浏览 ${n} 款在售车型`,
       gateHint: "点击启动 3D 展厅",
       scrollDown: "向下滚动",
@@ -442,12 +442,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "落地价地区:",
     },
     chat: {
-      agentTitle: "Minh Anh · AutoVerse 顾问",
+      agentTitle: "Minh Anh · AutoVerse AI 助手",
       thinking: "正在思考…",
       onlineGemini: "Gemini AI · 在线",
       onlineOpenrag: "OpenRAG AI · 在线",
-      onlineDefault: "在线 · 206款 3D 车型",
-      welcome: "您好！我是 **AutoVerse 展厅**专属购车顾问 **Minh Anh**。\n\n欢迎告诉我您的购车需求，或直接**上传 / 粘贴任意汽车照片**，我将为您精准识别车型并打开 3D 模型！",
+      onlineDefault: "在线 · 206款车型",
+      welcome: "您好！我是 **AutoVerse 展厅**AI 购车助手 **Minh Anh**。\n\n欢迎告诉我您的购车需求，或直接**上传 / 粘贴任意汽车照片**，我将为您精准识别车型并打开 3D 模型！",
       quickHome: [
         "10–20亿越南盾家用SUV推荐",
         "适合城市代步的混动/纯电车",
@@ -483,7 +483,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "Choisissez votre voiture comme en concession.",
-      heroLead: (n) => `${n} modèles 3D à 360°, prix clé en main selon votre province, essais dans tout le pays.`,
+      heroLead: (n) => `${n} voitures, dont plusieurs en 3D à 360°, prix clé en main selon votre province, essais dans tout le pays.`,
       heroCta: (n) => `Voir les ${n} véhicules`,
       gateHint: "Cliquez pour démarrer le Showroom 3D",
       scrollDown: "Défiler",
@@ -518,12 +518,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "Prix clé en main à",
     },
     chat: {
-      agentTitle: "Minh Anh · Conseillère AutoVerse",
+      agentTitle: "Minh Anh · Assistante IA AutoVerse",
       thinking: "Réflexion en cours…",
       onlineGemini: "Gemini AI · En ligne",
       onlineOpenrag: "OpenRAG AI · En ligne",
-      onlineDefault: "En ligne · 206 modèles 3D",
-      welcome: "Bonjour ! Je suis **Minh Anh**, conseillère automobile chez **AutoVerse Showroom**.\n\nDécrivez-moi votre besoin ou **envoyez / collez la photo d'une voiture** pour que je l'identifie et ouvre son modèle 3D !",
+      onlineDefault: "En ligne · 206 modèles",
+      welcome: "Bonjour ! Je suis **Minh Anh**, assistante IA chez **AutoVerse Showroom**.\n\nDécrivez-moi votre besoin ou **envoyez / collez la photo d'une voiture** pour que je l'identifie et ouvre son modèle 3D !",
       quickHome: [
         "SUV familial autour de 1–2 Mds VND",
         "Hybride / Électrique pour la ville",
@@ -559,7 +559,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "Autos entdecken wie direkt im Showroom.",
-      heroLead: (n) => `${n} interaktive 360°-3D-Modelle, regionale Endpreise und landesweite Probefahrten.`,
+      heroLead: (n) => `${n} Fahrzeuge, viele als 360°-3D-Modell, regionale Endpreise und landesweite Probefahrten.`,
       heroCta: (n) => `${n} Fahrzeuge ansehen`,
       gateHint: "Tippen zum Starten des 3D-Showrooms",
       scrollDown: "Nach unten scrollen",
@@ -594,12 +594,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "Endpreis in",
     },
     chat: {
-      agentTitle: "Minh Anh · AutoVerse Beratung",
+      agentTitle: "Minh Anh · AutoVerse KI-Assistentin",
       thinking: "Denkt nach…",
       onlineGemini: "Gemini AI · Online",
       onlineOpenrag: "OpenRAG AI · Online",
-      onlineDefault: "Online · 206 3D-Fahrzeuge",
-      welcome: "Hallo! Ich bin **Minh Anh**, Ihre Beraterin im **AutoVerse Showroom**.\n\nNennen Sie mir Ihre Wünsche oder **laden / fügen Sie ein Autofoto ein** – ich erkenne das Modell und öffne es direkt in 3D!",
+      onlineDefault: "Online · 206 Fahrzeuge",
+      welcome: "Hallo! Ich bin **Minh Anh**, Ihre KI-Assistentin im **AutoVerse Showroom**.\n\nNennen Sie mir Ihre Wünsche oder **laden / fügen Sie ein Autofoto ein** – ich erkenne das Modell und öffne es direkt in 3D!",
       quickHome: [
         "Familien-SUV um 1–2 Mrd. VND",
         "Sparsamer Hybrid / Elektro für die Stadt",
@@ -635,7 +635,7 @@ const DICT: Record<Locale, Dict> = {
     },
     home: {
       heroTitle: "เลือกรถเหมือนยืนอยู่กลางโชว์รูม",
-      heroLead: (n) => `${n} รุ่นโมเดล 3D หมุน 360° คำนวณราคาพร้อมขับตามจังหวัด พร้อมจองทดลองขับทั่วประเทศ`,
+      heroLead: (n) => `รถ ${n} รุ่น หลายรุ่นหมุนดูแบบ 3D 360° ได้ คำนวณราคาพร้อมขับตามจังหวัด พร้อมจองทดลองขับทั่วประเทศ`,
       heroCta: (n) => `ดูรถทั้งหมด ${n} คัน`,
       gateHint: "แตะเพื่อสตาร์ทโชว์รูม 3D",
       scrollDown: "เลื่อนลง",
@@ -670,12 +670,12 @@ const DICT: Record<Locale, Dict> = {
       rollingCaption: "ราคาพร้อมขับที่",
     },
     chat: {
-      agentTitle: "Minh Anh · ที่ปรึกษา AutoVerse",
+      agentTitle: "Minh Anh · ผู้ช่วย AI AutoVerse",
       thinking: "กำลังคิดคำตอบ…",
       onlineGemini: "Gemini AI · ออนไลน์",
       onlineOpenrag: "OpenRAG AI · ออนไลน์",
-      onlineDefault: "ออนไลน์ · รถ 3D 206 รุ่น",
-      welcome: "สวัสดีค่ะ! ดิฉัน **Minh Anh** ที่ปรึกษาด้านรถยนต์ของ **AutoVerse Showroom**\n\nบอกความต้องการของคุณ หรือ**ส่ง / วางรูปรถยนต์**ได้เลย ดิฉันจะช่วยระบุรุ่นและเปิดโมเดล 3D ให้ชมทันทีค่ะ!",
+      onlineDefault: "ออนไลน์ · รถ 206 รุ่น",
+      welcome: "สวัสดีค่ะ! ดิฉัน **Minh Anh** ผู้ช่วย AI ด้านรถยนต์ของ **AutoVerse Showroom**\n\nบอกความต้องการของคุณ หรือ**ส่ง / วางรูปรถยนต์**ได้เลย ดิฉันจะช่วยระบุรุ่นและเปิดโมเดล 3D ให้ชมทันทีค่ะ!",
       quickHome: [
         "แนะนำรถ SUV ครอบครัว งบ 1–2 พันล้าน VND",
         "รถไฮบริด/ไฟฟ้าประหยัดสำหรับในเมือง",

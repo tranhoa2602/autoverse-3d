@@ -48,7 +48,7 @@ const STORAGE_KEY = "autoverse_chat_v1";
 const WELCOME_MSG: Msg = {
   id: "welcome",
   role: "assistant",
-  text: "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse**.\n\nAnh/chị có thể hỏi tìm xe theo nhu cầu, hoặc **gửi / dán ảnh chiếc xe bất kỳ** (nếu không nhớ tên) để em nhận diện và mở mô hình 3D cho mình ngắm trực tiếp ạ!",
+  text: "Dạ em chào anh/chị! Em là **Minh Anh** — trợ lý AI của showroom **AutoVerse**.\n\nAnh/chị có thể hỏi tìm xe theo nhu cầu, hoặc **gửi / dán ảnh chiếc xe bất kỳ** (nếu không nhớ tên) để em nhận diện và mở mô hình 3D cho mình ngắm trực tiếp ạ!",
 };
 
 async function compressCarImage(file: File, msg: { readErr: string; notImage: string; noCanvas: string }): Promise<PendingImage> {
@@ -246,11 +246,11 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
     if (open) listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, open, loading]);
 
-  function openPreview(cars: SuggestedCar[], startIdx = 0) {
+  function openPreview(cars: SuggestedCar[], slug?: string) {
     const with3d = cars.filter((c) => c.modelUrl);
     if (!with3d.length) return;
     setPreviewCars(with3d);
-    setPreviewIdx(Math.min(startIdx, with3d.length - 1));
+    setPreviewIdx(Math.max(0, with3d.findIndex((c) => c.slug === slug)));
   }
 
   function renderText(text: string) {
@@ -310,7 +310,7 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
 
       const returnedCars: SuggestedCar[] = Array.isArray(data.cars) ? data.cars : [];
       if (returnedCars.some((c) => c.modelUrl)) {
-        openPreview(returnedCars, 0);
+        openPreview(returnedCars);
       }
 
       setMessages((prev) => [
@@ -530,19 +530,34 @@ export default function ShowroomChat({ locale = DEFAULT_LOCALE }: { locale?: Loc
                     <p>{renderText(m.text)}</p>
                     {m.cars && m.cars.length > 0 && (
                       <div className="chat-preview-chips">
-                        {m.cars.map((c, idx) => (
-                          <button
-                            key={c.slug}
-                            type="button"
-                            className="chat-preview-chip"
-                            onClick={() => openPreview(m.cars!, idx)}
-                          >
-                            <span className="chat-preview-chip-inner">
-                              <ViewInArRoundedIcon sx={{ fontSize: 15 }} aria-hidden />
-                              {c.title.replace(/\s*\(\d{4}\)$/, "")}
-                            </span>
-                          </button>
-                        ))}
+                        {m.cars.map((c) => {
+                          const title = c.title.replace(/\s*\(\d{4}\)$/, "");
+                          return c.modelUrl ? (
+                            <button
+                              key={c.slug}
+                              type="button"
+                              className="chat-preview-chip"
+                              onClick={() => openPreview(m.cars!, c.slug)}
+                            >
+                              <span className="chat-preview-chip-inner">
+                                <ViewInArRoundedIcon sx={{ fontSize: 15 }} aria-hidden />
+                                {title}
+                              </span>
+                            </button>
+                          ) : (
+                            <Link
+                              key={c.slug}
+                              href={`/cars/${c.slug}`}
+                              className="chat-preview-chip"
+                              onClick={() => { setOpen(false); setPreviewCars([]); }}
+                            >
+                              <span className="chat-preview-chip-inner">
+                                {title}
+                                <ArrowForwardRoundedIcon sx={{ fontSize: 15 }} aria-hidden />
+                              </span>
+                            </Link>
+                          );
+                        })}
                       </div>
                     )}
                   </div>

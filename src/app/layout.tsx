@@ -81,6 +81,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
             <p className="footer-mark" aria-hidden>AutoVerse</p>
             <p className="muted footer-legal">
+              {locale === "vi"
+                ? "Bản demo: đại lý, giá, ưu đãi và lịch hẹn là dữ liệu mẫu, không phải chào bán xe. "
+                : "Demo site: dealers, prices, offers and bookings are sample data, not an offer to sell. "}
               {dict.footer.disclaimer} © {new Date().getFullYear()} AutoVerse
               <span className="footer-links"><Link href="/chinh-sach">{dict.site.privacy}</Link><Link href="/dieu-khoan">{dict.site.terms}</Link></span>
             </p>

@@ -183,9 +183,8 @@ export function matchExtendedSalesTopic(q: string): string | null {
   // 19. About Minh Anh / showroom hours / location / contact
   if (/giờ mở cửa|mấy giờ (mở|đóng)|hotline|số điện thoại.*(showroom|em|shop)|bạn là ai|em là ai|minh anh/.test(q)) {
     return (
-      "Dạ em là **Minh Anh** — trợ lý tư vấn bán hàng 3D của showroom **AutoVerse** ạ!\n" +
+      "Dạ em là **Minh Anh** — trợ lý AI của showroom **AutoVerse** ạ!\n" +
       "• **Giờ mở cửa:** 8h00 – 20h00 tất cả các ngày trong tuần (kể cả Thứ 7 & Chủ Nhật).\n" +
-      "• **Hotline hỗ trợ nhanh:** **0901 234 567**.\n" +
       "• Em có thể tư vấn chọn xe, tính giá lăn bánh & trả góp, tra màu xe phong thủy theo ngày sinh, mở mô hình 3D giữa màn hình cho anh/chị xoay thử và đặt lịch lái thử miễn phí luôn ạ!"
     );
   }

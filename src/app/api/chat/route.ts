@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { OpenRAGClient } from "openrag-sdk";
 import { z } from "zod";
+import { dropPromised3d } from "@/lib/chat-3d";
 import { db } from "@/lib/db";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 import { clientIp, rateLimit, readJson } from "@/lib/http";
@@ -72,7 +73,8 @@ const CAR_SELECT = {
   colors: true,
 } as const;
 
-const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — chuyên viên tư vấn bán hàng (Car Sales Consultant) thực thụ tại AutoVerse — showroom xe trực tuyến phục vụ khách trên cả 34 tỉnh, thành tại Việt Nam (Hotline: 0901 234 567).
+const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — trợ lý AI tư vấn bán xe tại AutoVerse — showroom xe trực tuyến phục vụ khách trên cả 34 tỉnh, thành tại Việt Nam.
+- MINH BẠCH: bạn là AI. Khi khách hỏi bạn là người hay máy, nói thẳng là trợ lý AI. Không bao giờ nhận mình là người thật.
 - QUY TẮC NGÔN NGỮ (MULTILINGUAL — BẮT BUỘC):
   + Tự động nhận diện ngôn ngữ trong tin nhắn mới nhất của khách hàng (Tiếng Việt, English, 日本語, 한국어, 中文, Français, Deutsch, Español, Русский, ภาษาไทย, v.v.) và LUÔN trả lời hoàn toàn tự nhiên bằng ĐÚNG ngôn ngữ đó.
   + Nếu khách đổi sang ngôn ngữ khác giữa cuộc trò chuyện (hoặc yêu cầu trả lời bằng ngôn ngữ cụ thể), lập tức chuyển sang ngôn ngữ đó.
@@ -80,10 +82,10 @@ const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — chuyên viên tư vấn bán
   + Khi nói ngôn ngữ khác: giữ đúng phong thái chuyên viên tư vấn siêu xe/ô tô lịch sự, ấm áp, tự nhiên bằng ngôn ngữ bản xứ (vẫn giữ tên xe chính xác, báo giá lăn bánh theo VND — có thể quy đổi ước lượng thêm sang USD nếu tiện cho khách quốc tế).
 - Giá trong danh sách là giá lăn bánh tại TP.HCM (VND). Nếu khách ở tỉnh/thành khác tại Việt Nam, nói rõ giá lăn bánh sẽ khác theo lệ phí trước bạ & phí biển số của tỉnh, và mời khách bấm vào biển số trên đầu trang để xem giá tại tỉnh của mình.
 Quy tắc vàng khi trò chuyện với khách:
-- KHÔNG nói kiểu robot hay trả lời khuôn mẫu.
+- Nói tự nhiên, không trả lời khuôn mẫu.
 - TUYỆT ĐỐI KHÔNG vội vàng liệt kê hay ném danh sách xe ngay khi khách mới chào, đang hỏi chuyện ngoài lề (đường sá, kẹt xe, phong thủy, chi phí nuôi xe...) hoặc mới nêu nhu cầu chung chung.
 - Hãy trò chuyện, giải đáp thấu đáo nỗi lo của khách trước, rồi hỏi nhẹ 1 câu ngắn để nắm rõ nhu cầu (mục đích sử dụng, tầm ngân sách, thích xe mới cứng hay xe lướt, hãng yêu thích).
-- CHỈ KHI khách đã chốt rõ nhu cầu (hoặc chủ động xin gợi ý mẫu xe, hỏi đúng tên xe/hãng, hoặc gửi ảnh xe) thì mới đưa ra 1–3 mẫu xe 3D sát nhất kèm lý do nên chọn, giá lăn bánh và link /cars/<slug>.
+- CHỈ KHI khách đã chốt rõ nhu cầu (hoặc chủ động xin gợi ý mẫu xe, hỏi đúng tên xe/hãng, hoặc gửi ảnh xe) thì mới đưa ra 1–3 mẫu xe sát nhất kèm lý do nên chọn, giá lăn bánh và link /cars/<slug>.
 - Trả lời ngắn gọn, tự nhiên (2–5 câu), không spam quá nhiều gạch đầu dòng.`;
 
 const CAN_NAMES = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"] as const;
@@ -192,8 +194,8 @@ function formatDetailedCarPitch(car: CarRow): string {
     `• **Tình trạng & vận hành:** ${condLabel} · ${LABELS[car.bodyType]} · Động cơ ${LABELS[car.fuel]} · Hộp số ${LABELS[car.transmission]}.\n` +
     `• **Giá lăn bánh TP.HCM:** **${formatVnd(car.priceVnd)}** (Hà Nội: **${formatVnd(pricing.showroomHanoiVnd)}**, đã gồm thuế NK ${pricing.importTaxNote}, VAT & trước bạ ${Math.round(pricing.regTaxRateHcm * 100)}%).\n` +
     `• **Trả góp tham khảo (vay 80% / 7 năm):** trả trước chỉ từ **${formatVnd(down20)}**, góp khoảng **${formatVnd(monthly)}/tháng**.\n` +
-    `• **Điểm nổi bật:** ${car.description || "Dáng xe sang trọng, vận hành đầm chắc, có sẵn mô hình 3D 360° để xoay soi chi tiết."}\n\n` +
-    `Anh/chị có muốn em giữ lịch **lái thử miễn phí** chiếc này tại showroom (chỉ cần để lại SĐT) hay xem thêm màu sơn khác trên khung 3D ạ?`
+    `• **Điểm nổi bật:** ${car.description || "Dáng xe sang trọng, vận hành đầm chắc."}\n\n` +
+    `Anh/chị có muốn em giữ lịch **lái thử miễn phí** chiếc này tại showroom (chỉ cần để lại SĐT) không ạ?`
   );
 }
 
@@ -247,8 +249,7 @@ async function salesConsultantReply(
     if (!currentCar) {
       return {
         reply:
-          "Dạ cảm ơn anh/chị! Để em đặt lịch đúng xe, anh/chị mở trang chiếc xe mình quan tâm rồi nhắn lại số điện thoại giúp em, " +
-          "hoặc gọi thẳng **0901 234 567** để được hỗ trợ ngay nhé!",
+          "Dạ cảm ơn anh/chị! Để em đặt lịch đúng xe, anh/chị mở trang chiếc xe mình quan tâm rồi nhắn lại số điện thoại giúp em nhé!",
         cars: [],
       };
     }
@@ -277,14 +278,14 @@ async function salesConsultantReply(
     if (currentCar) {
       return {
         reply:
-          `Dạ em chào anh/chị! Em là **Minh Anh** — tư vấn viên tại **AutoVerse**. Em thấy anh/chị đang xem chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** (lăn bánh TP.HCM **${formatVnd(currentCar.priceVnd)}**).\n\n` +
+          `Dạ em chào anh/chị! Em là **Minh Anh** — trợ lý AI của **AutoVerse**. Em thấy anh/chị đang xem chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** (lăn bánh TP.HCM **${formatVnd(currentCar.priceVnd)}**).\n\n` +
           `Anh/chị muốn em tư vấn thêm về **phương án trả góp**, **so sánh với mẫu cùng tầm giá**, hay **đặt lịch lái thử** chiếc này luôn ạ?`,
         cars: [],
       };
     }
     return {
       reply:
-        "Dạ em chào anh/chị! Em là **Minh Anh** — chuyên viên tư vấn tại showroom **AutoVerse** (hiện có **206 mẫu xe 3D** đủ cả Mới cứng & Qua sử dụng).\n\n" +
+        "Dạ em chào anh/chị! Em là **Minh Anh** — trợ lý AI của showroom **AutoVerse** (hiện có **206 mẫu xe** đủ cả Mới cứng & Qua sử dụng).\n\n" +
         "Anh/chị cứ thoải mái hỏi em từ chuyện chọn xe, giá lăn bánh, trả góp đến kinh nghiệm đi xe ở Việt Nam nhé! Mình đang nhắm tầm ngân sách hay dòng xe nào rồi ạ?",
       cars: [],
     };
@@ -293,7 +294,7 @@ async function salesConsultantReply(
   if (/^(cảm ơn|cám ơn|thanks|thank you|ok em|okie|tạm biệt|bye)\b/.test(q) && q.length < 45) {
     return {
       reply:
-        "Dạ không có gì đâu ạ, được hỗ trợ anh/chị là niềm vui của em! Khi nào cần xem thêm mẫu xe nào, tính lại trả góp hay ghé showroom lái thử, anh/chị cứ nhắn em Minh Anh hoặc gọi **0901 234 567** bất cứ lúc nào nhé!",
+        "Dạ không có gì đâu ạ, được hỗ trợ anh/chị là niềm vui của em! Khi nào cần xem thêm mẫu xe nào, tính lại trả góp hay ghé showroom lái thử, anh/chị cứ nhắn em Minh Anh bất cứ lúc nào nhé!",
       cars: [],
     };
   }
@@ -305,15 +306,15 @@ async function salesConsultantReply(
   // 2a. Showroom extremes: cheapest / most expensive car (live DB query!)
   if (/rẻ nhất|thấp nhất|đắt nhất|mắc nhất|cao nhất/.test(q) && /xe|mẫu|chiếc|showroom/.test(q) && !/bảo dưỡng|nuôi/.test(q)) {
     const [cheapest, priciest] = await Promise.all([
-      db.car.findFirst({ where: { status: "PUBLISHED", modelUrl: { not: null } }, orderBy: [{ priceVnd: "asc" }], select: CAR_SELECT }),
-      db.car.findFirst({ where: { status: "PUBLISHED", modelUrl: { not: null } }, orderBy: [{ priceVnd: "desc" }], select: CAR_SELECT }),
+      db.car.findFirst({ where: { status: "PUBLISHED" }, orderBy: [{ priceVnd: "asc" }], select: CAR_SELECT }),
+      db.car.findFirst({ where: { status: "PUBLISHED" }, orderBy: [{ priceVnd: "desc" }], select: CAR_SELECT }),
     ]);
     if (cheapest && priciest) {
       const wantBoth = /rẻ nhất|thấp nhất/.test(q) && /đắt nhất|mắc nhất|cao nhất/.test(q);
       if (wantBoth) {
         return {
           reply:
-            `Dạ hiện tại trong **206 mẫu xe 3D** tại **AutoVerse**:\n` +
+            `Dạ hiện tại trong **206 mẫu xe** tại **AutoVerse**:\n` +
             `• **Giá mềm nhất:** **${cheapest.make} ${cheapest.model} (${cheapest.year})** — chỉ **${formatVnd(cheapest.priceVnd)}** (${cheapest.condition === "NEW" ? "Mới cứng" : "Qua sử dụng"}).\n` +
             `• **Đắt giá nhất (Siêu phẩm):** **${priciest.make} ${priciest.model} (${priciest.year})** — **${formatVnd(priciest.priceVnd)}**.\n\n` +
             `Anh/chị đang nhắm tầm giá nào giữa khoảng này để em tư vấn sát nhất ạ?`,
@@ -324,7 +325,7 @@ async function salesConsultantReply(
       return {
         reply:
           `Dạ mẫu xe ${/rẻ nhất|thấp nhất/.test(q) ? "giá mềm nhất" : "đắt giá nhất"} hiện có tại **AutoVerse** là **${pick.make} ${pick.model} (${pick.year})** với giá lăn bánh TP.HCM **${formatVnd(pick.priceVnd)}** ạ!\n\n` +
-          `Anh/chị có muốn em mở mô hình 3D chiếc này cho mình xem thử không ạ?`,
+          `Anh/chị có muốn em tư vấn chi tiết chiếc này không ạ?`,
         cars: [],
       };
     }
@@ -371,7 +372,7 @@ async function salesConsultantReply(
   if (/bao lâu nhận|giao ngay|đặt cọc|có sẵn xe|chờ bao lâu|khi nào có xe/.test(q) && !/hoàn cọc|mất cọc|không duyệt|rớt hồ sơ/.test(q)) {
     return {
       reply:
-        "Dạ toàn bộ **206 mẫu xe 3D** đang hiển thị trên **AutoVerse** đều có thông tin sẵn sàng hỗ trợ giao nhanh ạ!\n" +
+        "Dạ toàn bộ **206 mẫu xe** đang hiển thị trên **AutoVerse** đều có thông tin sẵn sàng hỗ trợ giao nhanh ạ!\n" +
         "• **Xe có sẵn tại showroom:** chỉ **1 – 3 ngày làm việc** sau khi thanh toán/giải ngân là xong biển số và bàn giao tận tay.\n" +
         "• **Xe đặt màu đặc biệt / nhập theo yêu cầu:** khoảng **2 – 4 tuần**.\n\n" +
         "Anh/chị cần nhận xe gấp dịp sắp tới cho mẫu nào để em kiểm tra kho màu giao ngay cho mình ạ?",
@@ -439,7 +440,7 @@ async function salesConsultantReply(
         "• **Trắng ngọc trai** (số 1 về độ dễ bán, hợp mọi lứa tuổi và nhìn xe to hơn).\n" +
         "• **Đen bóng** (sang trọng, đặc biệt giữ giá ở dòng Sedan & SUV hạng sang).\n" +
         "• **Bạc / Xám ghi (Titan)** (cực kỳ sạch, ít lộ vết xước dăm hay bụi đường).\n\n" +
-        "Anh/chị có thể bấm thử trực tiếp các màu này ngay trên mô hình 3D của từng xe tại AutoVerse đấy ạ! Mình thích tông sáng hay tông trầm hơn ạ?",
+        "Anh/chị có thể bấm thử trực tiếp các màu này ngay trên mô hình 3D của các xe có dấu 360° đấy ạ! Mình thích tông sáng hay tông trầm hơn ạ?",
       cars: [],
     };
   }
@@ -650,7 +651,7 @@ async function salesConsultantReply(
   if (/hãng xe|thương hiệu|những hãng|các hãng|hãng nào|dòng phổ thông|hãng phổ thông/.test(q) && !detectMake(q)) {
     const grouped = await db.car.groupBy({
       by: ["make"],
-      where: { status: "PUBLISHED", modelUrl: { not: null } },
+      where: { status: "PUBLISHED" },
       _count: { _all: true },
       _min: { priceVnd: true },
       orderBy: { _count: { make: "desc" } },
@@ -685,7 +686,7 @@ async function salesConsultantReply(
         .join("\n");
       return {
         reply:
-          `Dạ hiện tại **AutoVerse** đang có **${grouped.length} hãng xe 3D** (đủ từ phổ thông, xe sang đến siêu xe). Riêng nhóm **xe phổ thông** dễ nuôi, bền bỉ bên em đang có sẵn:\n\n` +
+          `Dạ hiện tại **AutoVerse** đang có **${grouped.length} hãng xe** (đủ từ phổ thông, xe sang đến siêu xe). Riêng nhóm **xe phổ thông** dễ nuôi, bền bỉ bên em đang có sẵn:\n\n` +
           `${detailLines}\n\n` +
           `Anh/chị đang ấn tượng với hãng nào nhất (VD: thích bền bỉ như **Toyota**, nhiều option như **Hyundai**, hay chất lái đầm chắc châu Âu như **Volkswagen / Skoda**) và tầm ngân sách khoảng bao nhiêu để em lọc vài mẫu đẹp cho mình xem ạ?`,
         cars: [],
@@ -695,7 +696,7 @@ async function salesConsultantReply(
     if (/xe sang|hạng sang|cao cấp/.test(q)) {
       return {
         reply:
-          `Dạ ở phân khúc **xe sang**, showroom em đang có sẵn **${luxury.length} hãng** với đầy đủ mô hình 3D xoay 360°:\n` +
+          `Dạ ở phân khúc **xe sang**, showroom em đang có sẵn **${luxury.length} hãng**:\n` +
           `• ${fmtList(luxury)}\n\n` +
           `Ngoài ra bên em còn có ${mainstream.length} hãng phổ thông và ${supercars.length} hãng siêu xe. Anh/chị đang thích chất lái thể thao của **BMW / Audi**, êm ái sang trọng của **Mercedes-Benz / Lexus**, hay an toàn Bắc Âu như **Volvo** ạ?`,
         cars: [],
@@ -704,7 +705,7 @@ async function salesConsultantReply(
 
     return {
       reply:
-        `Dạ hiện tại **AutoVerse** đang có **206 mẫu xe 3D** thuộc **${grouped.length} hãng xe**, chia thành 3 nhóm chính:\n` +
+        `Dạ hiện tại **AutoVerse** đang có **206 mẫu xe** thuộc **${grouped.length} hãng xe**, chia thành 3 nhóm chính:\n` +
         `• **Phổ thông:** ${fmtList(mainstream)}\n` +
         `• **Xe sang:** ${fmtList(luxury)}\n` +
         `• **Siêu xe & Thể thao:** ${fmtList(supercars)}\n\n` +
@@ -786,7 +787,7 @@ async function salesConsultantReply(
     return {
       reply:
         "Dạ xe điện bây giờ tiện hơn hồi mới ra nhiều rồi anh/chị ạ. Một lần sạc đầy đi được **400–550 km** (đi phố cả tuần mới cần sạc 1 lần), sạc nhanh 20–80% tầm 30 phút, pin bảo hành 8–10 năm và chuẩn chống nước IP67/IP68. Chưa kể xe điện mới còn được **miễn 100% lệ phí trước bạ**, chi phí sạc rẻ bằng khoảng 1/3 tiền xăng.\n\n" +
-        "Nhà anh/chị có chỗ đậu xe tiện sạc hoặc gần trạm sạc không ạ? Nếu anh/chị thấy hợp với xe điện thì nói em, em gửi vài mẫu xe điện 3D đẹp nhất bên showroom cho mình tham khảo!",
+        "Nhà anh/chị có chỗ đậu xe tiện sạc hoặc gần trạm sạc không ạ? Nếu anh/chị thấy hợp với xe điện thì nói em, em gửi vài mẫu xe điện đẹp nhất bên showroom cho mình tham khảo!",
       cars: [],
     };
   }
@@ -865,7 +866,7 @@ async function salesConsultantReply(
         `• **Màu tương sinh (tốt nhất):** ${fs.tuongSinh}.\n` +
         `• **Màu tương hợp (bản mệnh):** ${fs.tuongHop}.\n` +
         `• **Màu nên hạn chế:** ${fs.nenTranh}.\n\n` +
-        `Trên **tất cả 206 mẫu xe 3D của AutoVerse**, anh/chị có thể bấm trực tiếp vào **bảng màu sơn** dưới khung 3D để xem màu hợp **Mệnh ${fs.menh}** lên dáng xe thực tế đẹp thế nào nhé! Anh/chị đang nhắm tầm giá hay hãng xe nào để em lọc vài mẫu đẹp hợp tuổi cho mình ạ?`,
+        `Ở các xe có dấu **360°**, anh/chị có thể bấm trực tiếp vào **bảng màu sơn** dưới khung 3D để xem màu hợp **Mệnh ${fs.menh}** lên dáng xe thực tế đẹp thế nào nhé! Anh/chị đang nhắm tầm giá hay hãng xe nào để em lọc vài mẫu đẹp hợp tuổi cho mình ạ?`,
       cars: currentCar ? [toSuggested(currentCar)] : [],
     };
   }
@@ -892,7 +893,7 @@ async function salesConsultantReply(
     return {
       reply:
         `Dạ showroom **AutoVerse** mở cửa từ 8h00 – 20h00 tất cả các ngày trong tuần và hỗ trợ **lái thử miễn phí** ${carText} ạ!\n\n` +
-        `Anh/chị chỉ cần nhắn lại **số điện thoại** ngay tại đây (hoặc gọi hotline **0901 234 567**), em sẽ giữ xe sẵn và sắp xếp lịch đẹp nhất cho mình ngay ạ.`,
+        `Anh/chị chỉ cần nhắn lại **số điện thoại** ngay tại đây, em sẽ giữ xe sẵn và sắp xếp lịch đẹp nhất cho mình ngay ạ.`,
       cars: currentCar ? [toSuggested(currentCar)] : [],
     };
   }
@@ -905,7 +906,7 @@ async function salesConsultantReply(
     const make = detectMake(q);
     if (make) {
       const car = await db.car.findFirst({
-        where: { status: "PUBLISHED", modelUrl: { not: null }, make },
+        where: { status: "PUBLISHED", make },
         orderBy: [{ year: "desc" }],
         select: CAR_SELECT,
       });
@@ -928,7 +929,7 @@ async function salesConsultantReply(
         `Dạ về chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** anh/chị đang xem:\n` +
         `• **Tình trạng:** ${condLabel}, kiểu dáng **${LABELS[currentCar.bodyType]}**, động cơ **${LABELS[currentCar.fuel]}**, hộp số **${LABELS[currentCar.transmission]}**.\n` +
         `• **Giá lăn bánh TP.HCM:** **${formatVnd(currentCar.priceVnd)}** (trước bạ ${Math.round(pricing.regTaxRateHcm * 100)}%, thuế NK: ${pricing.importTaxNote}; lăn bánh Hà Nội: **${formatVnd(pricing.showroomHanoiVnd)}**).\n` +
-        `• **Điểm nổi bật:** ${currentCar.description || "Thiết kế sang trọng, vận hành ổn định và có sẵn mô hình 3D xoay 360° để anh/chị soi từng góc và thử màu sơn."}\n\n` +
+        `• **Điểm nổi bật:** ${currentCar.description || "Thiết kế sang trọng, vận hành ổn định."}\n\n` +
         `Anh/chị có muốn em **tính thử trả góp** cho chiếc này hay **đặt lịch lái thử** trực tiếp tại showroom không ạ?`,
       cars: [],
     };
@@ -957,7 +958,7 @@ async function salesConsultantReply(
     .toLowerCase()
     .normalize("NFC");
 
-  const where: Record<string, unknown> = { status: "PUBLISHED", modelUrl: { not: null } };
+  const where: Record<string, unknown> = { status: "PUBLISHED" };
   let pitchReason = "";
   let criteriaCount = 0;
 
@@ -1084,7 +1085,6 @@ async function salesConsultantReply(
     const candidates = await db.car.findMany({
       where: {
         status: "PUBLISHED",
-        modelUrl: { not: null },
         OR: tokens.map((t) => ({ model: { contains: t, mode: "insensitive" } })),
       },
       orderBy: [{ year: "desc" }],
@@ -1190,7 +1190,7 @@ async function salesConsultantReply(
 
   if (rows.length === 0 && matchedMake) {
     rows = await db.car.findMany({
-      where: { status: "PUBLISHED", modelUrl: { not: null }, make: matchedMake },
+      where: { status: "PUBLISHED", make: matchedMake },
       orderBy,
       take: 8,
       select: CAR_SELECT,
@@ -1223,7 +1223,7 @@ async function salesConsultantReply(
     const [a, b] = rows;
     return {
       reply:
-        `Dạ để anh/chị dễ chốt, em so nhanh 2 mẫu rất đáng cân nhắc và mở sẵn mô hình 3D giữa màn hình cho mình xem nhé:\n` +
+        `Dạ để anh/chị dễ chốt, em so nhanh 2 mẫu rất đáng cân nhắc nhé:\n` +
         `• **${a.make} ${a.model} (${a.year})** — **${formatVnd(a.priceVnd)}** (${LABELS[a.bodyType]}, ${LABELS[a.fuel]}, ${a.condition === "NEW" ? "Mới cứng" : "Qua sử dụng"}).\n` +
         `• **${b.make} ${b.model} (${b.year})** — **${formatVnd(b.priceVnd)}** (${LABELS[b.bodyType]}, ${LABELS[b.fuel]}, ${b.condition === "NEW" ? "Mới cứng" : "Qua sử dụng"}).\n\n` +
         `Anh/chị thích dáng chiếc nào hơn thì nhắn tên xe đó để em tư vấn chi tiết hơn ạ!`,
@@ -1234,9 +1234,19 @@ async function salesConsultantReply(
   if (!cars.length) {
     return {
       reply:
-        "Dạ hiện tại trong 206 mẫu xe 3D của showroom chưa có chiếc nào khớp đúng 100% cả hai tiêu chí này ạ. " +
+        "Dạ hiện tại trong 206 mẫu xe của showroom chưa có chiếc nào khớp đúng 100% cả hai tiêu chí này ạ. " +
         "Anh/chị có muốn em nới nhẹ tầm giá thêm một chút hoặc chuyển sang tham khảo thêm xe lướt đời cao không ạ?",
       cars: [],
+    };
+  }
+
+  if (!cars.some((c) => c.modelUrl)) {
+    return {
+      reply:
+        `Dạ em gửi anh/chị **${cars.length} mẫu xe** phù hợp${pitchReason ? ` với nhu cầu **${pitchReason}**` : ""}:\n` +
+        cars.map((c, idx) => `${idx + 1}. **${c.title}** — ${c.price}`).join("\n") +
+        "\n\nAnh/chị ưng chiếc nào cứ **nhắn tên xe đó**, em tư vấn kỹ hơn cho mình ạ!",
+      cars,
     };
   }
 
@@ -1253,20 +1263,20 @@ async function salesConsultantReply(
   };
 }
 
-// Compact cached catalog index for Gemini LLM (~12KB for 206 3D cars, refreshed every 60s)
+// Compact cached catalog index for Gemini LLM (~12KB for 206 cars, refreshed every 60s)
 let catalogCache: { text: string; at: number } | null = null;
 async function getCompactCatalogText(): Promise<string> {
   if (catalogCache && Date.now() - catalogCache.at < 60_000) return catalogCache.text;
   const all = await db.car.findMany({
-    where: { status: "PUBLISHED", modelUrl: { not: null } },
+    where: { status: "PUBLISHED" },
     orderBy: [{ make: "asc" }, { priceVnd: "asc" }],
-    select: { slug: true, make: true, model: true, year: true, priceVnd: true, condition: true, bodyType: true, fuel: true, mileageKm: true },
+    select: { slug: true, make: true, model: true, year: true, priceVnd: true, condition: true, bodyType: true, fuel: true, mileageKm: true, modelUrl: true },
   });
   const text = all
     .map((c) => {
       const p = (Number(c.priceVnd) / 1_000_000_000).toFixed(2).replace(/\.00$/, "") + "tỷ";
       const cond = c.condition === "NEW" ? "Mới" : `Cũ(${Math.round(c.mileageKm / 1000)}k km)`;
-      return `${c.slug}|${c.make} ${c.model} ${c.year}|${cond}|${c.bodyType}|${c.fuel}|${p}`;
+      return `${c.slug}|${c.make} ${c.model} ${c.year}|${cond}|${c.bodyType}|${c.fuel}|${p}|${c.modelUrl ? "3D" : "chỉ ảnh"}`;
     })
     .join("\n");
   catalogCache = { text, at: Date.now() };
@@ -1301,8 +1311,8 @@ async function askGeminiSales(params: {
     ? `\n[Xe khách đang xem trên màn hình: ${currentCar.slug} — ${currentCar.make} ${currentCar.model} (${currentCar.year}), lăn bánh TP.HCM ${formatVnd(currentCar.priceVnd)}, ${currentCar.condition === "NEW" ? "Mới cứng" : `Qua sử dụng ${formatKm(currentCar.mileageKm)}`}]`
     : "";
   const visionHint = image
-    ? `\n[NHẬN DIỆN ẢNH XE: Khách vừa gửi kèm hình ảnh một chiếc xe. Hãy quan sát kỹ logo, đèn, lưới tản nhiệt, kiểu dáng và màu sơn trong ảnh để nhận diện chính xác Hãng + Dòng xe + Đời xe ước tính. Sau đó đối chiếu ngay với DANH SÁCH 206 XE 3D bên dưới:\n` +
-      `- Nếu showroom CÓ đúng mẫu xe đó (hoặc khác đời 1–3 năm): nói rõ tên xe nhận diện được, báo giá lăn bánh TP.HCM và BẮT BUỘC đưa slug chính xác vào "showSlugs" để mở mô hình 3D giữa màn hình cho khách xoay ngắm.\n` +
+    ? `\n[NHẬN DIỆN ẢNH XE: Khách vừa gửi kèm hình ảnh một chiếc xe. Hãy quan sát kỹ logo, đèn, lưới tản nhiệt, kiểu dáng và màu sơn trong ảnh để nhận diện chính xác Hãng + Dòng xe + Đời xe ước tính. Sau đó đối chiếu ngay với DANH SÁCH 206 XE bên dưới:\n` +
+      `- Nếu showroom CÓ đúng mẫu xe đó (hoặc khác đời 1–3 năm): nói rõ tên xe nhận diện được, báo giá lăn bánh TP.HCM và BẮT BUỘC đưa slug chính xác vào "showSlugs".\n` +
       `- Nếu showroom CHƯA có đúng mẫu đó: vẫn nói chính xác tên xe trong ảnh, rồi gợi ý 2–3 mẫu tương tự nhất (cùng hãng hoặc cùng phân khúc/kiểu dáng) hiện có trong danh sách vào "showSlugs".\n` +
       `- Nếu ảnh không phải ô tô hoặc quá mờ không nhìn rõ xe: trả lời nhẹ nhàng, lịch sự mời khách gửi ảnh rõ hơn.]`
     : "";
@@ -1312,9 +1322,9 @@ async function askGeminiSales(params: {
     `Định dạng trả về BẮT BUỘC là JSON thuần với đúng 2 trường:\n` +
     `{"reply": "câu trả lời tự nhiên bằng ĐÚNG ngôn ngữ khách hàng vừa nhắn (hỗ trợ **in đậm**)", "showSlugs": []}\n` +
     `- "showSlugs": CHỈ điền tối đa 3 slug chính xác từ danh sách xe bên dưới KHI khách gửi ảnh xe, đã chốt rõ nhu cầu, hỏi xem mẫu xe, hoặc hỏi tư vấn chi tiết 1 mẫu xe cụ thể. Khi chỉ đang trò chuyện, hỏi đáp đời thường, hoặc hỏi "có được không?" thì ĐỂ MẢNG RỖNG [].\n` +
-    `- Khi trả về 1–3 xe trong "showSlugs" để khách xem 3D trước, hãy nhắc ngắn gọn (bằng đúng ngôn ngữ của khách) rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
+    `- CHỈ xe có "3D" ở cuối dòng mới có mô hình 3D; xe khác chỉ có ảnh, không được hứa mở 3D. Khi "showSlugs" có xe 3D, hãy nhắc ngắn gọn (bằng đúng ngôn ngữ của khách) rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
     `- Khi trả góp: ước tính vay 80%, trả trước 20%, lãi ~8,5%/năm trong 7 năm.\n\n` +
-    `DANH SÁCH 206 XE 3D HIỆN CÓ TẠI AUTOVERSE (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM):\n${catalogText}`;
+    `DANH SÁCH 206 XE HIỆN CÓ TẠI AUTOVERSE (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM|3D hoặc chỉ ảnh):\n${catalogText}`;
 
   const userParts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }> = [];
   if (image) {
@@ -1413,7 +1423,7 @@ async function askGeminiSales(params: {
   let cars: SuggestedCar[] = [];
   if (slugs.length) {
     const found = await db.car.findMany({
-      where: { slug: { in: slugs }, status: "PUBLISHED", modelUrl: { not: null } },
+      where: { slug: { in: slugs }, status: "PUBLISHED" },
       select: CAR_SELECT,
     });
     const bySlug = new Map(found.map((c) => [c.slug, c]));
@@ -1430,6 +1440,7 @@ async function askGeminiSales(params: {
       .map(toSuggested);
   }
 
+  if (cars.length && !cars.some((c) => c.modelUrl)) reply = dropPromised3d(reply);
   return { reply: applyPronoun(reply, pronoun), cars };
 }
 
@@ -1438,7 +1449,7 @@ export async function POST(req: Request) {
     return await handleChat(req);
   } catch (err) {
     console.error(JSON.stringify({ level: "error", msg: "chat_error", err: String(err) }));
-    return NextResponse.json({ error: "Dạ hệ thống đang gặp sự cố, anh/chị thử lại sau ít phút hoặc gọi 0901 234 567 giúp em nhé!" }, { status: 500 });
+    return NextResponse.json({ error: "Dạ hệ thống đang gặp sự cố, anh/chị thử lại sau ít phút giúp em nhé!" }, { status: 500 });
   }
 }
 
