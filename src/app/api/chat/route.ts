@@ -7,8 +7,13 @@ import { db } from "@/lib/db";
 import { formatKm, formatVnd, LABELS } from "@/lib/format";
 import { clientIp, rateLimit, readJson } from "@/lib/http";
 import { getLocaleOption, normalizeLocale, type Locale } from "@/lib/i18n";
-import { getVietnamTaxBreakdown } from "@/lib/pricing";
+import { currentProvince } from "@/lib/current-province";
+import { firstAnswer } from "@/lib/first-answer";
+import { loanTable } from "@/lib/loan";
+import { getVietnamTaxBreakdown, rollingPriceIn } from "@/lib/pricing";
+import { DEFAULT_PROVINCE_ID, provinceIn, type Province } from "@/lib/provinces";
 import { matchExtendedSalesTopic } from "@/lib/sales-knowledge";
+import { POLICY_PROMPT, policyReply } from "@/lib/showroom-policy";
 
 const chatBody = z
   .object({
@@ -82,13 +87,14 @@ const SALES_SYSTEM_PROMPT = `Bạn là Minh Anh — trợ lý AI tư vấn bán 
   + Nếu khách đổi sang ngôn ngữ khác giữa cuộc trò chuyện (hoặc yêu cầu trả lời bằng ngôn ngữ cụ thể), lập tức chuyển sang ngôn ngữ đó.
   + Khi nói tiếng Việt: xưng "em", gọi khách "anh/chị", gần gũi, chân thành như 2 người đang ngồi uống trà trao đổi tại showroom.
   + Khi nói ngôn ngữ khác: giữ đúng phong thái chuyên viên tư vấn siêu xe/ô tô lịch sự, ấm áp, tự nhiên bằng ngôn ngữ bản xứ (vẫn giữ tên xe chính xác, báo giá lăn bánh theo VND — có thể quy đổi ước lượng thêm sang USD nếu tiện cho khách quốc tế).
-- Giá trong danh sách là giá lăn bánh tại TP.HCM (VND). Nếu khách ở tỉnh/thành khác tại Việt Nam, nói rõ giá lăn bánh sẽ khác theo lệ phí trước bạ & phí biển số của tỉnh, và mời khách bấm vào biển số trên đầu trang để xem giá tại tỉnh của mình.
+- Giá trong danh sách là giá lăn bánh ước tính tại TP.HCM (VND). Khi có thêm giá tại tỉnh của khách, báo ĐÚNG con số đó, không tự tính. Khách hỏi một tỉnh mà bên dưới không có giá: mời khách bấm vào biển số trên đầu trang để chọn tỉnh.
 Quy tắc vàng khi trò chuyện với khách:
 - Nói tự nhiên, không trả lời khuôn mẫu.
 - TUYỆT ĐỐI KHÔNG vội vàng liệt kê hay ném danh sách xe ngay khi khách mới chào, đang hỏi chuyện ngoài lề (đường sá, kẹt xe, phong thủy, chi phí nuôi xe...) hoặc mới nêu nhu cầu chung chung.
 - Hãy trò chuyện, giải đáp thấu đáo nỗi lo của khách trước, rồi hỏi nhẹ 1 câu ngắn để nắm rõ nhu cầu (mục đích sử dụng, tầm ngân sách, thích xe mới cứng hay xe lướt, hãng yêu thích).
 - CHỈ KHI khách đã chốt rõ nhu cầu (hoặc chủ động xin gợi ý mẫu xe, hỏi đúng tên xe/hãng, hoặc gửi ảnh xe) thì mới đưa ra 1–3 mẫu xe sát nhất kèm lý do nên chọn, giá lăn bánh và link /cars/<slug>.
-- Trả lời ngắn gọn, tự nhiên (2–5 câu), không spam quá nhiều gạch đầu dòng.`;
+- Trả lời ngắn gọn, tự nhiên (2–5 câu), không spam quá nhiều gạch đầu dòng.
+${POLICY_PROMPT}`;
 
 const CAN_NAMES = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"] as const;
 const CHI_NAMES = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"] as const;
@@ -180,7 +186,13 @@ function toSuggested(c: CarRow): SuggestedCar {
   };
 }
 
-function formatDetailedCarPitch(car: CarRow): string {
+// "TP.HCM: X" plus the customer's own province when it is another one.
+function priceLine(car: CarRow, province: Province): string {
+  const local = province.id === DEFAULT_PROVINCE_ID ? "" : `; ${province.name}: **${formatVnd(rollingPriceIn(car.priceVnd, car, province))}**`;
+  return `**Giá lăn bánh ước tính** — TP.HCM: **${formatVnd(car.priceVnd)}**${local}`;
+}
+
+function formatDetailedCarPitch(car: CarRow, province: Province): string {
   const pricing = getVietnamTaxBreakdown(car.priceVnd, car);
   const total = Number(car.priceVnd);
   const down20 = Math.round(total * 0.2);
@@ -190,14 +202,14 @@ function formatDetailedCarPitch(car: CarRow): string {
   const condLabel =
     car.condition === "NEW"
       ? "Mới cứng (0 km)"
-      : `Đã qua sử dụng (${formatKm(car.mileageKm)}, cam kết 3 KHÔNG)`;
+      : `Đã qua sử dụng (${formatKm(car.mileageKm)})`;
   return (
     `Dạ em gửi anh/chị thông tin tư vấn chi tiết chiếc **${car.make} ${car.model} (${car.year})**:\n\n` +
     `• **Tình trạng & vận hành:** ${condLabel} · ${LABELS[car.bodyType]} · Động cơ ${LABELS[car.fuel]} · Hộp số ${LABELS[car.transmission]}.\n` +
-    `• **Giá lăn bánh TP.HCM:** **${formatVnd(car.priceVnd)}** (Hà Nội: **${formatVnd(pricing.showroomHanoiVnd)}**, đã gồm thuế NK ${pricing.importTaxNote}, VAT & trước bạ ${Math.round(pricing.regTaxRateHcm * 100)}%).\n` +
+    `• ${priceLine(car, province)} (${car.condition === "USED" ? "gồm giá xe, trước bạ sang tên và phí đăng ký" : `đã gồm thuế NK ${pricing.importTaxNote}, VAT, trước bạ và biển số`}).\n` +
     `• **Trả góp tham khảo (vay 80% / 7 năm):** trả trước chỉ từ **${formatVnd(down20)}**, góp khoảng **${formatVnd(monthly)}/tháng**.\n` +
     `• **Điểm nổi bật:** ${car.description || "Dáng xe sang trọng, vận hành đầm chắc."}\n\n` +
-    `Anh/chị có muốn em giữ lịch **lái thử miễn phí** chiếc này tại showroom (chỉ cần để lại SĐT) không ạ?`
+    `Anh/chị có muốn em ghi nhận lịch **lái thử** chiếc này tại showroom (chỉ cần để lại SĐT) không ạ?`
   );
 }
 
@@ -210,11 +222,11 @@ function formatInstallmentPlan(car: CarRow): string {
   const n = 84; // 7 years
   const monthly = Math.round((loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
   return (
-    `Dạ với chiếc **${car.make} ${car.model} (${car.year})** (giá lăn bánh TP.HCM **${formatVnd(total)}**), em gửi anh/chị phương án trả góp ngân hàng tham khảo (vay 80% trong 7 năm, lãi suất ưu đãi ~8,5%/năm):\n\n` +
+    `Dạ với chiếc **${car.make} ${car.model} (${car.year})** (giá lăn bánh TP.HCM **${formatVnd(total)}**), em gửi anh/chị phương án trả góp ngân hàng tham khảo (vay 80% trong 7 năm, lãi suất giả định ~8,5%/năm):\n\n` +
     `• **Trả trước tối thiểu (20%):** ~**${formatVnd(down20)}**\n` +
     `• **Khoản vay ngân hàng (80%):** ~**${formatVnd(loan)}**\n` +
     `• **Góp ước tính hàng tháng:** ~**${formatVnd(monthly)}/tháng**\n\n` +
-    `Hồ sơ duyệt nhanh trong 24h, hỗ trợ cả khách hàng cá nhân lẫn doanh nghiệp. Anh/chị muốn em tính lại theo mức trả trước 30–50% hay giữ lịch xem xe thực tế tại showroom ạ?`
+    `Đây là ước tính, lãi suất và hạn mức cuối cùng do ngân hàng duyệt. Anh/chị muốn em tính lại theo mức trả trước 30–50% hay giữ lịch xem xe thực tế tại showroom ạ?`
   );
 }
 
@@ -240,7 +252,8 @@ async function salesConsultantReply(
   message: string,
   currentCar: CarRow | null,
   history: { role: "user" | "assistant"; text: string }[] = [],
-  phone: string | null = null
+  phone: string | null = null,
+  province: Province
 ): Promise<{ reply: string; cars: SuggestedCar[]; bookedLead?: boolean; offeredSlug?: string }> {
   const q = message.toLowerCase().normalize("NFC");
 
@@ -255,10 +268,11 @@ async function salesConsultantReply(
       };
     }
     const targetCar = currentCar;
+    const testDrive = wantsTestDrive([...history.filter((h) => h.role === "user").map((h) => h.text), message]);
     await db.lead.create({
       data: {
         carId: targetCar.id,
-        type: wantsTestDrive([...history.filter((h) => h.role === "user").map((h) => h.text), message]) ? "TEST_DRIVE" : "CONTACT",
+        type: testDrive ? "TEST_DRIVE" : "CONTACT",
         name: "Khách tư vấn AI Chat",
         phone,
         message: `Đặt qua AI Chatbox: ${message.slice(0, 300)}`,
@@ -267,8 +281,8 @@ async function salesConsultantReply(
     });
     return {
       reply:
-        `Dạ em đã ghi nhận số **${phone}** của anh/chị và tạo lịch hỗ trợ cho mẫu **${targetCar.make} ${targetCar.model} (${targetCar.year})** rồi ạ!\n\n` +
-        `Trong vòng 15 phút tới, chuyên viên **AutoVerse** sẽ gọi lại xác nhận khung giờ lái thử và gửi báo giá ưu đãi tốt nhất cho anh/chị. Trong lúc chờ, anh/chị cần em tư vấn thêm mẫu nào nữa không ạ?`,
+        `Dạ em đã ghi nhận số **${phone}** của anh/chị và chuyển yêu cầu về mẫu **${targetCar.make} ${targetCar.model} (${targetCar.year})** cho nhân viên rồi ạ!\n\n` +
+        `Nhân viên **AutoVerse** sẽ gọi lại ${testDrive ? "xác nhận khung giờ lái thử" : "tư vấn và báo giá chính thức"} cho anh/chị. Trong lúc chờ, anh/chị cần em tư vấn thêm mẫu nào nữa không ạ?`,
       cars: [toSuggested(targetCar)],
       bookedLead: true,
     };
@@ -296,6 +310,18 @@ async function salesConsultantReply(
     return {
       reply:
         "Dạ không có gì đâu ạ, được hỗ trợ anh/chị là niềm vui của em! Khi nào cần xem thêm mẫu xe nào, tính lại trả góp hay ghé showroom lái thử, anh/chị cứ nhắn em Minh Anh bất cứ lúc nào nhé!",
+      cars: [],
+    };
+  }
+
+  // 2a. Anything the showroom would have to honour is answered from its policy, never improvised.
+  const policy = policyReply(q);
+  if (policy) return { reply: policy, cars: [] };
+
+  // 2a0. Rolling price of the car on screen in the customer's province
+  if (currentCar && /lăn bánh|ra biển|biển số.*bao nhiêu|giá/.test(q) && provinceIn(q)) {
+    return {
+      reply: `Dạ chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** anh/chị đang xem:\n• ${priceLine(currentCar, province)}.\n\nAnh/chị muốn em tính thử trả góp cho chiếc này không ạ?`,
       cars: [],
     };
   }
@@ -332,26 +358,14 @@ async function salesConsultantReply(
     }
   }
 
-  // 2a2. Trade-in ("thu cũ đổi mới")
-  if (/thu cũ|đổi xe cũ|bán lại xe cũ|trade.?in|lên đời xe/.test(q)) {
-    return {
-      reply:
-        "Dạ **AutoVerse** có hỗ trợ **thu cũ đổi mới (lên đời xe)** luôn ạ!\n" +
-        "• Bên em định giá xe cũ của anh/chị **miễn phí trong 30 phút** (hỗ trợ xem xe tận nhà nếu ở TP.HCM), thu giá sát thị trường cao nhất có thể.\n" +
-        "• Anh/chị chỉ cần **bù phần chênh lệch** (hoặc kết hợp vay trả góp phần chênh lệch đó) và bên em lo trọn gói thủ tục sang tên hai chiều.\n\n" +
-        "Anh/chị đang đi dòng xe nào, đời mấy và dự định lên đời mẫu nào để em ước tính giúp mình ạ?",
-      cars: [],
-    };
-  }
-
   // 2a3. Provincial license plate / registration fee ("hộ khẩu tỉnh", "Bình Dương ra biển", "biển tỉnh")
-  if (!/giao xe|vận chuyển/.test(q) && (/hộ khẩu|biển tỉnh|biển số.*(tỉnh|bao nhiêu)|ra biển/.test(q) || (/ở tỉnh|bình dương|đồng nai|long an|cần thơ|đà nẵng|vũng tàu|hải phòng|nha trang/.test(q) && /biển|đăng ký|thuế|lăn bánh|phí|hộ khẩu/.test(q)))) {
+  if ((/hộ khẩu|biển tỉnh|biển số.*(tỉnh|bao nhiêu)|ra biển/.test(q) || (/ở tỉnh|bình dương|đồng nai|long an|cần thơ|đà nẵng|vũng tàu|hải phòng|nha trang/.test(q) && /biển|đăng ký|thuế|lăn bánh|phí|hộ khẩu/.test(q)))) {
     return {
       reply:
         "Dạ anh/chị hộ khẩu ở tỉnh mua xe tại **AutoVerse** lại càng tiết kiệm phí ra biển đấy ạ!\n" +
         "• **Phí cấp biển số ở tỉnh:** chỉ **140.000 ₫** (rẻ hơn hẳn mức 14.000.000 ₫ ở TP.HCM và Hà Nội).\n" +
         "• **Lệ phí trước bạ:** xe mới **10–12% tùy tỉnh** (xe điện mới miễn 0%), xe qua sử dụng chỉ **2%**.\n" +
-        "• Showroom bên em hỗ trợ rút hồ sơ, làm thủ tục đăng ký bấm biển tận tỉnh và **giao xe tận nhà** luôn nên anh/chị không phải đi lại vất vả.\n\n" +
+        "• Trang mỗi xe có giá ước tính cho đủ 34 tỉnh, thành: anh/chị bấm vào biển số trên đầu trang để chọn tỉnh.\n\n" +
         "Anh/chị đang nhắm mẫu xe nào để em tính chính xác giá lăn bánh về tỉnh cho mình ạ?",
       cars: [],
     };
@@ -369,18 +383,6 @@ async function salesConsultantReply(
     };
   }
 
-  // 2a5. Delivery time / deposit / in-stock
-  if (/bao lâu nhận|giao ngay|đặt cọc|có sẵn xe|chờ bao lâu|khi nào có xe/.test(q) && !/hoàn cọc|mất cọc|không duyệt|rớt hồ sơ/.test(q)) {
-    return {
-      reply:
-        "Dạ toàn bộ **206 mẫu xe** đang hiển thị trên **AutoVerse** đều có thông tin sẵn sàng hỗ trợ giao nhanh ạ!\n" +
-        "• **Xe có sẵn tại showroom:** chỉ **1 – 3 ngày làm việc** sau khi thanh toán/giải ngân là xong biển số và bàn giao tận tay.\n" +
-        "• **Xe đặt màu đặc biệt / nhập theo yêu cầu:** khoảng **2 – 4 tuần**.\n\n" +
-        "Anh/chị cần nhận xe gấp dịp sắp tới cho mẫu nào để em kiểm tra kho màu giao ngay cho mình ạ?",
-      cars: [],
-    };
-  }
-
   // 2a6. Vehicle modification & inspection (độ xe / đăng kiểm)
   if (/đăng kiểm|độ (mâm|đèn|xe|pô|body)|bi led|phim tối màu|rớt đăng kiểm/.test(q)) {
     return {
@@ -389,7 +391,7 @@ async function salesConsultantReply(
         "• **Dán phim cách nhiệt:** hoàn toàn hợp lệ (chỉ nên chọn kính lái độ xuyên sáng tốt để đi đêm an toàn).\n" +
         "• **Độ đèn bi LED:** được chấp nhận nếu giữ đúng cụm đèn, không cắt khoét kết cấu, có đường cắt sáng chuẩn không gây chói xe đối diện.\n" +
         "• **Độ mâm / lốp:** bắt buộc **đúng thông số kích thước lốp** ghi trong sổ đăng kiểm thì mới qua trạm được ạ.\n\n" +
-        "Anh/chị đang tính lên đồ cho mẫu xe nào, bên em cũng có tư vấn gói phụ kiện chuẩn đăng kiểm luôn ạ!",
+        "Anh/chị đang tính lên đồ cho mẫu xe nào ạ?",
       cars: [],
     };
   }
@@ -400,8 +402,8 @@ async function salesConsultantReply(
       reply:
         "Dạ thủ tục vay mua xe trả góp bây giờ ngân hàng làm nhanh và thoáng hơn trước nhiều ạ:\n" +
         "• **Hồ sơ cơ bản:** CCCD gắn chip, giấy đăng ký kết hôn (hoặc giấy xác nhận độc thân).\n" +
-        "• **Chứng minh thu nhập:** nếu đi làm lương chuyển khoản thì sao kê 3–6 tháng; còn anh/chị **kinh doanh tự do / không có bảng lương**, ngân hàng liên kết bên em vẫn hỗ trợ duyệt qua **nguồn thu thực tế** (sổ phụ ngân hàng, hợp đồng cho thuê nhà/xe, tài sản hiện có).\n" +
-        "• **Lưu ý CIC:** miễn không vướng nợ xấu nhóm 3–5 là hồ sơ duyệt rất nhanh trong 24h.\n\n" +
+        "• **Chứng minh thu nhập:** nếu đi làm lương chuyển khoản thì sao kê 3–6 tháng; còn anh/chị **kinh doanh tự do / không có bảng lương**, nhiều ngân hàng vẫn xét qua **nguồn thu thực tế** (sổ phụ ngân hàng, hợp đồng cho thuê nhà/xe, tài sản hiện có).\n" +
+        "• **Lưu ý CIC:** nợ xấu nhóm 3–5 thường bị từ chối. Kết quả cuối cùng do ngân hàng quyết định.\n\n" +
         "Anh/chị đang dự định trả trước khoảng bao nhiêu phần trăm và nhắm mẫu xe nào ạ?",
       cars: [],
     };
@@ -509,26 +511,14 @@ async function salesConsultantReply(
   }
 
   // 2a16. Buying under company name / VAT deduction
-  if (/đứng tên công ty|tên công ty|doanh nghiệp|khấu trừ.*vat|hóa đơn vat|hóa đơn đỏ/.test(q)) {
+  if (/đứng tên công ty|tên công ty|doanh nghiệp|khấu trừ.*vat/.test(q)) {
     return {
       reply:
-        "Dạ bên **AutoVerse** xuất **hóa đơn VAT (hóa đơn đỏ)** đầy đủ cho khách hàng doanh nghiệp ạ!\n" +
+        "Dạ mua xe đứng tên công ty, anh/chị lưu ý giúp em:\n" +
         "• **Xe dưới 1,6 tỷ đồng:** được khấu trừ toàn bộ thuế VAT đầu vào và tính chi phí khấu hao hợp lệ.\n" +
         "• **Xe trên 1,6 tỷ đồng:** theo quy định thuế hiện hành, phần nguyên giá tương ứng từ 1,6 tỷ trở xuống được khấu trừ VAT & khấu hao (trừ doanh nghiệp kinh doanh vận tải/du lịch/khách sạn được khấu trừ toàn bộ).\n" +
         "• Ngoài ra ngân hàng cũng hỗ trợ **vay doanh nghiệp** với hạn mức và thủ tục rất nhanh.\n\n" +
-        "Anh/chị đang dự định lấy xe đứng tên công ty tầm giá nào để em gửi báo giá chi tiết kèm hóa đơn ạ?",
-      cars: [],
-    };
-  }
-
-  // 2a17. Test drive fee & required documents
-  if (/lái thử/.test(q) && /mất phí|tốn tiền|miễn phí|giấy tờ|mang.*gì|bằng lái|điều kiện/.test(q)) {
-    return {
-      reply:
-        "Dạ **lái thử tại AutoVerse hoàn toàn MIỄN PHÍ 100%** ạ!\n" +
-        "• Anh/chị chỉ cần mang theo **GPLX ô tô (hạng B1/B2 còn hạn)** và **CCCD** để showroom làm thủ tục bảo hiểm lái thử (chỉ mất 2 phút).\n" +
-        "• Có chuyên viên ngồi cùng hướng dẫn tính năng xe và lộ trình trải nghiệm cả đường phố lẫn đường thoáng.\n\n" +
-        "Anh/chị muốn đặt lịch lái thử mẫu nào và vào khung giờ nào (nhắn kèm SĐT) để em giữ xe sẵn cho mình nhé?",
+        "Anh/chị đang dự định lấy xe đứng tên công ty tầm giá nào để em tư vấn mẫu phù hợp ạ?",
       cars: [],
     };
   }
@@ -551,21 +541,9 @@ async function salesConsultantReply(
     return {
       reply:
         "Dạ câu hỏi này rất thực tế luôn ạ! Tùy ưu tiên của anh/chị mà mỗi lựa chọn có cái hay riêng:\n" +
-        "• **Xe Mới cứng (0 km):** yên tâm tuyệt đối 100%, tự chọn màu & bóc tem, hưởng trọn bảo hành chính hãng 3–5 năm (xe điện miễn 100% trước bạ).\n" +
+        "• **Xe Mới cứng (0 km):** yên tâm tuyệt đối 100%, tự chọn màu & bóc tem, hưởng trọn bảo hành chính hãng (xe điện miễn 100% trước bạ).\n" +
         "• **Xe Lướt / Qua sử dụng đời cao (1–2 năm):** **cực kỳ kinh tế** vì chủ trước đã chịu phần khấu hao ban đầu (**tiết kiệm 15–25%** so với mua mới), lệ phí trước bạ sang tên chỉ **2%** (thay vì 10%), giúp anh/chị nâng hẳn lên phân khúc xe sang hơn trong cùng tầm tiền!\n\n" +
         "Anh/chị đang thiên về cảm giác **đập hộp xe mới** hay tối ưu tài chính bằng **xe lướt đời cao** ạ?",
-      cars: [],
-    };
-  }
-
-  // 2a20. Cross-country delivery fee (Hà Nội, Đà Nẵng, toàn quốc)
-  if (/giao xe|vận chuyển/.test(q) && /hà nội|đà nẵng|toàn quốc|xa|phí.*(nhiêu|bao nhiêu)|tỉnh/.test(q)) {
-    return {
-      reply:
-        "Dạ **AutoVerse** có dịch vụ **giao xe chuyên dụng tận nhà trên toàn quốc** (gồm cả Đà Nẵng, Hà Nội và các tỉnh miền Tây/miền Trung) ạ!\n" +
-        "• **Khu vực TP.HCM & lân cận:** miễn phí giao xe tận cửa.\n" +
-        "• **Đi Đà Nẵng / Hà Nội / tỉnh xa:** vận chuyển bằng xe lồng chuyên dụng có bảo hiểm 100% (phí tham khảo khoảng **5 – 10 triệu ₫** tùy tuyến, và thường được showroom **hỗ trợ một phần hoặc miễn phí** khi anh/chị chốt xe).\n\n" +
-        "Anh/chị đang ở khu vực nào và quan tâm mẫu xe nào để em báo thời gian giao xe chính xác ạ?",
       cars: [],
     };
   }
@@ -772,22 +750,11 @@ async function salesConsultantReply(
     };
   }
 
-  // (D) Used car fears: flood damage, accidents, odometer rollback
-  if (/thủy kích|đâm đụng|tai nạn|tua đồng hồ|tua odo|có uy tín|check hãng|lừa đảo|xe cũ có tốt/.test(q)) {
-    return {
-      reply:
-        "Dạ mua xe qua sử dụng ai cũng sợ nhất 3 chuyện đó — em nói thật là anh/chị hỏi kỹ vậy là quá chuẩn ạ!\n" +
-        "Bên **AutoVerse** tụi em cam kết bằng **văn bản hợp đồng (3 KHÔNG)**: Không đâm đụng khung gầm, Không thủy kích/ngập nước, Không tua odo. Trước khi cọc, anh/chị cứ mang xe ra **hãng chính hãng hoặc dẫn thợ quen tới kiểm tra thoải mái**, sai cam kết bên em hoàn tiền 100%.\n\n" +
-        "Anh/chị đang cân nhắc mua xe lướt tầm khoảng bao nhiêu tiền và thích dòng nào để lúc nào chốt nhu cầu em lọc mấy chiếc odo thấp đẹp nhất cho mình xem ạ?",
-      cars: [],
-    };
-  }
-
   // (E) EV concerns: range anxiety, charging, battery life
   if (/xe điện|ô tô điện|\bev\b/.test(q) && /hết pin|sạc|chai pin|bền không|ổn không|an toàn|nên mua/.test(q)) {
     return {
       reply:
-        "Dạ xe điện bây giờ tiện hơn hồi mới ra nhiều rồi anh/chị ạ. Một lần sạc đầy đi được **400–550 km** (đi phố cả tuần mới cần sạc 1 lần), sạc nhanh 20–80% tầm 30 phút, pin bảo hành 8–10 năm và chuẩn chống nước IP67/IP68. Chưa kể xe điện mới còn được **miễn 100% lệ phí trước bạ**, chi phí sạc rẻ bằng khoảng 1/3 tiền xăng.\n\n" +
+        "Dạ xe điện bây giờ tiện hơn hồi mới ra nhiều rồi anh/chị ạ. Một lần sạc đầy đi được **400–550 km** (đi phố cả tuần mới cần sạc 1 lần), sạc nhanh 20–80% tầm 30 phút, pin chuẩn chống nước IP67/IP68. Chưa kể xe điện mới còn được **miễn 100% lệ phí trước bạ**, chi phí sạc rẻ bằng khoảng 1/3 tiền xăng.\n\n" +
         "Nhà anh/chị có chỗ đậu xe tiện sạc hoặc gần trạm sạc không ạ? Nếu anh/chị thấy hợp với xe điện thì nói em, em gửi vài mẫu xe điện đẹp nhất bên showroom cho mình tham khảo!",
       cars: [],
     };
@@ -822,32 +789,6 @@ async function salesConsultantReply(
       reply:
         "Dạ chúc mừng anh/chị chuẩn bị đón chiếc xe đầu tiên ạ! Với người mới lái, mình cứ ưu tiên xe **số tự động gọn gàng, tầm nhìn thoáng, có sẵn camera 360° & cảm biến quanh xe** — đảm bảo chạy 1–2 tuần là quen tay, lùi chuồng tự tin ngay.\n\n" +
         "Anh/chị dự định ngân sách cho chiếc xe đầu tiên khoảng bao nhiêu (ví dụ dưới 1 tỷ hay tầm 1–1,5 tỷ) để em chọn đúng phân khúc rồi gửi vài mẫu dễ lái nhất cho mình nhé?",
-      cars: [],
-    };
-  }
-
-  // (I) Price negotiation / discounts / promotions / accessories
-  if (/giảm giá|bớt không|thương lượng|khuyến mãi|ưu đãi|tặng.*(phụ kiện|gì)|giá tốt hơn/.test(q)) {
-    return {
-      reply:
-        "Dạ giá hiển thị trên website là giá lăn bánh chuẩn tại TP.HCM, còn khi anh/chị **ghé showroom xem xe thực tế hoặc chốt cọc trong tháng này**, em Minh Anh sẽ trực tiếp xin quản lý **ưu đãi thêm tiền mặt** kèm gói quà tặng showroom:\n" +
-        "• Phim cách nhiệt cao cấp toàn xe & thảm sàn thiết kế riêng.\n" +
-        "• Gói phủ Ceramic bảo vệ sơn hoặc hỗ trợ chi phí dán PPF.\n" +
-        "• Hỗ trợ thủ tục đăng ký, bấm biển trọn gói không mất công đi lại.\n\n" +
-        "Anh/chị đang nhắm mẫu nào rồi, nhắn em **tên xe + SĐT** để em gửi bảng giá nét nhất (giá chốt tốt hơn trên web) cho mình nhé!",
-      cars: currentCar ? [toSuggested(currentCar)] : [],
-    };
-  }
-
-  // (J) Warranty, delivery, paperwork
-  if (/bảo hành|giao xe tận nhà|vận chuyển|sang tên|thủ tục|giấy tờ/.test(q)) {
-    return {
-      reply:
-        "Dạ về hậu mãi và thủ tục tại **AutoVerse**, anh/chị hoàn toàn yên tâm ạ:\n" +
-        "• **Bảo hành:** Xe mới bảo hành chính hãng 3–5 năm (xe điện pin 8–10 năm); xe qua sử dụng được showroom bảo hành động cơ & hộp số 12 tháng.\n" +
-        "• **Thủ tục sang tên / đăng ký:** Bên em lo trọn gói từ A–Z (rút hồ sơ, đóng thuế, bấm biển), anh/chị không cần tốn thời gian chờ đợi.\n" +
-        "• **Giao xe tận nhà:** Hỗ trợ giao xe chuyên dụng tận cửa trên toàn quốc (có nhân viên bàn giao hướng dẫn sử dụng chi tiết).\n\n" +
-        "Anh/chị đang ở TP.HCM hay tỉnh khác để em tư vấn đúng mức phí biển số & thời gian giao xe ạ?",
       cars: [],
     };
   }
@@ -887,14 +828,14 @@ async function salesConsultantReply(
   }
 
   // 3. Test-drive / showroom visit intent (without phone yet)
-  if (/lái thử|xem xe trực tiếp|địa chỉ|showroom ở đâu|đặt lịch/.test(q)) {
+  if (/lái thử|xem xe trực tiếp|đặt lịch/.test(q)) {
     const carText = currentCar
       ? `chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})**`
       : "mẫu xe anh/chị ưng ý";
     return {
       reply:
-        `Dạ showroom **AutoVerse** mở cửa từ 8h00 – 20h00 tất cả các ngày trong tuần và hỗ trợ **lái thử miễn phí** ${carText} ạ!\n\n` +
-        `Anh/chị chỉ cần nhắn lại **số điện thoại** ngay tại đây, em sẽ giữ xe sẵn và sắp xếp lịch đẹp nhất cho mình ngay ạ.`,
+        `Dạ em ghi nhận lịch xem và **lái thử** ${carText} ạ!\n\n` +
+        `Anh/chị chỉ cần nhắn lại **số điện thoại** ngay tại đây, nhân viên sẽ gọi lại chốt khung giờ với mình ạ.`,
       cars: currentCar ? [toSuggested(currentCar)] : [],
     };
   }
@@ -915,7 +856,7 @@ async function salesConsultantReply(
     }
     return {
       reply:
-        "Dạ bên em liên kết nhiều ngân hàng hỗ trợ vay tới **80% giá trị xe**, thời hạn **5–8 năm**, lãi suất ưu đãi từ **~8,5%/năm** (trả trước chỉ từ 20%).\n\n" +
+        "Dạ mua xe trả góp thường vay được tới khoảng **80% giá trị xe** trong **5–8 năm**. Em tính tham khảo với lãi suất ~8,5%/năm, con số cuối cùng do ngân hàng duyệt.\n\n" +
         "Anh/chị đang quan tâm mẫu xe nào (hoặc mở trực tiếp trang xe đó rồi nhắn lại *\"tính trả góp\"*), em tính chi tiết số tiền trả trước và góp hàng tháng cho mình ngay nhé!",
       cars: [],
     };
@@ -924,12 +865,12 @@ async function salesConsultantReply(
   // 5. Questions about the CURRENT car on screen ("xe này...", "con này...", "chiếc này...")
   if (currentCar && /xe này|con này|chiếc này|mẫu này|em này|đáng mua|ưu điểm|nhược điểm|thuế|lăn bánh/.test(q)) {
     const pricing = getVietnamTaxBreakdown(currentCar.priceVnd, currentCar);
-    const condLabel = currentCar.condition === "NEW" ? "xe **Mới cứng (0 km)**" : `xe **Đã qua sử dụng (${formatKm(currentCar.mileageKm)})**, giấy tờ pháp lý đầy đủ`;
+    const condLabel = currentCar.condition === "NEW" ? "xe **Mới cứng (0 km)**" : `xe **Đã qua sử dụng (${formatKm(currentCar.mileageKm)})**`;
     return {
       reply:
         `Dạ về chiếc **${currentCar.make} ${currentCar.model} (${currentCar.year})** anh/chị đang xem:\n` +
         `• **Tình trạng:** ${condLabel}, kiểu dáng **${LABELS[currentCar.bodyType]}**, động cơ **${LABELS[currentCar.fuel]}**, hộp số **${LABELS[currentCar.transmission]}**.\n` +
-        `• **Giá lăn bánh TP.HCM:** **${formatVnd(currentCar.priceVnd)}** (trước bạ ${Math.round(pricing.regTaxRateHcm * 100)}%, thuế NK: ${pricing.importTaxNote}; lăn bánh Hà Nội: **${formatVnd(pricing.showroomHanoiVnd)}**).\n` +
+        `• ${priceLine(currentCar, province)}${currentCar.condition === "USED" ? "" : ` (thuế NK: ${pricing.importTaxNote})`}.\n` +
         `• **Điểm nổi bật:** ${currentCar.description || "Thiết kế sang trọng, vận hành ổn định."}\n\n` +
         `Anh/chị có muốn em **tính thử trả góp** cho chiếc này hay **đặt lịch lái thử** trực tiếp tại showroom không ạ?`,
       cars: [],
@@ -1214,7 +1155,7 @@ async function salesConsultantReply(
   if (directModelRows.length > 0 && !/so sánh|nên chọn|khác nhau/.test(q)) {
     const primary = directModelRows[0];
     return {
-      reply: formatDetailedCarPitch(primary),
+      reply: formatDetailedCarPitch(primary, province),
       cars: cars.slice(0, 3),
       offeredSlug: primary.slug, // the pitch asks for a phone number to book this one car
     };
@@ -1265,24 +1206,27 @@ async function salesConsultantReply(
   };
 }
 
-// Compact cached catalog index for Gemini LLM (~12KB for 206 cars, refreshed every 60s)
-let catalogCache: { text: string; at: number } | null = null;
-async function getCompactCatalogText(): Promise<string> {
-  if (catalogCache && Date.now() - catalogCache.at < 60_000) return catalogCache.text;
-  const all = await db.car.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: [{ make: "asc" }, { priceVnd: "asc" }],
-    select: { slug: true, make: true, model: true, year: true, priceVnd: true, condition: true, bodyType: true, fuel: true, mileageKm: true, modelUrl: true },
-  });
-  const text = all
+// Compact catalog index for the LLM (~12KB for 206 cars, rows refreshed every 60s). A customer outside
+// TP.HCM gets a second price column, computed here because the model must not do tax arithmetic.
+type CatalogRow = Pick<CarRow, "slug" | "make" | "model" | "year" | "priceVnd" | "condition" | "bodyType" | "fuel" | "mileageKm" | "modelUrl">;
+let catalogCache: { rows: CatalogRow[]; at: number } | null = null;
+async function getCompactCatalogText(province: Province): Promise<string> {
+  if (!catalogCache || Date.now() - catalogCache.at >= 60_000) {
+    const rows = await db.car.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: [{ make: "asc" }, { priceVnd: "asc" }],
+      select: { slug: true, make: true, model: true, year: true, priceVnd: true, condition: true, bodyType: true, fuel: true, mileageKm: true, modelUrl: true },
+    });
+    catalogCache = { rows, at: Date.now() };
+  }
+  const billions = (vnd: bigint | number) => `${Number((Number(vnd) / 1_000_000_000).toFixed(3))}tỷ`;
+  return catalogCache.rows
     .map((c) => {
-      const p = (Number(c.priceVnd) / 1_000_000_000).toFixed(2).replace(/\.00$/, "") + "tỷ";
       const cond = c.condition === "NEW" ? "Mới" : `Cũ(${Math.round(c.mileageKm / 1000)}k km)`;
-      return `${c.slug}|${c.make} ${c.model} ${c.year}|${cond}|${c.bodyType}|${c.fuel}|${p}|${c.modelUrl ? "3D" : "chỉ ảnh"}`;
+      const local = province.id === DEFAULT_PROVINCE_ID ? "" : `|${billions(rollingPriceIn(c.priceVnd, c, province))}`;
+      return `${c.slug}|${c.make} ${c.model} ${c.year}|${cond}|${c.bodyType}|${c.fuel}|${billions(c.priceVnd)}${local}|${c.modelUrl ? "3D" : "chỉ ảnh"}`;
     })
     .join("\n");
-  catalogCache = { text, at: Date.now() };
-  return text;
 }
 
 async function askGeminiSales(params: {
@@ -1292,12 +1236,14 @@ async function askGeminiSales(params: {
   pronoun: "anh" | "chị" | "anh/chị";
   currentCar: CarRow | null;
   locale: Locale;
+  province: Province;
   image?: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string };
 }): Promise<{ reply: string; cars: SuggestedCar[] } | null> {
-  const { apiKey, message, history, pronoun, currentCar, locale, image } = params;
+  const { apiKey, message, history, pronoun, currentCar, locale, province, image } = params;
   const localeOpt = getLocaleOption(locale);
   const localeHint = `\n[NGÔN NGỮ WEBSITE KHÁCH ĐANG CHỌN: ${localeOpt.country} — ${localeOpt.aiLanguageName}. BẮT BUỘC trả lời bằng ${localeOpt.aiLanguageName} (trừ khi tin nhắn mới nhất của khách chủ động viết bằng một ngôn ngữ khác rõ ràng thì trả lời theo ngôn ngữ tin nhắn đó). Nếu khách chỉ gửi ảnh xe không kèm chữ, hãy trả lời bằng ${localeOpt.aiLanguageName}.]`;
-  const catalogText = await getCompactCatalogText();
+  const catalogText = await getCompactCatalogText(province);
+  const localPrice = province.id !== DEFAULT_PROVINCE_ID;
   const b = extractBirthDate(message);
   const fsHint = b
     ? (() => {
@@ -1310,7 +1256,10 @@ async function askGeminiSales(params: {
       ? `\n[Xưng hô BẮT BUỘC: Khách tự xưng là "${pronoun}", hãy gọi khách là "${pronoun}" xuyên suốt, TUYỆT ĐỐI KHÔNG viết "anh/chị".]`
       : "";
   const carHint = currentCar
-    ? `\n[Xe khách đang xem trên màn hình: ${currentCar.slug} — ${currentCar.make} ${currentCar.model} (${currentCar.year}), lăn bánh TP.HCM ${formatVnd(currentCar.priceVnd)}, ${currentCar.condition === "NEW" ? "Mới cứng" : `Qua sử dụng ${formatKm(currentCar.mileageKm)}`}]`
+    ? `\n[Xe khách đang xem trên màn hình: ${currentCar.slug} — ${currentCar.make} ${currentCar.model} (${currentCar.year}), lăn bánh TP.HCM ${formatVnd(currentCar.priceVnd)}${localPrice ? `, lăn bánh ${province.name} ${formatVnd(rollingPriceIn(currentCar.priceVnd, currentCar, province))}` : ""}, ${currentCar.condition === "NEW" ? "Mới cứng" : `Qua sử dụng ${formatKm(currentCar.mileageKm)}`}]`
+    : "";
+  const loanHint = currentCar
+    ? `\n[TRẢ GÓP ƯỚC TÍNH cho xe đang xem, tính trên giá lăn bánh ${province.name}, lãi giả định 8,5%/năm. Dùng ĐÚNG số trong bảng, nói rõ là góp đều hay dư nợ giảm dần:\n${loanTable(rollingPriceIn(currentCar.priceVnd, currentCar, province))}]`
     : "";
   const visionHint = image
     ? `\n[NHẬN DIỆN ẢNH XE: Khách vừa gửi kèm hình ảnh một chiếc xe. Hãy quan sát kỹ logo, đèn, lưới tản nhiệt, kiểu dáng và màu sơn trong ảnh để nhận diện chính xác Hãng + Dòng xe + Đời xe ước tính. Sau đó đối chiếu ngay với DANH SÁCH 206 XE bên dưới:\n` +
@@ -1320,13 +1269,13 @@ async function askGeminiSales(params: {
     : "";
 
   const systemInstruction =
-    `${SALES_SYSTEM_PROMPT}${localeHint}${pronounHint}${carHint}${fsHint}${visionHint}\n\n` +
+    `${SALES_SYSTEM_PROMPT}${localeHint}${pronounHint}${carHint}${loanHint}${fsHint}${visionHint}\n\n` +
     `Định dạng trả về BẮT BUỘC là JSON thuần với đúng 2 trường:\n` +
     `{"reply": "câu trả lời tự nhiên bằng ĐÚNG ngôn ngữ khách hàng vừa nhắn (hỗ trợ **in đậm**)", "showSlugs": []}\n` +
     `- "showSlugs": CHỈ điền tối đa 3 slug chính xác từ danh sách xe bên dưới KHI khách gửi ảnh xe, đã chốt rõ nhu cầu, hỏi xem mẫu xe, hoặc hỏi tư vấn chi tiết 1 mẫu xe cụ thể. Khi chỉ đang trò chuyện, hỏi đáp đời thường, hoặc hỏi "có được không?" thì ĐỂ MẢNG RỖNG [].\n` +
     `- CHỈ xe có "3D" ở cuối dòng mới có mô hình 3D; xe khác chỉ có ảnh, không được hứa mở 3D. Khi "showSlugs" có xe 3D, hãy nhắc ngắn gọn (bằng đúng ngôn ngữ của khách) rằng em đã mở cửa sổ mô hình 3D ở giữa màn hình để khách xoay 360° & thử màu sơn, ưng chiếc nào nhắn tên xe để em tư vấn sâu hơn.\n` +
-    `- Khi trả góp: ước tính vay 80%, trả trước 20%, lãi ~8,5%/năm trong 7 năm.\n\n` +
-    `DANH SÁCH 206 XE HIỆN CÓ TẠI AUTOVERSE (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM|3D hoặc chỉ ảnh):\n${catalogText}`;
+    `- Khi trả góp: chỉ dùng số trong bảng TRẢ GÓP ƯỚC TÍNH. Không có bảng, hoặc mức trả trước hay số năm không có trong bảng: không tự tính, mời khách mở trang xe để dùng công cụ Tính trả góp. Không gọi lãi suất là "ưu đãi".\n\n` +
+    `DANH SÁCH 206 XE HIỆN CÓ TẠI AUTOVERSE (slug|tên|tình trạng|kiểu|nhiên liệu|giá lăn bánh TP.HCM${localPrice ? `|giá lăn bánh ${province.name}` : ""}|3D hoặc chỉ ảnh):\n${catalogText}`;
 
   const userParts: Array<{ text: string } | { inline_data: { mime_type: string; data: string } }> = [];
   if (image) {
@@ -1345,9 +1294,8 @@ async function askGeminiSales(params: {
   ];
 
   const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
-  const modelChain = Array.from(
-    new Set([primaryModel, "gemini-2.5-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite"])
-  );
+  const models = Array.from(new Set([primaryModel, "gemini-3.1-flash-lite", "gemini-3.5-flash"]));
+  models.push(primaryModel); // a fresh request often gets through while the first one hangs
   const payload = JSON.stringify({
     system_instruction: { parts: [{ text: systemInstruction }] },
     contents,
@@ -1366,40 +1314,33 @@ async function askGeminiSales(params: {
     },
   });
 
-  const RETRYABLE_STATUSES = new Set([404, 408, 429, 500, 502, 503, 504]);
-  let rawText = "";
-  for (const model of modelChain) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          // Key in a header, not the URL, so it never lands in proxy/access logs.
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: payload,
-          // Per-model timeout so a stalled model falls through to the next one in modelChain.
-          signal: AbortSignal.timeout(15_000),
-        }
-      );
-      if (res.ok) {
-        const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? "";
-        if (candidateText) {
-          rawText = candidateText;
-          break;
-        }
-        console.warn(`[chat] Gemini (${model}) returned empty candidate, trying next model`);
-        continue;
+  const askModel = async (model: string, signal: AbortSignal): Promise<string> => {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        // Key in a header, not the URL, so it never lands in proxy/access logs.
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: payload,
+        signal,
       }
-      const errText = (await res.text()).slice(0, 200);
-      console.warn(`[chat] Gemini (${model}) error:`, res.status, errText);
-      if (!RETRYABLE_STATUSES.has(res.status)) {
-        break;
-      }
-    } catch (err) {
-      console.warn(`[chat] Gemini (${model}) request failed, trying next model:`, err instanceof Error ? err.message : err);
-    }
-  }
+    );
+    if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
+    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!text) throw new Error("empty candidate");
+    return text;
+  };
+  // An overloaded model can hang; most answers take about 2s, so ask the next one after 3s. Photos take longer.
+  const rawText = await firstAnswer(
+    models,
+    (model, signal) =>
+      askModel(model, signal).catch((err) => {
+        if (!signal.aborted) console.warn(`[chat] Gemini (${model}) failed:`, err instanceof Error ? err.message : err);
+        throw err;
+      }),
+    image ? { waitMs: 6_000, deadlineMs: 20_000 } : { waitMs: 3_000, deadlineMs: 12_000 }
+  );
   if (!rawText) return null;
 
   let reply = rawText;
@@ -1481,6 +1422,8 @@ async function handleChat(req: Request) {
 
   const userTexts = [...(history ?? []).filter((h) => h.role === "user").map((h) => h.text), effectiveMessage];
   const pronoun = detectCustomerPronoun(userTexts);
+  // Newest mention first, then the plate the customer picked on the page.
+  const province = [...userTexts].reverse().map(provinceIn).find(Boolean) ?? (await currentProvince());
 
   // 1. Always capture phone-number test-drive bookings into PostgreSQL Lead table first
   // Same bucket as POST /api/leads so the chat cannot be used to bypass the lead limit.
@@ -1499,6 +1442,7 @@ async function handleChat(req: Request) {
         pronoun,
         currentCar,
         locale,
+        province,
         image,
       });
       if (gem) {
@@ -1560,7 +1504,7 @@ async function handleChat(req: Request) {
   }
 
   // The photo is not stored and may show another car, so tell the staff to ask about it.
-  const fb = await salesConsultantReply(image ? `[Khách gửi kèm ảnh] ${message}` : message, currentCar, history, phone);
+  const fb = await salesConsultantReply(image ? `[Khách gửi kèm ảnh] ${message}` : message, currentCar, history, phone, province);
   return NextResponse.json({
     reply: applyPronoun(fb.reply, pronoun),
     chatId,

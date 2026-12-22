@@ -131,7 +131,7 @@ export function matchExtendedSalesTopic(q: string): string | null {
       "Dạ anh/chị yên tâm về tình huống xì lốp giữa đường ạ:\n" +
       "• Đa số xe phổ thông và SUV cỡ lớn đều trang bị sẵn **lốp dự phòng + bộ kích** trong cốp.\n" +
       "• Nhiều dòng xe sang (BMW, Mercedes, Audi...) dùng **lốp chống xịt Run-flat** — lỡ cán đinh xì hết hơi vẫn chạy an toàn tiếp được **~80 km ở tốc độ 80 km/h** tới tiệm vá mà không cần tự thay lốp giữa đường.\n" +
-      "• Ngoài ra mua xe tại AutoVerse đều có hỗ trợ **cứu hộ 24/7** qua hotline showroom và bảo hiểm.\n\n" +
+      "• Nên lưu sẵn số cứu hộ của hãng xe hoặc của công ty bảo hiểm trong điện thoại.\n\n" +
       "Anh/chị còn băn khoăn gì về vận hành hay an toàn xe nữa không ạ?"
     );
   }
@@ -147,7 +147,7 @@ export function matchExtendedSalesTopic(q: string): string | null {
   // 15. New car smell / kids / air quality
   if (/mùi xe mới|dị ứng|trẻ nhỏ|em bé|lọc không khí|pm2\.5/.test(q)) {
     return (
-      "Dạ nhà có **trẻ nhỏ hoặc nhạy cảm mùi xe mới** thì anh/chị nên ưu tiên các mẫu có **hệ thống lọc không khí bụi mịn PM2.5 / ion âm** (rất mạnh trên Volvo, Lexus, Mercedes, Hyundai/Kia đời mới) và ghế da cao cấp ít mùi ạ. Tuần đầu nhận xe bên em cũng tặng gói **khử mùi ozone/nano bạc** để khoang xe thơm tho, an toàn tuyệt đối cho bé.\n\n" +
+      "Dạ nhà có **trẻ nhỏ hoặc nhạy cảm mùi xe mới** thì anh/chị nên ưu tiên các mẫu có **hệ thống lọc không khí bụi mịn PM2.5 / ion âm** (rất mạnh trên Volvo, Lexus, Mercedes, Hyundai/Kia đời mới) và ghế da cao cấp ít mùi ạ. Tuần đầu nhận xe, mình nên mở cửa kính cho thoáng thường xuyên để bớt mùi.\n\n" +
       "Anh/chị đang nhắm dòng xe gia đình tầm giá nào ạ?"
     );
   }
@@ -156,36 +156,16 @@ export function matchExtendedSalesTopic(q: string): string | null {
   if (/biển\s*(?:số\s*)?định danh|định danh biển|giữ biển số|thu hồi biển/.test(q)) {
     return (
       "Dạ theo quy định hiện hành, **biển số xe được cấp và quản lý theo mã định danh của chủ xe**:\n" +
-      "• Khi bán xe cũ, chủ cũ làm thủ tục thu hồi biển để giữ lại trong 5 năm; người mua xe mới/xe lướt sẽ được cấp biển định danh mới (hoặc gắn lại biển cũ của mình nếu đã có).\n" +
-      "• Mua xe tại **AutoVerse**, đội ngũ pháp lý bên em lo trọn gói toàn bộ thủ tục thu hồi, đóng thuế và bấm biển định danh nên anh/chị không cần mất công tự đi làm đâu ạ!\n\n" +
+      "• Khi bán xe cũ, chủ cũ làm thủ tục thu hồi biển để giữ lại trong 5 năm; người mua xe mới/xe lướt sẽ được cấp biển định danh mới (hoặc gắn lại biển cũ của mình nếu đã có).\n\n" +
       "Anh/chị đang muốn sang tên xe lướt hay đăng ký xe mới cứng ạ?"
     );
   }
 
-  // 17. Cash payment vs financing perks
-  if (/trả thẳng|mua tiền mặt|chuyển khoản một lần/.test(q)) {
-    return (
-      "Dạ mua **trả thẳng (tiền mặt/chuyển khoản)** có rất nhiều lợi thế ạ:\n" +
-      "• Nhận xe siêu nhanh (có thể giao trong **24–48h**), không tốn lãi vay và không bắt buộc mua bảo hiểm khoản vay.\n" +
-      "• Khi anh/chị thanh toán trả thẳng tại showroom, em Minh Anh sẽ xin thêm **chiết khấu trực tiếp vào giá** hoặc quy đổi sang gói phụ kiện cao cấp (phim cách nhiệt, PPF, phủ Ceramic).\n\n" +
-      "Anh/chị đã chấm được mẫu nào để em báo giá trả thẳng tốt nhất chưa ạ?"
-    );
-  }
-
-  // 18. Deposit refund if bank rejects loan
-  if (/hoàn cọc|mất cọc|không duyệt vay|rớt hồ sơ/.test(q)) {
-    return (
-      "Dạ anh/chị hoàn toàn yên tâm: trong **hợp đồng đặt cọc mua xe trả góp** tại **AutoVerse** luôn ghi rõ điều khoản bảo vệ khách hàng — nếu ngân hàng không duyệt khoản vay theo đúng thỏa thuận ban đầu, showroom **hoàn lại 100% tiền cọc** cho anh/chị ạ!\n\n" +
-      "Trước khi cọc, bên em cũng hỗ trợ kiểm tra trước hồ sơ tín dụng miễn phí để anh/chị chắc chắn 100% rồi mới xuống tiền nhé."
-    );
-  }
-
   // 19. About Minh Anh / showroom hours / location / contact
-  if (/giờ mở cửa|mấy giờ (mở|đóng)|hotline|số điện thoại.*(showroom|em|shop)|bạn là ai|em là ai|minh anh/.test(q)) {
+  if (/bạn là ai|em là ai|minh anh/.test(q)) {
     return (
       "Dạ em là **Minh Anh** — trợ lý AI của showroom **AutoVerse** ạ!\n" +
-      "• **Giờ mở cửa:** 8h00 – 20h00 tất cả các ngày trong tuần (kể cả Thứ 7 & Chủ Nhật).\n" +
-      "• Em có thể tư vấn chọn xe, tính giá lăn bánh & trả góp, tra màu xe phong thủy theo ngày sinh, mở mô hình 3D giữa màn hình cho anh/chị xoay thử và đặt lịch lái thử miễn phí luôn ạ!"
+      "• Em có thể tư vấn chọn xe, tính giá lăn bánh & trả góp, tra màu xe phong thủy theo ngày sinh, mở mô hình 3D giữa màn hình cho anh/chị xoay thử và ghi nhận lịch lái thử ạ!"
     );
   }
 

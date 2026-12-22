@@ -53,3 +53,26 @@ export const PROVINCE_COOKIE = "province";
 
 export const findProvince = (id: string | undefined): Province =>
   PROVINCES.find((x) => x.id === id) ?? PROVINCES.find((x) => x.id === DEFAULT_PROVINCE_ID)!;
+
+// Names customers still use: provinces merged in 07/2025 (their plate codes sit in the list above) and short forms.
+const ALIASES: Record<string, string> = {
+  "ha-noi": "ha noi|hn", "tp-hcm": "hồ chí minh|sài gòn|sai gon|tp ?hcm|hcm|sg|bình dương|binh duong|vũng tàu",
+  "hai-phong": "hai phong|hải dương", "da-nang": "da nang|quảng nam", "can-tho": "can tho|sóc trăng|hậu giang",
+  "tuyen-quang": "hà giang", "lao-cai": "yên bái", "thai-nguyen": "bắc kạn", "phu-tho": "vĩnh phúc|hòa bình",
+  "bac-ninh": "bắc giang", "hung-yen": "thái bình", "ninh-binh": "nam định|hà nam", "quang-tri": "quảng bình",
+  "quang-ngai": "kon tum", "gia-lai": "bình định(?! kỳ)", "dak-lak": "phú yên|đắc lắc", "khanh-hoa": "nha trang|ninh thuận",
+  "lam-dong": "đắk nông|bình thuận", "dong-nai": "dong nai|bình phước", "tay-ninh": "long an", "dong-thap": "tiền giang",
+  "vinh-long": "bến tre|trà vinh", "an-giang": "kiên giang", "ca-mau": "bạc liêu",
+};
+const PROVINCE_NAMES = PROVINCES.map((x) => {
+  // "cao bằng" also means "as tall as", so it needs a word in front that points to a place.
+  const name = x.id === "cao-bang" ? "(?:ở|tại|về|tỉnh|biển) cao bằng" : x.name.toLowerCase().replace("tp. ", "");
+  return { province: x, re: new RegExp(`(?<![\\p{L}\\d])(?:${[name, ALIASES[x.id]].filter(Boolean).join("|")})(?![\\p{L}\\d])`, "u") };
+});
+
+/** The province named in a message, or null. With several, one that is not TP.HCM, whose price is always shown. */
+export function provinceIn(text: string): Province | null {
+  const t = text.toLowerCase().normalize("NFC").replace(/hoà/g, "hòa").replace(/hoá/g, "hóa");
+  const found = PROVINCE_NAMES.filter((x) => x.re.test(t)).map((x) => x.province);
+  return found.find((x) => x.id !== DEFAULT_PROVINCE_ID) ?? found[0] ?? null;
+}
